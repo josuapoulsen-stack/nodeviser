@@ -57,6 +57,13 @@
   .settings input { width: 24px; height: 24px; margin: 0 14px 0 0; -webkit-flex: none; flex: none; }
   .help { margin-top: 26px; color: #6b665c; font-size: 14px; line-height: 1.55; }
   .help b { color: #333; }
+  .drivebox { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .drivebox p { margin: 0 0 10px; font-size: 15px; color: #444; line-height: 1.45; }
+  .driverow { display: -webkit-flex; display: flex; }
+  .driverow input { -webkit-flex: 1; flex: 1; min-width: 0; font-size: 17px; padding: 12px; border: 2px solid #ccc5b5; border-radius: 10px; -webkit-user-select: text; user-select: text; }
+  .driverow .big { margin: 0 0 0 8px; padding: 12px 20px; }
+  .keyrow { padding: 12px 0; font-size: 15px; }
+  .keyrow input { display: block; width: 100%; margin-top: 6px; font-size: 15px; padding: 10px; border: 1px solid #ccc5b5; border-radius: 8px; font-family: monospace; -webkit-user-select: text; user-select: text; }
   .sect { font-size: 20px; margin: 28px 0 10px; color: #17372C; }
   .sets { background: #fff; border-radius: 12px; padding: 6px 10px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .big.save { background: #fff; color: #17372C; border: 2px solid #17372C; margin: 6px 0 4px; padding: 12px 18px; font-size: 16px; }
@@ -138,8 +145,17 @@
     <label class="big add">+ Tilføj PDF'er
       <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple>
     </label>
+    <button id="btnDrive" class="big add">🔗 Fra Google Drev-link</button>
     <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
     <button id="btnResume" class="big resume hidden">Fortsæt</button>
+  </div>
+
+  <div id="driveBox" class="drivebox hidden">
+    <p>Indsæt et delingslink til en <b>PDF</b> eller en <b>mappe</b> (så hentes alle PDF'er i mappen). Filen/mappen skal være delt som <b>„Alle med linket"</b>.</p>
+    <div class="driverow">
+      <input id="driveLink" type="url" placeholder="https://drive.google.com/…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="driveGo" class="big play">Hent</button>
+    </div>
   </div>
 
   <div id="status"></div>
@@ -156,10 +172,15 @@
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
+    <div class="keyrow">
+      <span>Google API-nøgle (til Drev-links):</span>
+      <input id="optApiKey" type="text" placeholder="Indbygget nøgle bruges" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
   </div>
 
   <div class="help">
     <p><b>Hent fra Google Drev:</b> Tryk „Tilføj PDF'er" → vælg „Gennemse" / „Browse" → „Google Drive". (Kræver at Google Drev-appen er installeret og slået til under Placeringer i Filer.) Du kan vælge flere filer på én gang.</p>
+    <p><b>Filer andre har delt med dig:</b> Tryk „🔗 Fra Google Drev-link" og indsæt linket (i Drev: ⋯ → Del → Kopiér link). Et link til en mappe henter alle PDF'er i mappen. Virker for filer delt som „Alle med linket". Er filen kun delt med dig personligt, så åbn Drev-appen → Delt med mig → ⋯ → „Tilføj genvej til Drev" – så kan du vælge den via „Tilføj PDF'er".</p>
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
     <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
@@ -319,39 +340,166 @@
     });
   }
 
-  $('fileInput').addEventListener('change', function () {
-    var files = [], fl = this.files;
-    for (var i = 0; i < fl.length; i++) files.push(fl[i]);
-    this.value = '';
-    if (!files.length) return;
+  // Fælles import: items = [{name, load: function () -> Promise<ArrayBuffer>, src?}]
+  function importItems(items, onDone) {
     requestPersist();
     var done = 0, failed = [];
-    function nextFile() {
-      if (!files.length) {
+    function nextItem() {
+      if (!items.length) {
         renderList();
-        if (failed.length) setStatus('Kunne ikke læse: ' + failed.join(', '), true);
+        if (failed.length) setStatus((done ? done + ' tilføjet. ' : '') + 'Kunne ikke hente: ' + failed.join(', '), true);
         else setStatus(done + (done === 1 ? ' node tilføjet ✓' : ' noder tilføjet ✓'));
+        if (onDone) onDone(done, failed);
         return;
       }
-      var f = files.shift();
-      setStatus('Indlæser ' + f.name + ' …');
+      var it = items.shift();
+      setStatus('Henter ' + it.name + ' … (' + (done + failed.length + 1) + '/' + (done + failed.length + items.length + 1) + ')');
       var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       var buf;
-      readFile(f).then(function (b) {
+      it.load().then(function (b) {
         buf = b;
         return pdfjsLib.getDocument({ data: new Uint8Array(b.slice(0)) }).promise;
       }).then(function (doc) {
         var pages = doc.numPages; doc.destroy();
         return filePut(id, buf).then(function () {
-          queue.push({ id: id, name: f.name.replace(/\.pdf$/i, ''), pages: pages });
+          var entry = { id: id, name: it.name.replace(/\.pdf$/i, ''), pages: pages };
+          if (it.src) entry.src = it.src;
+          queue.push(entry);
           saveQueue(); done++; renderList();
         });
-      }).then(nextFile, function (err) {
-        failed.push(f.name); nextFile();
+      }).then(nextItem, function (err) {
+        failed.push(it.name + (err && err.userMsg ? ' (' + err.userMsg + ')' : '')); nextItem();
       });
     }
-    nextFile();
+    nextItem();
+  }
+
+  $('fileInput').addEventListener('change', function () {
+    var items = [], fl = this.files;
+    for (var i = 0; i < fl.length; i++) (function (f) {
+      items.push({ name: f.name, load: function () { return readFile(f); } });
+    })(fl[i]);
+    this.value = '';
+    if (items.length) importItems(items);
   });
+
+  // ---------------- Google Drev-links ----------------
+  // Henter filer der er delt som „Alle med linket" via Googles Drive API (det eneste Google-endpoint browsere må hente fra).
+  var GOOGLE_API_KEY = '@@GOOGLE_API_KEY@@';
+  function apiKey() {
+    var k = (settings.apiKey || '').replace(/\s/g, '');
+    if (k) return k;
+    return /^@@/.test(GOOGLE_API_KEY) ? '' : GOOGLE_API_KEY;
+  }
+  var DRIVE = 'https://www.googleapis.com/drive/v3/files';
+
+  // Finder fil- eller mappe-id i alle de almindelige former for Drev-links (eller et rent id)
+  function parseDriveLink(s) {
+    s = (s || '').replace(/^\s+|\s+$/g, '');
+    var m, rk = (s.match(/[?&]resourcekey=([\w-]+)/i) || [])[1] || '';
+    if ((m = s.match(/\/folders\/([\w-]{10,})/))) return { id: m[1], kind: 'folder', rk: rk };
+    if ((m = s.match(/\/(?:file|document|presentation|spreadsheets)\/(?:u\/\d+\/)?d\/([\w-]{10,})/))) return { id: m[1], kind: 'file', rk: rk };
+    if ((m = s.match(/[?&]id=([\w-]{10,})/))) return { id: m[1], kind: 'unknown', rk: rk };
+    if (/^[\w-]{20,}$/.test(s)) return { id: s, kind: 'unknown', rk: '' };
+    return null;
+  }
+
+  function driveErr(status, kind) {
+    var e = new Error('Drev ' + status);
+    if (status === 404 || status === 403) e.userMsg = kind === 'folder'
+      ? 'mappen findes ikke eller er ikke delt som „Alle med linket"'
+      : 'filen findes ikke eller er ikke delt som „Alle med linket"';
+    else if (status === 400) e.userMsg = 'Google afviste API-nøglen';
+    else if (status === 429) e.userMsg = 'for mange hentninger – prøv igen om lidt';
+    else e.userMsg = 'Google svarede med fejl ' + status;
+    return e;
+  }
+
+  function driveFetch(url, rkHeader, asBuffer, kind) {
+    var sep = url.indexOf('?') < 0 ? '?' : '&';
+    var opts = rkHeader ? { headers: { 'X-Goog-Drive-Resource-Keys': rkHeader } } : {};
+    return fetch(url + sep + 'supportsAllDrives=true&key=' + encodeURIComponent(apiKey()), opts).then(function (r) {
+      if (!r.ok) throw driveErr(r.status, kind);
+      return asBuffer ? r.arrayBuffer() : r.json();
+    }, function () {
+      var e = new Error('net'); e.userMsg = 'ingen forbindelse til Google Drev'; throw e;
+    });
+  }
+
+  function driveItem(f, rkHeader) {
+    var isGoogleDoc = /^application\/vnd\.google-apps\./.test(f.mimeType);
+    return {
+      name: f.name, src: 'drive:' + f.id,
+      load: function () {
+        var url = DRIVE + '/' + f.id + (isGoogleDoc ? '/export?mimeType=application%2Fpdf' : '?alt=media');
+        return driveFetch(url, rkHeader, true, 'file');
+      }
+    };
+  }
+  function isPdfLike(f) {
+    return f.mimeType === 'application/pdf' || /\.pdf$/i.test(f.name) ||
+      f.mimeType === 'application/vnd.google-apps.document';
+  }
+
+  // Lister PDF'er i en delt mappe (sorteret efter navn, flere sider hvis nødvendigt)
+  function listFolder(id, rkHeader) {
+    var all = [];
+    function page(token) {
+      var q = encodeURIComponent("'" + id + "' in parents and trashed = false");
+      var url = DRIVE + '?q=' + q + '&orderBy=name_natural&pageSize=1000&includeItemsFromAllDrives=true' +
+        '&fields=' + encodeURIComponent('nextPageToken,files(id,name,mimeType,resourceKey)') + (token ? '&pageToken=' + token : '');
+      return driveFetch(url, rkHeader, false, 'folder').then(function (res) {
+        all = all.concat(res.files || []);
+        return res.nextPageToken ? page(res.nextPageToken) : all;
+      });
+    }
+    return page('');
+  }
+
+  function importDriveLink(link) {
+    var p = parseDriveLink(link);
+    if (!p) { setStatus('Det ligner ikke et Google Drev-link. Kopiér linket fra „Del" → „Kopiér link" i Drev.', true); return Promise.resolve(); }
+    if (!apiKey()) { setStatus('Der mangler en Google API-nøgle (feltet „Google API-nøgle" under indstillingerne).', true); return Promise.resolve(); }
+    var rkHeader = p.rk ? p.id + '/' + p.rk : '';
+    setStatus('Kontakter Google Drev …');
+    var meta = driveFetch(DRIVE + '/' + p.id + '?fields=' + encodeURIComponent('id,name,mimeType,resourceKey'), rkHeader, false, p.kind);
+    return meta.then(function (f) {
+      if (f.mimeType === 'application/vnd.google-apps.folder') {
+        return listFolder(f.id, rkHeader).then(function (files) {
+          var pdfs = files.filter(isPdfLike);
+          var sub = files.filter(function (x) { return x.mimeType === 'application/vnd.google-apps.folder'; }).length;
+          if (!pdfs.length) { setStatus('Mappen „' + f.name + '" indeholder ingen PDF\'er' + (sub ? ' (kun undermapper – del linket til undermappen)' : '') + '.', true); return; }
+          if (!confirm('Mappen „' + f.name + '" har ' + pdfs.length + ' PDF\'er. Tilføj dem alle til køen?')) { setStatus(''); return; }
+          return new Promise(function (resolve) {
+            importItems(pdfs.map(function (x) {
+              return driveItem(x, x.resourceKey ? x.id + '/' + x.resourceKey : rkHeader);
+            }), resolve);
+          });
+        });
+      }
+      if (!isPdfLike(f)) { setStatus('„' + f.name + '" er ikke en PDF.', true); return; }
+      return new Promise(function (resolve) { importItems([driveItem(f, rkHeader)], resolve); });
+    })['catch'](function (e) {
+      setStatus('Kunne ikke hente fra Google Drev: ' + (e.userMsg || e.message), true);
+    });
+  }
+
+  $('btnDrive').addEventListener('click', function () {
+    var box = $('driveBox');
+    box.className = box.className.indexOf('hidden') >= 0 ? 'drivebox' : 'drivebox hidden';
+    if (box.className === 'drivebox') { $('driveLink').value = ''; setTimeout(function () { $('driveLink').focus(); }, 50); }
+  });
+  $('driveGo').addEventListener('click', function () {
+    var v = $('driveLink').value;
+    $('driveGo').disabled = true;
+    importDriveLink(v).then(function () {
+      $('driveGo').disabled = false;
+      if ($('status').className !== 'err') $('driveBox').className = 'drivebox hidden';
+    });
+  });
+  $('driveLink').addEventListener('keydown', function (e) { if (e.keyCode === 13) $('driveGo').click(); });
+  $('optApiKey').value = settings.apiKey || '';
+  $('optApiKey').addEventListener('change', function () { settings.apiKey = this.value.replace(/\s/g, ''); saveSettings(); });
 
   $('btnStart').addEventListener('click', function () { if (queue.length) startAt(0, 1); });
   $('btnResume').addEventListener('click', function () { if (pos) startAt(pos.q, pos.p); });
