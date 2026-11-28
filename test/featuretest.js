@@ -42,7 +42,12 @@
   ok(/playing/.test($('btnTone').className), 'Tryk spiller starttonen (knappen lyser)');
   await wait(3000);
   ok(!/playing/.test($('btnTone').className), 'Knappen slukker når tonen er spillet');
-  await touchEl($('btnTone'), 750);   // hold = rediger
+  // hold = rediger (knappen fyldes med guld undervejs)
+  var tb0 = $('btnTone'), rb = tb0.getBoundingClientRect(), th = T(tb0, 33, rb.left + 20, rb.top + 20);
+  fire(tb0, 'touchstart', [th], [th]); await wait(300);
+  ok(/holding/.test(tb0.className) && !/open/.test($('piano').className), 'Mens man holder, fyldes knappen (redigering ikke åbnet endnu)');
+  await wait(400); fire(tb0, 'touchend', [th], []); await wait(150);
+  ok(!/holding/.test(tb0.className), 'Hold-effekten forsvinder igen');
   ok(/open/.test($('piano').className) && document.querySelectorAll('#pKeys .sel').length === 3, 'Hold på knappen åbner vælgeren med de gemte toner');
   $('pClose').click(); await wait(200);
   ok($('pSave').className.indexOf('hidden') >= 0 && JSON.stringify(meta().start) === '[60,64,67]', 'Luk uden at gemme beholder tonerne');

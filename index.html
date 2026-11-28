@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2056">
+<html lang="da" data-version="2026.11.28-2103">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -182,6 +182,14 @@
   /* Starttone-knap (øverst til venstre, ved logoet) */
   #btnTone { top: 12px; left: 74px; height: 52px; min-width: 52px; padding: 0 14px; border-radius: 26px; font-size: 22px; opacity: .8; white-space: nowrap; }
   #btnTone #toneLabel { font-size: 15px; font-weight: 600; margin-left: 6px; }
+  #btnTone { overflow: hidden; }
+  #btnTone span { position: relative; z-index: 1; }
+  /* Hold-effekt: knappen fyldes med guld, mens man holder – når den er fuld, åbner redigeringen */
+  #btnTone::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #B29A5E;
+    -webkit-transform: scaleX(0); transform: scaleX(0); -webkit-transform-origin: left; transform-origin: left; }
+  #btnTone.holding { opacity: 1; }
+  #btnTone.holding::before { -webkit-transform: scaleX(1); transform: scaleX(1); -webkit-transition: -webkit-transform .55s linear; transition: transform .55s linear; }
+  #btnTone.holding span { color: #17372C; }
   #btnTone.empty { opacity: .4; }
   #btnTone.playing { background: #B29A5E !important; color: #17372C !important; opacity: 1; }
   /* Note-kort når et stykke starter */
@@ -1659,15 +1667,26 @@
   function toneTap() {
     var id = curId(); if (!id) return;
     var m = getMeta(id);
-    if (m.start && m.start.length) playStart(m.start, m.startMode || 'seq'); else openToneEditor();
+    if (m.start && m.start.length) {
+      playStart(m.start, m.startMode || 'seq');
+      // De første par gange: fortæl at man kan holde knappen for at rette tonerne
+      var n = settings.toneHints || 0;
+      if (n < 3) { settings.toneHints = n + 1; saveSettings(); setTimeout(function () { toast('Tip: Hold ♪ nede for at ændre starttonen', 2600); }, 400); }
+    } else openToneEditor();
   }
   (function () {   // tryk = spil, hold = vælg toner
     var b = $('btnTone'), lp = null, longDone = false, lt = 0;
-    function down() { longDone = false; clearTimeout(lp); lp = setTimeout(function () { longDone = true; openToneEditor(); }, 600); }
-    function up() { clearTimeout(lp); if (!longDone) toneTap(); }
+    function holdOff() { b.className = b.className.replace(/\s*holding/g, ''); }
+    function down() {
+      longDone = false; clearTimeout(lp);
+      b.className += ' holding';
+      lp = setTimeout(function () { longDone = true; holdOff(); openToneEditor(); }, 550);
+    }
+    function up() { clearTimeout(lp); holdOff(); if (!longDone) toneTap(); }
     b.addEventListener('touchstart', function (e) { e.preventDefault(); e.stopPropagation(); down(); }, false);
     b.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); lt = Date.now(); up(); }, false);
-    b.addEventListener('touchcancel', function () { clearTimeout(lp); }, false);
+    b.addEventListener('touchcancel', function () { clearTimeout(lp); holdOff(); }, false);
+    b.addEventListener('contextmenu', function (e) { e.preventDefault(); }, false);
     b.addEventListener('mousedown', function () { if (Date.now() - lt > 700) down(); });
     b.addEventListener('mouseup', function () { if (Date.now() - lt > 700) up(); });
     b.addEventListener('click', function (e) { e.stopPropagation(); });
@@ -1690,6 +1709,7 @@
     $('pMode').className = ''; $('pMode').textContent = MODE_LABEL[toneEdit.mode];
     $('pSave').className = 'psave'; $('pMic').className = 'hidden';
     updateToneEditText();
+    if (m.start && m.start.length) toast('Ret starttonen: tryk tangenter til/fra, og tryk Gem', 2200);
   }
   function endToneEdit() {
     toneEdit = null;
