@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2002">
+<html lang="da" data-version="2026.11.28-2004">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -59,6 +59,8 @@
   .help b { color: #333; }
   .drivebox { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 0 0 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .drivebox p { margin: 0 0 10px; font-size: 15px; color: #444; line-height: 1.45; }
+  .drivebox ol { margin: 0 0 10px; padding-left: 22px; font-size: 15px; color: #444; line-height: 1.6; }
+  .linkbtn.sharedlink { display: block; margin: -8px 0 12px; color: #17372C; font-size: 15px; text-align: left; }
   .driverow { display: -webkit-flex; display: flex; }
   .driverow input { -webkit-flex: 1; flex: 1; min-width: 0; font-size: 17px; padding: 12px; border: 2px solid #ccc5b5; border-radius: 10px; -webkit-user-select: text; user-select: text; }
   .driverow .big { margin: 0 0 0 8px; padding: 12px 20px; }
@@ -145,9 +147,20 @@
     <label class="big add">+ Tilføj PDF'er
       <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple>
     </label>
-    <button id="btnDrive" class="big add">🔗 Fra Google Drev-link</button>
+    <button id="btnDrive" class="big add hidden">🔗 Fra Google Drev-link</button>
     <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
     <button id="btnResume" class="big resume hidden">Fortsæt</button>
+  </div>
+
+  <button id="btnShared" class="linkbtn sharedlink">Kan du ikke se en fil, som andre har delt med dig på Google Drev?</button>
+  <div id="sharedHelp" class="drivebox hidden">
+    <p>iPad'en viser kun filer fra <b>Min Drev</b>. Filer under „Delt med mig" skal lige have en genvej først – det tager 10 sekunder og skal kun gøres én gang:</p>
+    <ol>
+      <li>Åbn <b>Google Drev-appen</b> → <b>Delt med mig</b>.</li>
+      <li>Tryk på <b>⋯</b> ved filen eller mappen → <b>Organiser</b> → <b>Tilføj genvej</b> (eller „Tilføj genvej til Drev") → vælg <b>Min Drev</b>.</li>
+      <li>Tilbage her: tryk <b>+ Tilføj PDF'er</b> → <b>Google Drive</b> → nu ligger den i Min Drev.</li>
+    </ol>
+    <p><b>Virker det ikke?</b> Åbn PDF'en i Drev-appen → <b>⋯</b> → <b>Send en kopi</b> → <b>Gem i Filer</b> → „På min iPad". Vælg den så via <b>+ Tilføj PDF'er</b>.</p>
   </div>
 
   <div id="driveBox" class="drivebox hidden">
@@ -172,7 +185,7 @@
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
-    <div class="keyrow">
+    <div class="keyrow hidden">
       <span>Google API-nøgle (til Drev-links):</span>
       <input id="optApiKey" type="text" placeholder="Indbygget nøgle bruges" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
@@ -180,7 +193,7 @@
 
   <div class="help">
     <p><b>Hent fra Google Drev:</b> Tryk „Tilføj PDF'er" → vælg „Gennemse" / „Browse" → „Google Drive". (Kræver at Google Drev-appen er installeret og slået til under Placeringer i Filer.) Du kan vælge flere filer på én gang.</p>
-    <p><b>Filer andre har delt med dig:</b> Tryk „🔗 Fra Google Drev-link" og indsæt linket (i Drev: ⋯ → Del → Kopiér link). Et link til en mappe henter alle PDF'er i mappen. Virker for filer delt som „Alle med linket". Er filen kun delt med dig personligt, så åbn Drev-appen → Delt med mig → ⋯ → „Tilføj genvej til Drev" – så kan du vælge den via „Tilføj PDF'er".</p>
+    <p><b>Filer andre har delt med dig:</b> Åbn Google Drev-appen → Delt med mig → ⋯ ved filen/mappen → „Tilføj genvej til Drev" → Min Drev. Så kan du vælge den via „Tilføj PDF'er" → Google Drive.</p>
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
     <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
@@ -541,7 +554,13 @@
   });
   $('driveLink').addEventListener('keydown', function (e) { if (e.keyCode === 13) $('driveGo').click(); });
   $('optApiKey').value = settings.apiKey || '';
-  $('optApiKey').addEventListener('change', function () { settings.apiKey = this.value.replace(/\s/g, ''); saveSettings(); });
+  // Link-knappen vises kun når der er en API-nøgle – ellers bruges vejledningen „Delt med dig?"
+  function updateDriveUi() { $('btnDrive').className = 'big add' + (apiKey() ? '' : ' hidden'); }
+  $('optApiKey').addEventListener('change', function () { settings.apiKey = this.value.replace(/\s/g, ''); saveSettings(); updateDriveUi(); });
+  updateDriveUi();
+  $('btnShared').addEventListener('click', function () {
+    var b = $('sharedHelp'); b.className = b.className.indexOf('hidden') >= 0 ? 'drivebox' : 'drivebox hidden';
+  });
 
   $('btnStart').addEventListener('click', function () { if (queue.length) startAt(0, 1); });
   $('btnResume').addEventListener('click', function () { if (pos) startAt(pos.q, pos.p); });
