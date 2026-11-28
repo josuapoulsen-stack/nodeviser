@@ -218,6 +218,8 @@
   #pMode { width: auto; padding: 0 12px; font-size: 14px; margin-left: 6px; }
   .phead button.psave { width: auto; padding: 0 16px; background: #B29A5E; color: #17372C; font-weight: 700; margin-left: 6px; }
   #pMic { margin-left: 6px; }
+  .phead button.psound { width: auto; padding: 0 12px; font-size: 14px; margin-left: 6px; color: #f1d98a; }
+  .phead button.psound::before { content: '♫ '; color: #B29A5E; }
   #pMic.on { background: #c0392b; }
   #pNote.good { color: #7ee0a0; } #pNote.ok { color: #f1d98a; } #pNote.off { color: #ff8a80; }
   #pCents { position: absolute; left: 25%; right: 25%; bottom: 0; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); }
@@ -360,6 +362,123 @@
   #menu .mbtn.cur { background: #1f6f4a; color: #fff; }
   #menu .mbtn.primary { background: #222; color: #fff; text-align: center; }
   #menu .sep { height: 1px; background: #ece8df; margin: 12px 0; }
+  /* =================== RETOUCHE: tema, forside, ikoner, beskeder =================== */
+  @font-face { font-family: 'NVSerif'; font-weight: 600; font-style: normal; font-display: swap;
+    src: url(data:font/woff2;base64,@@SERIF_WOFF2@@) format('woff2'); }   /* Cormorant Garamond (SIL OFL) */
+  :root { --bg: #f4f1ea; --card: #ffffff; --ink: #222; --muted: #6b665c; --line: #ece8df; --chip: #f1ede4; --soft: #eef3ef;
+          --green: #17372C; --gold: #B29A5E; --cream: #f3ead2; --shadow: 0 1px 3px rgba(0,0,0,.10), 0 6px 18px rgba(23,55,44,.06); }
+  body.ui-dark { --bg: #0e1411; --card: #17201c; --ink: #ece6d6; --muted: #a39d8e; --line: #27322d; --chip: #222d28; --soft: #1f2e28;
+          --shadow: 0 1px 3px rgba(0,0,0,.5); }
+  body { background: var(--bg); color: var(--ink); }
+  .serif, #lib h1, #gSlide h2, #menu h2, #pieceDlg h2, .imppanel h2, h3.grp { font-family: 'NVSerif', Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: .2px; }
+
+  /* Forside */
+  #lib { max-width: none; padding: 0; }
+  .top { background: var(--green); color: var(--cream); padding: 18px 16px 22px; padding-top: max(18px, env(safe-area-inset-top)); box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .topin, .wrap { max-width: 800px; margin: 0 auto; }
+  .topin { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .top .logo { width: 62px; height: 62px; -webkit-flex: none; flex: none; margin-right: 14px; box-shadow: 0 0 0 2px rgba(178,154,94,.55); border-radius: 50%; }
+  .ttl { -webkit-flex: 1; flex: 1; min-width: 0; }
+  #lib .top h1 { color: var(--cream); font-size: 38px; margin: 0; line-height: 1; }
+  .top .vertop { display: inline-block; margin: 6px 0 0; background: rgba(255,255,255,.1); color: var(--gold); }
+  .top .guidebtn { margin-left: 10px; border: 1.5px solid rgba(178,154,94,.7); background: none; color: var(--cream); display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; }
+  .guidebtn .ic { width: 20px; height: 20px; margin-right: 6px; color: var(--gold); }
+  .wrap { padding: 18px 16px 60px; }
+  .hero { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px 16px; }
+  .cta { -webkit-flex: 2 1 280px; flex: 2 1 280px; margin: 6px; border: 0; border-radius: 18px; background: var(--green); color: var(--cream); padding: 18px 22px;
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; text-align: left; box-shadow: 0 6px 18px rgba(23,55,44,.28); }
+  .cta .ic { width: 46px; height: 46px; padding: 11px 9px 11px 13px; border-radius: 50%; background: var(--gold); color: var(--green); margin-right: 16px; -webkit-flex: none; flex: none; }
+  .cta span { font-family: 'NVSerif', Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.05; }
+  .cta small, .resume small { display: block; font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; font-weight: 400; opacity: .8; margin-top: 4px; }
+  .cta[disabled] { opacity: .45; box-shadow: none; }
+  .resume { -webkit-flex: 1 1 220px; flex: 1 1 220px; margin: 6px; border: 2px solid var(--gold); border-radius: 18px; background: var(--card); color: var(--ink); padding: 14px 18px; text-align: left; font-size: 18px; font-weight: 700; }
+  .resume small { color: var(--muted); opacity: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs { display: -webkit-flex; display: flex; background: var(--chip); border-radius: 14px; padding: 4px; margin: 4px 0 14px; }
+  .tabs button { -webkit-flex: 1; flex: 1; border: 0; background: none; color: var(--muted); font-size: 16px; font-weight: 600; padding: 11px 6px; border-radius: 10px; }
+  .tabs button.on { background: var(--card); color: var(--green); box-shadow: var(--shadow); }
+  body.ui-dark .tabs button.on { color: var(--gold); }
+  .tab { -webkit-animation: tabin .2s ease-out; animation: tabin .2s ease-out; }
+  @-webkit-keyframes tabin { from { opacity: 0; -webkit-transform: translateY(6px); } to { opacity: 1; -webkit-transform: none; } }
+  @keyframes tabin { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .big.add { background: var(--card); color: var(--green); border: 2px dashed var(--gold); border-radius: 14px; }
+  body.ui-dark .big.add { color: var(--cream); }
+  #status { min-height: 0; margin: 0 0 10px; }
+  #status:not(:empty) { background: var(--soft); border-radius: 12px; padding: 10px 14px; color: var(--green); }
+  body.ui-dark #status:not(:empty) { color: #9fd9b5; }
+  #status.err:not(:empty) { background: #f7e3e3; color: #a12a2a; }
+  #list, .sets, .settings, .drivebox, #pieceDlg .panel, #menu .panel, .imppanel, .gpanel { background: var(--card); box-shadow: var(--shadow); color: var(--ink); }
+  #list { border-radius: 16px; }
+  .row { border-bottom-color: var(--line); min-height: 72px; }
+  .row .thumb { -webkit-flex: none; flex: none; width: 44px; height: 58px; margin: 7px 2px 7px 0; border-radius: 4px; background: var(--chip) center/cover no-repeat; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  .row .num { width: 38px; color: var(--muted); }
+  .row .name small, .empty, .help, .setempty, .setrow .sname small { color: var(--muted); }
+  .row button { background: var(--chip); color: var(--ink); }
+  .row button.gear { background: var(--soft); color: var(--green); }
+  body.ui-dark .row button.gear { color: var(--gold); }
+  .settings { border-radius: 16px; margin-top: 0; }
+  .settings label { border-bottom-color: var(--line); }
+  .settings label.sel { -webkit-justify-content: space-between; justify-content: space-between; }
+  .settings select { font-size: 16px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); }
+  .settings.about { padding: 8px 16px; font-size: 14px; color: var(--muted); }
+  .settings.about p { margin: 8px 0; }
+  h3.grp { font-size: 21px; color: var(--green); margin: 22px 4px 8px; }
+  body.ui-dark h3.grp, body.ui-dark .sect { color: var(--gold); }
+  details.help { margin-top: 22px; background: var(--card); border-radius: 16px; padding: 4px 16px; box-shadow: var(--shadow); }
+  details.help summary { font-family: 'NVSerif', Georgia, serif; font-weight: 600; font-size: 20px; color: var(--green); padding: 12px 0; cursor: pointer; list-style: none; }
+  details.help summary::-webkit-details-marker { display: none; }
+  details.help summary::after { content: ' ▸'; color: var(--gold); }
+  details.help[open] summary::after { content: ' ▾'; }
+  body.ui-dark details.help summary { color: var(--gold); }
+  .help b, body.ui-dark .drivebox p, body.ui-dark .drivebox ol { color: var(--ink); }
+  .setrow { border-top-color: var(--line); }
+  .setitem { border-top-color: var(--line); }
+  .setitem button, .big.save { background: var(--chip); color: var(--green); }
+  body.ui-dark .setitem button, body.ui-dark .big.save { color: var(--cream); border-color: var(--gold); }
+  body.ui-dark #menu .mbtn { background: var(--chip); color: var(--ink); }
+  body.ui-dark #menu .mbtn.cur { background: var(--green); color: var(--cream); }
+  body.ui-dark #pdNote, body.ui-dark #pdTempo, body.ui-dark #pieceDlg select, body.ui-dark .imprec select, body.ui-dark .gname { background: var(--chip); color: var(--ink); border-color: var(--line); }
+  body.ui-dark #gSlide li { color: var(--ink); border-top-color: var(--line); }
+  body.ui-dark #gSlide .gtip { background: #2a2a1e; color: #e8dcb5; }
+  body.ui-dark .imphead { background: var(--chip); }
+  body.ui-dark .impfile, body.ui-dark .imprec { border-top-color: var(--line); }
+  body.ui-dark #impTree { border-color: var(--line); }
+  body.ui-dark .imppanel h2, body.ui-dark #pieceDlg h2, body.ui-dark #gSlide h2, body.ui-dark .pdl { color: var(--gold); }
+
+  /* Knapper i noderne: ensartede guld-ikoner på dyb grøn */
+  .ctl { background: rgba(23,55,44,.86) !important; color: var(--gold) !important; border: 1px solid rgba(178,154,94,.45) !important; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+  #player.light .ctl { background: rgba(23,55,44,.86) !important; color: var(--gold) !important; }
+  .ctl .ic { width: 26px; height: 26px; display: block; margin: 0 auto; pointer-events: none; }
+  .arrow .ic { width: 30px; height: 30px; }
+  #btnTone { display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; }
+  #btnTone .ti .ic { width: 24px; height: 24px; }
+  #btnTone #toneLabel { color: var(--cream); }
+  #btnTone.holding span, #btnTone.holding #toneLabel { color: var(--green); }
+  #topTools, #noteCard, #drawBar { border: 0 !important; box-shadow: none; }
+  #topTools { background: none !important; }
+  #btnMenu { border: 0 !important; background: none !important; }
+  #btnPiano { background: rgba(23,55,44,.7) !important; }
+  #btnMetro.run, #btnAudio.run { background: var(--gold) !important; color: var(--green) !important; }
+  #btnMetro.beat { background: #7ee0a0 !important; }
+  #pageInfo { background: rgba(23,55,44,.75); color: var(--cream); border: 1px solid rgba(178,154,94,.35); }
+  #player #btnTone, #player #btnDraw, #player .arrow, #player #btnMetro, #player #btnAudio { opacity: .94; }
+  #player #btnMenu { opacity: 1; }
+  #player #btnPiano { opacity: .7; }
+  /* Dæmpede knapper under spil (vender tilbage ved berøring) */
+  #player .ctl, #player #pageInfo, #player #btnMenu { -webkit-transition: opacity .5s; transition: opacity .5s; }
+  #player.idle #topTools, #player.idle #btnMenu, #player.idle .arrow, #player.idle #btnPiano, #player.idle #pageInfo,
+  #player.idle #btnMetro:not(.run), #player.idle #btnAudio:not(.run) { opacity: .1 !important; }
+  /* Blød sidevending */
+  #stage .pg.in-next { -webkit-animation: pgnext .2s ease-out; animation: pgnext .2s ease-out; }
+  #stage .pg.in-prev { -webkit-animation: pgprev .2s ease-out; animation: pgprev .2s ease-out; }
+  @-webkit-keyframes pgnext { from { opacity: .25; -webkit-transform: translateX(26px); } to { opacity: 1; -webkit-transform: none; } }
+  @keyframes pgnext { from { opacity: .25; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @-webkit-keyframes pgprev { from { opacity: .25; -webkit-transform: translateX(-26px); } to { opacity: 1; -webkit-transform: none; } }
+  @keyframes pgprev { from { opacity: .25; transform: translateX(-26px); } to { opacity: 1; transform: none; } }
+  /* Beskeder */
+  #toast { top: auto; bottom: 96px; background: rgba(23,55,44,.96); color: var(--cream); border: 1px solid rgba(178,154,94,.6); border-radius: 16px;
+    padding: 12px 22px; font-size: 17px; box-shadow: 0 8px 26px rgba(0,0,0,.35); max-width: 82%; text-align: center; -webkit-transform: translate(-50%, 10px); transform: translate(-50%, 10px);
+    -webkit-transition: opacity .25s, -webkit-transform .25s; transition: opacity .25s, transform .25s; }
+  #toast.show { -webkit-transform: translate(-50%, 0); transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -377,21 +496,47 @@
       <polygon points="35,6 51,6 43,-11"/>
     </g>
   </symbol>
+  <!-- Ensartede streg-ikoner (guld på grøn) -->
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-5L16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 2z M14.5 5.5l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-phones" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="14" width="4.5" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16.5" y="14" width="4.5" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-metro" viewBox="0 0 24 24"><path d="M8.5 3h7l4 18h-15z M5.5 16h13 M12 16l5-11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></symbol>
 </svg>
 
 <!-- ================= BIBLIOTEK ================= -->
 <div id="lib">
-  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1><span id="verTop" class="vertop"></span><button id="btnGuide" class="guidebtn">❓ Guide</button></div>
+  <header class="top">
+    <div class="topin">
+      <svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg>
+      <div class="ttl"><h1>Nodeviser</h1><span id="verTop" class="vertop"></span></div>
+      <button id="btnGuide" class="guidebtn"><svg class="ic"><use href="#i-help" xlink:href="#i-help"/></svg> Guide</button>
+    </div>
+  </header>
+  <div class="wrap">
   <div id="updBar" class="hidden"><span id="updText">Ny version klar</span><button id="updGo">Opdatér nu</button></div>
-  <p class="sub">Læg dine PDF-noder i kø, og tryk Start. Tryk på skærmen for at bladre.</p>
 
+  <div class="hero">
+    <button id="btnStart" class="cta"><svg class="ic"><use href="#i-play" xlink:href="#i-play"/></svg><span>Start koncert<small id="startSub"></small></span></button>
+    <button id="btnResume" class="resume hidden">Fortsæt</button>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="queue" class="on">Kø</button>
+    <button data-tab="sets">Mapper og sætlister</button>
+    <button data-tab="settings">Indstillinger</button>
+  </nav>
+  <div id="status"></div>
+
+  <section id="tabQueue" class="tab">
   <div class="actions">
-    <label class="big add">+ Tilføj PDF'er
+    <label class="big add">+ Tilføj noder
       <input id="fileInput" type="file" accept="application/pdf,.pdf,application/zip,.zip,.mid,.midi,audio/midi,audio/x-midi" multiple>
     </label>
     <button id="btnDrive" class="big add hidden">🔗 Fra Google Drev-link</button>
-    <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
-    <button id="btnResume" class="big resume hidden">Fortsæt</button>
   </div>
 
   <button id="btnShared" class="linkbtn sharedlink">Kan du ikke se en fil, som andre har delt med dig på Google Drev?</button>
@@ -414,37 +559,62 @@
     </div>
   </div>
 
-  <div id="status"></div>
   <div id="list"></div>
+  <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
+  </section>
 
-  <h2 class="sect">Mapper og sætlister</h2>
+  <section id="tabSets" class="tab hidden">
   <div class="sets">
     <button class="big save" id="btnSaveSet">💾 Gem køen som sætliste</button>
     <div id="setList"></div>
   </div>
+  </section>
 
+  <section id="tabSettings" class="tab hidden">
+  <h3 class="grp">Lyd</h3>
+  <div class="settings">
+    <label class="sel">Klaver og starttone <select id="optSound"></select></label>
+    <label class="sel">MIDI-optagelser <select id="optMidiSound"></select></label>
+    <label><input type="checkbox" id="optReverb" checked> Rumklang (lyder blødere og mere naturligt)</label>
+  </div>
+  <h3 class="grp">Udseende</h3>
+  <div class="settings">
+    <label class="sel">Tema <select id="optTheme"><option value="auto">Følg iPad'en</option><option value="light">Lyst</option><option value="dark">Mørkt</option></select></label>
+    <label><input type="checkbox" id="optFlip" checked> Blød sidevending (kort glid, når du bladrer)</label>
+    <label><input type="checkbox" id="optDim" checked> Dæmp knapperne, mens du spiller (efter 4 sek.)</label>
+  </div>
+  <h3 class="grp">I noderne</h3>
   <div class="settings">
     <label><input type="checkbox" id="optLeftBack"> Tryk i venstre kant af skærmen går en side tilbage</label>
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
     <label><input type="checkbox" id="optTwoUp" checked> Vis to sider ved siden af hinanden, når iPad'en ligger ned</label>
-    <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
     <label><input type="checkbox" id="optWake" checked> Hold skærmen tændt, mens noderne er åbne (ingen skærmlås)</label>
+    <label><input type="checkbox" id="optNotes" checked> Vis stykkets note, når stykket starter</label>
+    <label><input type="checkbox" id="optShowAnn" checked> Vis mine tegninger på noderne</label>
+    <label><input type="checkbox" id="optDark"> Mørk scenetilstand (lys node på sort – blænder mindre)</label>
+  </div>
+  <h3 class="grp">Knapper i noderne</h3>
+  <div class="settings">
+    <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
     <label><input type="checkbox" id="optTone" checked> Vis starttone-knap (øverst til venstre)</label>
     <label><input type="checkbox" id="optDrawBtn" checked> Vis tegne-knap ✏️ (ved siden af starttonen)</label>
     <label><input type="checkbox" id="optAudioBtn" checked> Vis optagelses-knap 🎧 (MIDI / korets øvefiler)</label>
     <label><input type="checkbox" id="optMetro"> Vis metronom-knap (nederst til venstre – glider op som klaveret)</label>
-    <label><input type="checkbox" id="optNotes" checked> Vis stykkets note, når stykket starter</label>
-    <label><input type="checkbox" id="optShowAnn" checked> Vis mine tegninger på noderne</label>
-    <label><input type="checkbox" id="optDark"> Mørk scenetilstand (lys node på sort – blænder mindre)</label>
     <div class="keyrow hidden">
       <span>Google API-nøgle (til Drev-links):</span>
       <input id="optApiKey" type="text" placeholder="Indbygget nøgle bruges" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
   </div>
 
-  <div class="help">
+  <h3 class="grp">Om appen</h3>
+  <div class="settings about">
+    <p class="offline" id="offlineInfo"></p>
+    <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
+  </div>
+  <details class="help">
+    <summary>Hjælp og tips</summary>
     <p><b>Hent fra Google Drev:</b> Tryk „Tilføj PDF'er" → vælg „Gennemse" / „Browse" → „Google Drive". (Kræver at Google Drev-appen er installeret og slået til under Placeringer i Filer.) Du kan vælge flere filer på én gang.</p>
     <p><b>Hele mapper fra Google Drev:</b> iPad'en kan ikke vælge en mappe direkte, men den kan vælge en <b>zip-fil</b> af mappen – så kommer mappestrukturen med, og du vælger selv hvad der hentes, og om det skal opdeles i mapper.<br>
       • <b>I Filer-appen:</b> Gå til mappen under Google Drive → hold fingeren på den → <b>Komprimer</b>. Vælg så den nye .zip via „+ Tilføj PDF'er".<br>
@@ -461,9 +631,8 @@
     <p><b>Metronom:</b> Slå „Vis metronom-knap" til herunder. Knappen ♩ nederst til venstre åbner metronomen (−/+, Tap, taktart, lyd til/fra). „Gem til stykket" husker tempoet.</p>
     <p><b>Skærmlås:</b> Med „Hold skærmen tændt" slukker skærmen ikke, mens noderne er åbne. Virker det ikke på din iPad, så sæt Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>.</p>
     <p><b>Gemt til næste gang:</b> Noderne og køen gemmes på iPad'en, så de er der stadig næste gang du åbner appen – også uden internet. Gem køen som en sætliste, hvis du vil have flere koncerter klar. Brug altid appen fra hjemmeskærmen: iPad'en gemmer noder i hjemmeskærms-appen og i Safari hver for sig.</p>
-    <p class="offline" id="offlineInfo"></p>
-    <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
-    <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
+  </details>
+  </section>
   </div>
 </div>
 
@@ -504,12 +673,12 @@
   <div id="drawLayer"></div>
   <button id="btnMenu" class="ctl" aria-label="Menu"><svg><use href="#nabla" xlink:href="#nabla"/></svg></button>
   <div id="topTools" class="ctl">
-    <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti">♪</span><span id="toneLabel"></span></button>
-    <button id="btnDraw" class="ctl" aria-label="Tegn på noden">✏️</button>
+    <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti"><svg class="ic"><use href="#i-note" xlink:href="#i-note"/></svg></span><span id="toneLabel"></span></button>
+    <button id="btnDraw" class="ctl" aria-label="Tegn på noden"><svg class="ic"><use href="#i-pencil" xlink:href="#i-pencil"/></svg></button>
   </div>
   <div id="noteCard" class="ctl hidden"></div>
-  <button id="btnMetro" class="ctl" aria-label="Metronom">♩</button>
-  <button id="btnAudio" class="ctl hidden" aria-label="Optagelser">🎧</button>
+  <button id="btnMetro" class="ctl" aria-label="Metronom"><svg class="ic"><use href="#i-metro" xlink:href="#i-metro"/></svg></button>
+  <button id="btnAudio" class="ctl hidden" aria-label="Optagelser"><svg class="ic"><use href="#i-phones" xlink:href="#i-phones"/></svg></button>
   <audio id="audEl" preload="auto" playsinline></audio>
 
   <!-- Tegneværktøjer -->
@@ -525,8 +694,8 @@
     <button id="dClear" class="tool" aria-label="Ryd siden">🗑</button>
     <button id="dDone" class="tool done">Færdig</button>
   </div>
-  <button id="btnPrev" class="ctl arrow">‹</button>
-  <button id="btnNext" class="ctl arrow">›</button>
+  <button id="btnPrev" class="ctl arrow" aria-label="Forrige side"><svg class="ic"><use href="#i-left" xlink:href="#i-left"/></svg></button>
+  <button id="btnNext" class="ctl arrow" aria-label="Næste side"><svg class="ic"><use href="#i-right" xlink:href="#i-right"/></svg></button>
   <div id="pageInfo"></div>
   <div id="nextHint" class="hidden"></div>
   <button id="btnPiano" class="ctl" aria-label="Klaver"><span></span></button>
@@ -541,6 +710,7 @@
       <span id="pNote">Tryk på en tangent</span>
       <button id="pMode" class="hidden" aria-label="Afspil som">Én ad gangen</button>
       <button id="pSave" class="hidden psave">Gem</button>
+      <button id="pSound" class="psound" aria-label="Skift lyd">Flygel</button>
       <button id="pMic" aria-label="Tonesporing">🎤</button>
       <button id="pClose" aria-label="Luk klaver">✕</button>
       <div id="pCents" class="hidden"><i></i><b></b></div>
@@ -765,6 +935,7 @@
         var it = queue[i];
         h += '<div class="row" data-i="' + i + '">' +
           '<span class="num">' + (i + 1) + '</span>' +
+          '<span class="thumb" data-id="' + it.id + '"' + (getMeta(it.id).thumb ? ' style="background-image:url(' + getMeta(it.id).thumb + ')"' : '') + '></span>' +
           '<span class="name" data-act="play">' + esc(it.name) + '<small>' + it.pages + (it.pages === 1 ? ' side' : ' sider') + pieceBadges(it.id) + ' · tryk for at starte her</small></span>' +
           '<button class="gear" data-act="piece" aria-label="Starttone, note og tempo">⚙</button>' +
           '<button data-act="up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
@@ -776,9 +947,11 @@
     }
     $('btnStart').disabled = !queue.length;
     var canResume = pos && queue.length && pos.q < queue.length && !(pos.q === 0 && pos.p === 1);
-    $('btnResume').className = 'big resume' + (canResume ? '' : ' hidden');
-    if (canResume) $('btnResume').textContent = 'Fortsæt: ' + (pos.q + 1) + '. ' + queue[pos.q].name + ', side ' + pos.p;
+    $('btnResume').className = 'resume' + (canResume ? '' : ' hidden');
+    if (canResume) $('btnResume').innerHTML = '<span>Fortsæt hvor du var</span><small>' + esc((pos.q + 1) + '. ' + queue[pos.q].name + ' · side ' + pos.p) + '</small>';
+    $('startSub').textContent = queue.length ? queue.length + (queue.length === 1 ? ' stykke i køen' : ' stykker i køen') : 'Tilføj noder først';
     renderSets();
+    if (typeof ensureThumbs === 'function') ensureThumbs();
   }
 
   $('list').addEventListener('click', function (e) {
@@ -1145,7 +1318,7 @@
         if (recDone) parts.push(recDone + (recDone === 1 ? ' optagelse sat på noden' : ' optagelser sat på noderne'));
         var msg = parts.join(' · ') || 'Intet hentet';
         setStatus(failedAll.length ? msg + '. Kunne ikke: ' + failedAll.join(', ') : msg + ' ✓', !!failedAll.length);
-        if (toFolders && !toQueue && made) $('setList').scrollIntoView();
+        if (toFolders && !toQueue && made) showTab('sets');
       });
     }
     function nextGroup() {
@@ -1390,7 +1563,7 @@
     } else if (act === 'open') {
       if (queue.length && !confirm('Åbn ' + what + ' „' + s.name + '"? Den nuværende kø bliver erstattet (gem den først, hvis du vil beholde den).')) return;
       queue = copy(s.items); pos = null; saveQueue(); savePos(); cleanupFiles(); renderList();
-      setStatus('„' + s.name + '" er åbnet – tryk Start');
+      setStatus('„' + s.name + '" er åbnet – tryk Start koncert'); showTab('queue');
       window.scrollTo(0, 0);
     } else if (act === 'add') {
       queue = queue.concat(copy(s.items)); saveQueue(); renderList();
@@ -1519,7 +1692,7 @@
       cs.forEach(function (c, i) {
         // Hver side: selve noden + et gennemsigtigt lag ovenpå med tegninger
         var wrap = document.createElement('div');
-        wrap.className = 'pg';
+        wrap.className = 'pg' + (flipDir && settings.flip ? ' in-' + flipDir : '');
         wrap.style.marginLeft = i ? SPREAD_GAP + 'px' : '0';
         wrap.setAttribute('data-key', queue[q].id + ':' + pages[i]);
         c.className = 'page'; c.style.marginLeft = '0';
@@ -1529,6 +1702,7 @@
         wrap.appendChild(c); wrap.appendChild(o); st.appendChild(wrap);
         paintAnn(wrap);
       });
+      flipDir = null;
       onPieceShown(q);
       savePos();
       setTimeout(prefetch, 30);
@@ -1587,13 +1761,13 @@
     var n = nextPos(pos);
     if (!n) { toast('Sidste side – slut på køen'); return; }
     if (n.q !== pos.q) toast((n.q + 1) + '. ' + queue[n.q].name, 1500);
-    pos = n; show();
+    flipDir = 'next'; pos = n; show();
   }
   function goPrev() {
     if (dlgOpen()) return;
     var n = prevPos(pos);
     if (!n) { toast('Første side'); return; }
-    pos = n; show();
+    flipDir = 'prev'; pos = n; show();
   }
 
   function startAt(q, p) {
@@ -1611,7 +1785,7 @@
       else if (de.webkitRequestFullscreen) de.webkitRequestFullscreen();
     } catch (e) {}
     window.scrollTo(0, 0);
-    setTimeout(show, 60);
+    setTimeout(show, 60); poke();
   }
 
   function exitPlayer() {
@@ -1733,41 +1907,104 @@
         actx = new AC();
         var comp = actx.createDynamicsCompressor();
         master = actx.createGain(); master.gain.value = 0.7;
+        // Rumklang: kunstigt rum (genereret efterklang) blandes svagt ind → blødere, mere naturlig lyd
+        try {
+          var len = Math.floor(actx.sampleRate * 1.8), ir = actx.createBuffer(2, len, actx.sampleRate);
+          for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+          revNode = actx.createConvolver(); revNode.buffer = ir;
+          revGain = actx.createGain(); revGain.gain.value = settings.reverb === false ? 0 : 0.22;
+          master.connect(revNode); revNode.connect(revGain); revGain.connect(comp);
+        } catch (e) {}
         master.connect(comp); comp.connect(actx.destination);
       }
       if (actx.state !== 'running') actx.resume();
     } catch (e) {}
   }
 
-  // Klaverlignende tone: grundtone + overtoner der klinger hurtigere ud
+  var revNode = null, revGain = null;
+
+  // ---- Lyde (instrumenter) – vælges under Indstillinger og med knappen i klaveret ----
+  // h = overtoner [nr, styrke], decay = klinger ud som et klaver (ellers holdt tone som orgel/kor)
+  var SOUNDS = {
+    piano:  { name: 'Klaver',     short: 'Klaver',  h: [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5, 0.05], [6, 0.03]], decay: true, inh: 0.0004, lp: 4200, peak: 0.55 },
+    grand:  { name: 'Flygel',     short: 'Flygel',  h: [[1, 1], [2, 0.6], [3, 0.38], [4, 0.24], [5, 0.15], [6, 0.1], [7, 0.06], [8, 0.04]], decay: true, inh: 0.0007, lp: 7500, peak: 0.5, chorus: 3 },
+    epiano: { name: 'Elklaver',   short: 'Elklaver', h: [[1, 1], [2, 0.18], [3, 0.05]], bell: 0.16, decay: true, inh: 0, lp: 3500, peak: 0.6, trem: 4.5 },
+    organ:  { name: 'Orgel',      short: 'Orgel',   h: [[0.5, 0.35], [1, 1], [2, 0.6], [3, 0.3], [4, 0.25], [6, 0.12], [8, 0.12]], decay: false, sus: 0.8, att: 0.03, rel: 0.09, lp: 5000, peak: 0.32 },
+    choir:  { name: 'Kor (aah)',  short: 'Kor',     wave: 'sawtooth', formants: [[800, 1], [1150, 0.6], [2900, 0.15]], decay: false, sus: 0.9, att: 0.12, rel: 0.25, peak: 0.55, vib: 5.2, chorus: 7 },
+    sine:   { name: 'Ren tone (stemmegaffel)', short: 'Ren tone', h: [[1, 1]], decay: false, sus: 1, att: 0.02, rel: 0.12, peak: 0.5 }
+  };
+  var SOUND_ORDER = ['piano', 'grand', 'epiano', 'organ', 'choir', 'sine'];
+  function soundOf(k) { return SOUNDS[k] || SOUNDS.piano; }
+
+  // Fælles synth: starter en tone på tidspunkt t0; returnerer {off(), stopAt(tid), g, o[], end}
+  function synth(m, t0, vel, dest, key) {
+    var S = soundOf(key), f = freq(m), v = vel === undefined ? 1 : vel;
+    var rel = actx.createGain(); rel.gain.value = 1; rel.connect(dest || master);
+    var env = actx.createGain(), into = env;
+    var oscs = [];
+    // Lavpas: tager skarpheden af de høje overtoner (mindre „computer-lyd")
+    if (S.lp) { var lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(16000, S.lp * (1 + (m - 60) / 48)); lp.Q.value = 0.5; env.connect(lp); lp.connect(rel); }
+    else env.connect(rel);
+    var peak = S.peak * (0.35 + 0.65 * v);
+    var len = S.decay ? Math.max(1.6, 5.5 - (m - 48) * 0.06) : 30;   // klaver-typer klinger ud, andre holdes
+    env.gain.setValueAtTime(0.0001, t0);
+    env.gain.exponentialRampToValueAtTime(peak, t0 + (S.att || 0.005));
+    if (S.decay) {
+      env.gain.exponentialRampToValueAtTime(peak * 0.4, t0 + 0.35);
+      env.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    } else env.gain.setTargetAtTime(peak * S.sus, t0 + (S.att || 0.02), 0.2);
+    // Let vibrato (kor) / tremolo (elklaver)
+    var vibGain = null;
+    if (S.vib) {
+      var lfo = actx.createOscillator(); lfo.frequency.value = S.vib;
+      vibGain = actx.createGain(); vibGain.gain.setValueAtTime(0, t0); vibGain.gain.linearRampToValueAtTime(f * 0.005, t0 + 0.4);
+      lfo.connect(vibGain); lfo.start(t0); lfo.stop(t0 + len + 1); oscs.push(lfo);
+    }
+    if (S.trem) {
+      var tl = actx.createOscillator(), tg = actx.createGain(); tl.frequency.value = S.trem; tg.gain.value = 0.12;
+      tl.connect(tg); tg.connect(rel.gain); tl.start(t0); tl.stop(t0 + len + 1); oscs.push(tl);
+    }
+    function addOsc(type, fr, amp, detuneCents, decayFast) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = fr; if (detuneCents) o.detune.value = detuneCents;
+      if (vibGain) vibGain.connect(o.frequency);
+      g.gain.setValueAtTime(amp, t0);
+      if (decayFast) g.gain.exponentialRampToValueAtTime(Math.max(amp * 0.04, 0.0001), t0 + decayFast);
+      o.connect(g); g.connect(into); o.start(t0); o.stop(t0 + len + 0.2); oscs.push(o);
+      return o;
+    }
+    if (S.formants) {
+      // Kor: savtak gennem vokal-formanter (lyder som „aah")
+      var mix = actx.createGain(); mix.gain.value = 1.3;   // formant-filtrene tager meget energi – kompenser
+      S.formants.forEach(function (fm) { var bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = fm[0]; bp.Q.value = 5; var bg = actx.createGain(); bg.gain.value = fm[1]; mix.connect(bp); bp.connect(bg); bg.connect(env); });
+      into = mix;
+      addOsc(S.wave, f, 1, 0); if (S.chorus) { addOsc(S.wave, f, 0.7, S.chorus); addOsc(S.wave, f, 0.7, -S.chorus); }
+    } else {
+      S.h.forEach(function (h) {
+        var fr = f * h[0] * (1 + (S.inh || 0) * h[0] * h[0]);
+        addOsc(S.wave || 'sine', fr, h[1], 0, S.decay ? len / (h[0] * 0.9) : 0);
+        if (S.chorus && h[0] <= 2) addOsc('sine', fr, h[1] * 0.5, S.chorus);
+      });
+      if (S.bell) addOsc('sine', f * 14.1, S.bell, 0, 0.35);   // elklaverets „klokke"-anslag
+    }
+    var voice = {
+      g: rel, o: oscs, end: t0 + len,
+      stopAt: function (t) {
+        var r = S.rel || 0.12;
+        rel.gain.setTargetAtTime(0.0001, t, r * 0.6);
+        oscs.forEach(function (o) { try { o.stop(t + r * 6 + 0.1); } catch (e) {} });
+        voice.end = t + r * 6;
+      },
+      off: function () { voice.stopAt(actx.currentTime); }
+    };
+    return voice;
+  }
+
+  // Klaveret og starttonen: tonen starter nu og holdes, til off() kaldes
   function noteOn(m) {
     audioUnlock();
     if (!actx) return null;
-    var t = actx.currentTime, f = freq(m);
-    var rel = actx.createGain(); rel.gain.value = 1; rel.connect(master);
-    var env = actx.createGain(); env.connect(rel);
-    var len = Math.max(1.6, 5 - (m - 48) * 0.06);           // dybe toner klinger længere
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.exponentialRampToValueAtTime(0.55, t + 0.006);
-    env.gain.exponentialRampToValueAtTime(0.22, t + 0.35);
-    env.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    var oscs = [];
-    [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5, 0.05], [6, 0.03]].forEach(function (h) {
-      var o = actx.createOscillator(), g = actx.createGain();
-      o.type = 'sine';
-      o.frequency.value = f * h[0] * (1 + 0.0004 * h[0] * h[0]);   // let strenge-inharmonicitet
-      g.gain.setValueAtTime(h[1], t);
-      g.gain.exponentialRampToValueAtTime(Math.max(h[1] * 0.05, 0.0001), t + len / (h[0] * 0.9));
-      o.connect(g); g.connect(env); o.start(t); o.stop(t + len + 0.1);
-      oscs.push(o);
-    });
-    return {
-      off: function () {
-        var n = actx.currentTime;
-        rel.gain.setTargetAtTime(0.0001, n, 0.12);
-        oscs.forEach(function (o) { try { o.stop(n + 0.8); } catch (e) {} });
-      }
-    };
+    return synth(m, actx.currentTime, 1, master, settings.sound);
   }
 
   function buildKeys() {
@@ -1965,13 +2202,13 @@
     openPiano(true);
     buildKeys();
     $('pMode').className = ''; $('pMode').textContent = MODE_LABEL[toneEdit.mode];
-    $('pSave').className = 'psave'; $('pMic').className = 'hidden';
+    $('pSave').className = 'psave'; $('pMic').className = 'hidden'; $('pSound').style.display = 'none';
     updateToneEditText();
     if (m.start && m.start.length) toast('Ret starttonen: tryk tangenter til/fra, og tryk Gem', 2200);
   }
   function endToneEdit() {
     toneEdit = null;
-    $('pMode').className = 'hidden'; $('pSave').className = 'hidden psave'; $('pMic').className = '';
+    $('pMode').className = 'hidden'; $('pSave').className = 'hidden psave'; $('pMic').className = ''; $('pSound').style.display = '';
     buildKeys();
     $('pNote').className = ''; $('pNote').textContent = 'Tryk på en tangent';
   }
@@ -2566,19 +2803,11 @@
   }
 
   // ---- Synthesizer: blød, holdt tone (orgel-agtig) – god til at høre stemmer tydeligt ----
+  // MIDI-tone: samme synth som klaveret, med den lyd der er valgt til MIDI. Startes og stoppes på planlagte tidspunkter.
   function midiNote(m, t0, dur, vel, dest) {
-    var f = freq(m), end = t0 + Math.max(0.05, dur), a = 0.06 + 0.24 * (vel / 127);
-    var g = actx.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(a, t0 + 0.025);
-    g.gain.setTargetAtTime(a * 0.75, t0 + 0.03, 0.25);
-    g.gain.setTargetAtTime(0.0001, end, 0.06);
-    var o1 = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
-    o1.type = 'triangle'; o1.frequency.value = f;
-    o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.22;
-    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
-    o1.start(t0); o2.start(t0); o1.stop(end + 0.5); o2.stop(end + 0.5);
-    return { o: [o1, o2], g: g, end: end };
+    var v = synth(m, t0, 0.25 + 0.6 * (vel / 127), dest, settings.midiSound);
+    v.stopAt(t0 + Math.max(0.05, dur));
+    return v;
   }
 
   // Stemme-skydere 0–100. Lydstyrken følger (skyder/100)², som lyder mere naturligt end lineært.
@@ -2974,6 +3203,94 @@
     }, false);
   })();
 
+  // =============== RETOUCHE ===============
+  // ---- Faner på forsiden ----
+  function showTab(t) {
+    ['queue', 'sets', 'settings'].forEach(function (k) {
+      $('tab' + k.charAt(0).toUpperCase() + k.slice(1)).className = 'tab' + (k === t ? '' : ' hidden');
+    });
+    Array.prototype.forEach.call($('tabs').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
+    try { sessionStorage.setItem('nv.tab', t); } catch (e) {}
+  }
+  $('tabs').addEventListener('click', function (e) { var t = e.target.getAttribute('data-tab'); if (t) showTab(t); });
+
+  // ---- Tema: følg iPad'en, lyst eller mørkt ----
+  var darkMQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyTheme() {
+    var t = settings.theme || 'auto', dark = t === 'dark' || (t === 'auto' && darkMQ && darkMQ.matches);
+    document.body.className = dark ? 'ui-dark' : '';
+  }
+  if (darkMQ) { if (darkMQ.addEventListener) darkMQ.addEventListener('change', applyTheme); else if (darkMQ.addListener) darkMQ.addListener(applyTheme); }
+  $('optTheme').addEventListener('change', function () { settings.theme = this.value; saveSettings(); applyTheme(); });
+
+  // ---- Knapperne dæmpes, når man ikke rører skærmen (kommer frem igen ved berøring) ----
+  var idleTimer = null;
+  function poke() {
+    var p = $('player');
+    if (/\bidle\b/.test(p.className)) p.className = p.className.replace(/\s*idle/g, '');
+    clearTimeout(idleTimer);
+    if (playing && settings.dim) idleTimer = setTimeout(goIdle, 4000);
+  }
+  function goIdle() {
+    var busy = drawing || pianoOpen || metroOpen || ap.open || !$('menu').className.match(/hidden/) || !$('pieceDlg').className.match(/hidden/);
+    if (!playing || !settings.dim || busy) { if (playing) poke(); return; }
+    if (!/\bidle\b/.test($('player').className)) $('player').className += ' idle';
+  }
+  ['touchstart', 'mousedown', 'mousemove', 'keydown'].forEach(function (ev) { document.addEventListener(ev, poke, true); });
+
+  // ---- Blød sidevending: retningen huskes fra næste/forrige ----
+  var flipDir = null;
+
+  // ---- Miniaturer af første side (laves én ad gangen i baggrunden, gemmes pr. stykke) ----
+  var thumbQueue = [], thumbBusy = false;
+  function ensureThumbs() {
+    queue.forEach(function (e) { if (!getMeta(e.id).thumb && thumbQueue.indexOf(e.id) < 0) thumbQueue.push(e.id); });
+    pumpThumbs();
+  }
+  function pumpThumbs() {
+    if (thumbBusy || !thumbQueue.length || playing) return;
+    thumbBusy = true;
+    var id = thumbQueue.shift();
+    fileGet(id).then(function (buf) {
+      if (!buf) throw new Error('mangler');
+      return pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    }).then(function (doc) {
+      return doc.getPage(1).then(function (pg) {
+        var vp1 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 120 / vp1.width });
+        var c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        return pg.render({ canvasContext: x, viewport: vp }).promise.then(function () {
+          var url = c.toDataURL('image/jpeg', 0.72); c.width = 0; doc.destroy(); return url;
+        });
+      });
+    }).then(function (url) {
+      if (!allEntries().some(function (e) { return e.id === id; })) return;   // slettet imens
+      setMeta(id, { thumb: url });
+      Array.prototype.forEach.call(document.querySelectorAll('#list .thumb[data-id="' + id + '"]'), function (el) { el.style.backgroundImage = 'url(' + url + ')'; });
+    }, function () {}).then(function () { thumbBusy = false; setTimeout(pumpThumbs, 30); });
+  }
+
+  // ---- Lyd: valg af instrument + rumklang ----
+  function updateSoundUI() {
+    $('pSound').textContent = soundOf(settings.sound).short;
+    $('optSound').value = settings.sound; $('optMidiSound').value = settings.midiSound;
+  }
+  function previewSound(key, chord) {
+    audioUnlock(); if (!actx) return;
+    var t = actx.currentTime;
+    (chord ? [57, 60, 64] : [69]).forEach(function (m) { var v = synth(m, t, 0.9, master, key); v.stopAt(t + 0.9); });
+  }
+  function fillSoundSelect(el, key, chord) {
+    el.innerHTML = SOUND_ORDER.map(function (k) { return '<option value="' + k + '">' + SOUNDS[k].name + '</option>'; }).join('');
+    el.value = settings[key];
+    el.addEventListener('change', function () { settings[key] = el.value; saveSettings(); updateSoundUI(); previewSound(el.value, chord); });
+  }
+  fastBtn($('pSound'), function () {   // skift lyd direkte i klaveret
+    settings.sound = SOUND_ORDER[(SOUND_ORDER.indexOf(settings.sound) + 1) % SOUND_ORDER.length];
+    saveSettings(); updateSoundUI(); previewSound(settings.sound);
+    toast('Lyd: ' + soundOf(settings.sound).name, 1200);
+  });
+
   // ---------------- Opstart ----------------
   bindOpt('optLeftBack', 'leftBack');
   bindOpt('optArrows', 'arrows');
@@ -2984,7 +3301,8 @@
   if (settings.twoUp === undefined) { settings.twoUp = true; saveSettings(); }
   bindOpt('optTwoUp', 'twoUp');
   // Standardværdier for nye indstillinger (eksisterende brugere får dem også)
-  var DEFAULTS = { wake: true, tone: true, metro: false, notes: true, showAnn: true, dark: false };
+  var DEFAULTS = { wake: true, tone: true, metro: false, notes: true, showAnn: true, dark: false,
+    sound: 'grand', midiSound: 'organ', reverb: true, flip: true, dim: true, theme: 'auto' };
   Object.keys(DEFAULTS).forEach(function (k) { if (settings[k] === undefined) settings[k] = DEFAULTS[k]; });
   saveSettings();
   bindOpt('optWake', 'wake');
@@ -2997,6 +3315,18 @@
   bindOpt('optNotes', 'notes');
   bindOpt('optShowAnn', 'showAnn');
   bindOpt('optDark', 'dark');
+  bindOpt('optFlip', 'flip');
+  bindOpt('optDim', 'dim');
+  bindOpt('optReverb', 'reverb');
+  $('optReverb').addEventListener('change', function () { if (revGain && actx) revGain.gain.setTargetAtTime(settings.reverb ? 0.22 : 0, actx.currentTime, 0.05); previewSound(settings.sound); });
+  if (!SOUNDS[settings.sound]) settings.sound = 'grand';
+  if (!SOUNDS[settings.midiSound]) settings.midiSound = 'organ';
+  fillSoundSelect($('optSound'), 'sound', false);
+  fillSoundSelect($('optMidiSound'), 'midiSound', true);
+  updateSoundUI();
+  $('optTheme').value = settings.theme || 'auto';
+  applyTheme();
+  try { var lastTab = sessionStorage.getItem('nv.tab'); if (lastTab) showTab(lastTab); } catch (e) {}
 
   dbOpen().then(function () {
     if (!db) setStatus('Bemærk: Noderne kan ikke gemmes i denne browser (privat tilstand?). De forsvinder når siden lukkes.', true);
