@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2103">
+<html lang="da" data-version="2026.11.28-2114">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -196,7 +196,10 @@
   #noteCard { top: 12px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); max-width: 60%; background: rgba(23,55,44,.94); color: #f3ead2;
     border-radius: 12px; padding: 12px 18px; font-size: 17px; line-height: 1.4; white-space: pre-wrap; z-index: 6; box-shadow: 0 4px 16px rgba(0,0,0,.35); border: 1px solid #B29A5E; }
   /* Metronom-knap + panel */
-  #btnMetro { bottom: 92px; left: 20px; width: 52px; height: 52px; font-size: 26px; padding: 0; opacity: .6; }
+  #btnMetro { bottom: 92px; left: 20px; width: 52px; height: 52px; font-size: 26px; padding: 0; opacity: .6; -webkit-transition: -webkit-transform .1s; transition: transform .1s; }
+  #btnMetro.run { background: #B29A5E !important; color: #17372C !important; opacity: .95; }
+  #btnMetro.beat { -webkit-transform: scale(1.12); transform: scale(1.12); background: #7ee0a0 !important; }
+  #btnMetro.beat.one { background: #fff !important; }
   #metro { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 25%; min-height: 190px; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
     -webkit-transform: translateY(105%); transform: translateY(105%); -webkit-transition: -webkit-transform .22s ease-out; transition: transform .22s ease-out;
     display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; touch-action: none; color: #e9dfc4; }
@@ -1165,7 +1168,7 @@
     $('btnMetro').style.display = settings.metro ? '' : 'none';
     $('btnTone').style.display = settings.tone ? '' : 'none';
     if (!settings.piano && pianoOpen && !toneEdit) closePiano();
-    if (!settings.metro && metroOpen) closeMetro();
+    if (!settings.metro) closeMetro(true);
     var cls = [];
     if (settings.light) cls.push('light');
     if (settings.dark) cls.push('dark');
@@ -1359,7 +1362,7 @@
   function exitPlayer() {
     playing = false; lsSet(LS_PLAY, false);
     if (pianoOpen) closePiano();
-    closeMetro();
+    closeMetro(true);   // når man forlader noderne, stopper metronomen
     if (drawing) setDrawing(false);
     hideNote(); $('pieceDlg').className = 'hidden';
     $('menu').className = 'hidden';
@@ -1795,10 +1798,14 @@
     audioUnlock(); loadMetroForPiece();
     metroOpen = true; $('metro').className = 'open'; $('metro').setAttribute('aria-hidden', 'false');
   }
-  function closeMetro() {
+  // Lukning af panelet stopper IKKE metronomen – kun Stop gør (eller stop=true, fx når man forlader noderne)
+  function closeMetro(stop) {
+    if (stop && metroRunning) stopMetro();
     if (!metroOpen) return;
-    stopMetro(); metroOpen = false; $('metro').className = ''; $('metro').setAttribute('aria-hidden', 'true');
+    metroOpen = false; $('metro').className = ''; $('metro').setAttribute('aria-hidden', 'true');
+    if (metroRunning && !stop) toast('Metronomen spiller videre – tryk ♩ og Stop for at stoppe', 2200);
   }
+  function updateMetroBtn() { $('btnMetro').className = 'ctl' + (metroRunning ? ' run' : ''); }
   function loadMetroForPiece() {
     var id = curId(), m = id ? getMeta(id) : {};
     if (m.tempo) mt.bpm = m.tempo;
@@ -1837,12 +1844,12 @@
     audioUnlock(); if (!actx) return;
     metroRunning = true; mtBeat = 0; mtVis = []; mtNext = actx.currentTime + 0.08;
     mtSchedule(); mtTimer = setInterval(mtSchedule, 25);
-    renderMetro(); requestAnimationFrame(mtDraw);
+    renderMetro(); updateMetroBtn(); requestAnimationFrame(mtDraw);
   }
   function stopMetro() {
     metroRunning = false; clearInterval(mtTimer); mtVis = [];
     Array.prototype.forEach.call($('mtDots').children, function (d) { d.className = d.className.replace(/\s*on/g, ''); });
-    renderMetro();
+    renderMetro(); updateMetroBtn();
   }
   function mtDraw() {
     if (!metroRunning) return;
@@ -1853,7 +1860,9 @@
         d.className = (i === 0 ? 'first' : '') + (i === cur.b ? ' on' : '');
       });
       var bp = $('mtBpm').parentNode; bp.className = 'bpm flash';
-      setTimeout(function () { bp.className = 'bpm'; }, 90);
+      // ♩-knappen blinker i takt – så man kan se at den kører, også når panelet er lukket
+      var mb = $('btnMetro'); mb.className = 'ctl run beat' + (cur.b === 0 ? ' one' : '');
+      setTimeout(function () { bp.className = 'bpm'; if (metroRunning) mb.className = 'ctl run'; }, 110);
     }
     requestAnimationFrame(mtDraw);
   }
@@ -1883,32 +1892,48 @@
   // Viser tonen man synger på klaveret, med navn, Hz og hvor mange cent man ligger over/under.
   var micOn = false, micStream = null, micSrc = null, micAn = null, micBuf = null, micRAF = null;
   var pitchHist = [], silentFrames = 0, outFrames = 0, singEl = null, frameSkip = 0;
+  var micCtx = null, micMute = null, zeroFrames = 0;
   function micStart() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mikrofonen kan ikke bruges her', 2500); return; }
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     micOn = true;   // så audioUnlock ikke skifter lydtilstand tilbage
     audioUnlock();
+    // Egen lydkontekst til mikrofonen – oprettet MENS man trykker, for iOS tillader kun lyd startet af et tryk
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try { micCtx = new AC(); micCtx.resume(); } catch (e) { micCtx = null; }
     $('pNote').className = ''; $('pNote').textContent = '🎤 Starter mikrofon …';
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } }).then(function (s) {
       if (!micOn) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
-      micStream = s; micSrc = actx.createMediaStreamSource(s);
-      micAn = actx.createAnalyser(); micAn.fftSize = 2048; micSrc.connect(micAn);
-      micBuf = new Float32Array(micAn.fftSize); pitchHist = [];
+      micStream = s;
+      if (!micCtx || micCtx.state === 'closed') micCtx = new AC();
+      micSrc = micCtx.createMediaStreamSource(s);
+      micAn = micCtx.createAnalyser(); micAn.fftSize = 2048; micAn.smoothingTimeConstant = 0;
+      // VIGTIGT for Safari/iPad: lyd behandles kun, hvis den ender i højttaler-udgangen.
+      // Derfor sendes analysen videre – med lydstyrken skruet helt ned, så man ikke hører sig selv.
+      micMute = micCtx.createGain(); micMute.gain.value = 0.00001;
+      micSrc.connect(micAn); micAn.connect(micMute); micMute.connect(micCtx.destination);
+      if (micCtx.state !== 'running') micCtx.resume();
+      if (actx && actx.state !== 'running') actx.resume();   // iOS kan have sat klaverlyden på pause
+      micBuf = new Float32Array(micAn.fftSize); pitchHist = []; zeroFrames = 0; silentFrames = 0;
       $('pMic').className = 'on';
       $('pNote').textContent = '🎤 Syng en tone …';
       micLoop();
     }, function () {
       micOn = false;
+      if (micCtx) try { micCtx.close(); } catch (e) {}
+      micCtx = null;
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       $('pNote').textContent = 'Tryk på en tangent';
-      toast('Ingen adgang til mikrofonen. Tillad den i iPad-indstillingerne for Safari.', 4000);
+      toast('Ingen adgang til mikrofonen. Tillad den i iPad-indstillinger → Safari → Mikrofon.', 4500);
     });
   }
   function micStop() {
     micOn = false; cancelAnimationFrame(micRAF);
     if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
     if (micSrc) try { micSrc.disconnect(); } catch (e) {}
-    micStream = null; micSrc = null;
+    if (micMute) try { micMute.disconnect(); } catch (e) {}
+    if (micCtx) try { micCtx.close(); } catch (e) {}
+    micStream = null; micSrc = null; micMute = null; micCtx = null;
     $('pMic').className = toneEdit ? 'hidden' : ''; $('pCents').className = 'hidden';
     setSing(null);
     if (!toneEdit) { $('pNote').className = ''; $('pNote').textContent = 'Tryk på en tangent'; }
@@ -1919,14 +1944,14 @@
     var n = buf.length, i, rms = 0;
     for (i = 0; i < n; i++) rms += buf[i] * buf[i];
     rms = Math.sqrt(rms / n);
-    if (rms < 0.006) return -1;                                   // for stille
+    if (rms < 0.003) return -1;                                   // for stille
     var minLag = Math.floor(sr / 1500), maxLag = Math.min(Math.floor(sr / 55), (n >> 1) - 2);
     var len = n - maxLag - 2, c = new Float32Array(maxLag + 2), lag, s;
     for (lag = 0; lag <= maxLag + 1; lag++) { s = 0; for (i = 0; i < len; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
     var d = 0; while (d < maxLag && c[d] > c[d + 1]) d++;           // forbi første dal
     if (d < minLag) d = minLag;
     var best = -Infinity; for (i = d; i <= maxLag; i++) if (c[i] > best) best = c[i];
-    if (best < c[0] * 0.35) return -1;                            // ikke en klar tone (støj)
+    if (best < c[0] * 0.3) return -1;                             // ikke en klar tone (støj)
     var bi = -1;                                                  // første tydelige top (undgår oktav-fejl)
     for (i = d + 1; i < maxLag; i++) if (c[i] >= best * 0.86 && c[i] >= c[i - 1] && c[i] >= c[i + 1]) { bi = i; break; }
     if (bi < 1) return -1;
@@ -1945,9 +1970,23 @@
     micRAF = requestAnimationFrame(micLoop);
     if ((frameSkip = (frameSkip + 1) % 2)) return;               // ca. 30 målinger i sekundet
     micAn.getFloatTimeDomainData(micBuf);
-    var f = detectPitch(micBuf, actx.sampleRate);
+    // Lydniveau – så man kan se, om mikrofonen overhovedet hører noget
+    var sq = 0, peak = 0;
+    for (var i = 0; i < micBuf.length; i++) { sq += micBuf[i] * micBuf[i]; if (micBuf[i] > peak) peak = micBuf[i]; }
+    var rms = Math.sqrt(sq / micBuf.length);
+    zeroFrames = peak === 0 ? zeroFrames + 1 : 0;
+    var f = detectPitch(micBuf, micCtx.sampleRate);
     if (f < 0 || f < 55 || f > 1500) {
-      if (++silentFrames > 12) { setSing(null); pitchHist = []; $('pNote').className = ''; $('pNote').textContent = '🎤 Syng en tone …'; $('pCents').className = 'hidden'; }
+      if (++silentFrames > 12) {
+        setSing(null); pitchHist = []; $('pNote').className = ''; $('pCents').className = 'hidden';
+        if (zeroFrames > 90) {   // ca. 3 sek. med helt nul lyd: mikrofonen leverer ikke noget
+          $('pNote').textContent = '🎤 Ingen lyd fra mikrofonen – tryk 🎤 to gange for at prøve igen';
+          if (micCtx.state !== 'running') micCtx.resume();
+        } else {
+          var bars = Math.max(0, Math.min(5, Math.round((20 * Math.log(rms + 1e-9) / Math.LN10 + 60) / 8)));
+          $('pNote').textContent = '🎤 Syng en tone …  ' + '▮▮▮▮▮'.slice(0, bars) + '▯▯▯▯▯'.slice(0, 5 - bars);
+        }
+      }
       return;
     }
     silentFrames = 0;

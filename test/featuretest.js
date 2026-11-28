@@ -92,6 +92,20 @@
   ok(/run/.test($('mtStart').className) && lit === 1, 'Metronomen kører og slagene blinker', lit + ' lyser');
   await touchEl($('mtStart'));
   ok(!/run/.test($('mtStart').className), 'Stop');
+  // Lukket panel: metronomen spiller videre, indtil man trykker Stop
+  await touchEl($('mtStart')); await wait(300);
+  await touchEl($('mtClose')); await wait(500);
+  ok(!/open/.test($('metro').className) && /run/.test($('btnMetro').className), 'Panel lukket: metronomen spiller videre (♩ lyser)');
+  var beats = 0, mo = new MutationObserver(function () { if (/beat/.test($('btnMetro').className)) beats++; });
+  mo.observe($('btnMetro'), { attributes: true }); await wait(1600); mo.disconnect();
+  ok(beats >= 1, '♩-knappen blinker i takt mens panelet er lukket', beats + ' blink');
+  var pageA = $('pageInfo').textContent; $('btnNext').click(); await wait(600);
+  ok(/run/.test($('btnMetro').className), 'Bladring stopper ikke metronomen');
+  $('btnPrev').click(); await wait(600);
+  await touchEl($('btnMetro')); await wait(300);
+  ok(/open/.test($('metro').className) && /Stop/.test($('mtStart').textContent), 'Tryk ♩ åbner panelet igen – den kører stadig');
+  await touchEl($('mtStart'));
+  ok(!/run/.test($('btnMetro').className) && /Start/.test($('mtStart').textContent), 'Stop stopper den (♩ slukker)');
   // Tap tempo: 4 tryk med 500 ms = 120 BPM
   for (var i = 0; i < 4; i++) { await touchEl($('mtTap'), 20); await wait(500 - 140); }
   var tb = +$('mtBpm').textContent;
