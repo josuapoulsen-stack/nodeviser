@@ -1,6 +1,6 @@
 // Gemmer appen på enheden, så den åbner uden internet (fx på scenen).
 // Med internet hentes nyeste version; uden (eller ved meget langsomt net) bruges den gemte.
-var C = 'nodeviser-2026.11.28-2231';
+var C = 'nodeviser-2026.11.28-2244';
 var FILES = ['./', 'index.html', 'icon.png'];
 
 self.addEventListener('install', function (e) {

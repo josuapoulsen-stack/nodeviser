@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Rytmeboks">
+<meta name="apple-mobile-web-app-title" content="FreeScore">
 <meta name="theme-color" content="#17372C">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Millimeter Peters Rytmeboks</title>
+<title>FreeScore</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -528,7 +528,7 @@
   <header class="top">
     <div class="topin">
       <svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg>
-      <div class="ttl"><h1>Millimeter Peters<span class="h1sub">Rytmeboks</span></h1><span id="verTop" class="vertop"></span></div>
+      <div class="ttl"><h1>FreeScore</h1><span id="verTop" class="vertop"></span></div>
       <button id="btnGuide" class="guidebtn"><svg class="ic"><use href="#i-help" xlink:href="#i-help"/></svg> Guide</button>
     </div>
   </header>
@@ -830,7 +830,7 @@
 /*@@PDFWORKER@@*/
 </script>
 <script>
-/* Millimeter Peters Rytmeboks (tidl. Nodeviser) – skrevet i ES5 så den også kører på ældre iPads. */
+/* FreeScore (tidl. Nodeviser / Millimeter Peters Rytmeboks) – skrevet i ES5 så den også kører på ældre iPads. */
 (function () {
   'use strict';
 
@@ -1421,9 +1421,11 @@
             recDone += n;
             // Samme node flere steder (kø, mapper) → del optagelsen
             var recs = recsOf(ids[0]);
+            // En netop hentet optagelse bliver den, der bruges til sangen
+            if (n && recs.length) ids.forEach(function (id) { setMeta(id, { lastRec: recs[recs.length - 1].id }); });
             ids.slice(1).forEach(function (other) {
               var mine = recsOf(other).filter(function (r) { return !recs.some(function (q) { return q.name === r.name; }); });
-              setMeta(other, { rec: mine.concat(recs) });
+              setMeta(other, { rec: mine.concat(recs), lastRec: recs[recs.length - 1].id });
             });
           });
         });
@@ -1974,8 +1976,15 @@
   player.addEventListener('touchcancel', function (e) {
     for (var i = 0; i < e.changedTouches.length; i++) delete touches[e.changedTouches[i].identifier];
   }, false);
+  // Er hændelsen sket på en knap/et panel? Tjekker hele hændelsens vej (virker også, hvis knappen blev tegnet om undervejs)
+  function evOnCtl(e) {
+    if (isCtl(e.target)) return true;
+    var path = e.composedPath ? e.composedPath() : [];
+    for (var i = 0; i < path.length; i++) if (path[i] !== document && path[i].nodeType === 1 && isCtl(path[i]) && path[i] !== player) return true;
+    return false;
+  }
   player.addEventListener('click', function (e) {
-    if (Date.now() - lastTouchTime < 700 || isCtl(e.target)) return;
+    if (Date.now() - lastTouchTime < 700 || evOnCtl(e)) return;
     tapAt(e.clientX);
   }, false);
   function tapAt(x) {
@@ -2238,6 +2247,7 @@
       e.preventDefault(); e.stopPropagation(); lt = Date.now(); fn(t);
     }, false);
     box.addEventListener('click', function (e) {
+      e.stopPropagation();   // et klik i et panel må aldrig også bladre
       if (Date.now() - lt < 700) return;
       var t = e.target; while (t && t !== box && t.tagName !== 'BUTTON') t = t.parentNode;
       if (t && t !== box) fn(t);
@@ -2357,7 +2367,19 @@
     if (q === lastPieceQ) return;
     lastPieceQ = q;
     // Optagelser: knappen vises når stykket har optagelser; åbent panel skifter til det nye stykke
-    if (ap.open && !ap.playing) { var rs = recsOf(queue[q].id); if (rs.length) apLoad(queue[q].id, rs[0], false); }
+    // Ny sang → optagelsen følger med: den gamle stopper, og sangens egen (sidst brugte) optagelse indlæses.
+    // Spillede man, fortsætter afspilningen med den nye sangs optagelse fra starten.
+    var newId = queue[q].id;
+    if ((ap.rec || ap.open) && ap.piece !== newId) {
+      var wasPlaying = ap.playing, pick = preferredRec(newId);
+      if (pick) {
+        apLoad(newId, pick, wasPlaying);
+        if (wasPlaying) toast('🎧 ' + pick.name, 1600);
+      } else if (ap.rec) {
+        apClear();
+        if (wasPlaying) toast('Ingen optagelse til denne sang', 1600);
+      }
+    }
     if (ap.open) apRenderPanel(); else apBtnUI();
     var n = (getMeta(queue[q].id).note || '').replace(/^\s+|\s+$/g, '');
     clearTimeout(noteTimer);
@@ -3060,6 +3082,7 @@
   function apLoad(pieceId, r, autoplay) {
     if (ap.playing) apPause();
     audioUnlock();
+    if (getMeta(pieceId).lastRec !== r.id) setMeta(pieceId, { lastRec: r.id });   // husk valget til næste gang
     ap.piece = pieceId; ap.rec = r.id; ap.name = r.name; ap.kind = r.kind || (MIDI_RE.test(r.name) ? 'midi' : 'audio');
     ap.pos = 0; ap.A = ap.B = null; ap.midi = null;
     if (ap.kind === 'audio') apAudio.loop = ap.loop;
@@ -3166,8 +3189,13 @@
     closeMenu(); audioUnlock();
     ap.open = true;
     var id = curId(), recs = recsOf(id);
-    if (recs.length && (!ap.rec || (!ap.playing && ap.piece !== id))) apLoad(id, recs[0], false);
+    if (recs.length && (!ap.rec || ap.piece !== id)) apLoad(id, preferredRec(id), false);
     apRenderPanel();
+  }
+  // Den optagelse man sidst brugte til sangen (ellers den første)
+  function preferredRec(id) {
+    var rs = recsOf(id), last = getMeta(id).lastRec;
+    return rs.filter(function (r) { return r.id === last; })[0] || rs[0] || null;
   }
   function closeAudio(stop) {
     if (stop && ap.playing) apPause();
@@ -3247,7 +3275,7 @@
   // =============== VELKOMSTGUIDE ===============
   // Vises automatisk første gang. Kan altid åbnes igen via ❓ Guide (forsiden) eller ☰ → Guide.
   var GUIDE = [
-    { ico: 'logo', t: 'Velkommen til Millimeter Peters Rytmeboks', li: [
+    { ico: 'logo', t: 'Velkommen til FreeScore', li: [
       'Dine noder i fuld skærm – til koncert og til øvning.',
       '<b>Tryk på noden</b> for at bladre. Resten tager 1 minut at lære her.',
       'Bladr i guiden med knapperne eller ved at stryge.'],
@@ -3469,7 +3497,7 @@
     return m ? 'v. ' + m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] : 'v. ' + v;
   }
   $('verTop').textContent = prettyVersion(VERSION);
-  $('mVer').textContent = 'Millimeter Peters Rytmeboks · ' + prettyVersion(VERSION);
+  $('mVer').textContent = 'FreeScore · ' + prettyVersion(VERSION);
 
   // ---- Ny version? Tjek en lille versionsfil (få bytes) i stedet for hele appen ----
   var newVersion = null;

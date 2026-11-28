@@ -1,4 +1,4 @@
-# Millimeter Peters Rytmeboks
+# FreeScore
 
 (Tidligere „Nodeviser". Adressen er uændret.)
 
