@@ -53,13 +53,20 @@
   $('pClose').click(); await wait(200);
   ok($('pSave').className.indexOf('hidden') >= 0 && JSON.stringify(meta().start) === '[60,64,67]', 'Luk uden at gemme beholder tonerne');
 
-  // ---- 2. NOTE + STYKKE-INDSTILLINGER ----
-  $('btnMenu').click(); await wait(50); $('mPiece').click(); await wait(100);
-  ok($('pieceDlg').className === '' && $('pdTone').textContent === 'C4 E4 G4', 'Stykke-indstillinger åbner med starttonen', $('pdTone').textContent);
+  // ---- 2. MENU + NOTE + STYKKE-INDSTILLINGER (⚙ i listen på forsiden) ----
+  $('btnMenu').click(); await wait(50);
+  var menuBtns = Array.prototype.map.call(document.querySelectorAll('#menu .panel > button.mbtn'), function (b) { return b.textContent; });
+  ok(menuBtns.join('|') === '← Tilbage til start' && $('mList').querySelectorAll('button').length >= 2, 'Menuen har kun sangene + „Tilbage til start"', menuBtns.join(' | '));
+  $('mExit').click(); await wait(300);
+  ok(/♪ C E G/.test(document.querySelector('#list .row .name small').textContent), 'Listen viser stykkets starttone (♪ C E G)', document.querySelector('#list .row .name small').textContent);
+  document.querySelector('#list .row [data-act="piece"]').click(); await wait(100);
+  ok($('pieceDlg').className === '' && $('pdTone').textContent === 'C4 E4 G4' && $('pdPickTone').style.display === 'none', '⚙ åbner stykke-indstillinger med starttonen', $('pdTone').textContent);
   $('pdNote').value = 'Solo: Maria\nLangsom intro'; $('pdTempo').value = '72'; $('pdBeats').value = '3';
   $('pdSave').click(); await wait(200);
   ok(meta().note === 'Solo: Maria\nLangsom intro' && meta().tempo === 72 && meta().beats === 3, 'Note og tempo gemt');
-  ok($('noteCard').className === 'ctl' && /Solo: Maria/.test($('noteCard').textContent), 'Noten vises med det samme');
+  ok(/📝/.test(document.querySelector('#list .row .name small').textContent) && /♩ 72/.test(document.querySelector('#list .row .name small').textContent), 'Listen viser 📝 og ♩ 72');
+  document.querySelector('#list .row .name').click(); await wait(1300);
+  ok($('noteCard').className === 'ctl' && /Solo: Maria/.test($('noteCard').textContent), 'Noten vises, når stykket starter');
   var pi = $('pageInfo').textContent;
   await touchEl($('noteCard'));
   ok(/hidden/.test($('noteCard').className) && $('pageInfo').textContent === pi, 'Tryk på noten lukker den (og bladrer ikke)');
@@ -70,12 +77,10 @@
   ok($('noteCard').className === 'ctl', 'Bladring inden for samme stykke viser ikke noten igen (den bliver stående)');
 
   // ---- 3. MØRK SCENETILSTAND ----
-  $('btnMenu').click(); await wait(50); $('mDark').click(); await wait(200);
+  $('optDark').click(); await wait(200);   // indstillingen på forsiden (virker også mens noderne er åbne)
   var cv = document.querySelector('#stage canvas.page');
   ok(/dark/.test($('player').className) && /invert/.test(getComputedStyle(cv).filter), 'Mørk tilstand vender farverne', getComputedStyle(cv).filter);
-  $('btnMenu').click(); await wait(50);
-  ok(/Normal visning/.test($('mDark').textContent), 'Menuen tilbyder at slå den fra');
-  $('mDark').click(); await wait(100);
+  $('optDark').click(); await wait(100);
   ok(!/dark/.test($('player').className), 'Mørk tilstand slået fra igen');
 
   // ---- 4. METRONOM ----
@@ -139,7 +144,7 @@
   ok(!/on/.test($('pMic').className), 'Lukning af klaveret slukker mikrofonen');
 
   // ---- 6. TEGNING ----
-  $('btnMenu').click(); await wait(50); $('mDraw').click(); await wait(300);
+  $('btnDraw').click(); await wait(300);
   ok(/drawing/.test($('player').className) && $('drawBar').className === 'ctl', 'Tegnetilstand med værktøjslinje');
   var pg = document.querySelector('#stage .pg'), r = pg.getBoundingClientRect(), key0 = pg.getAttribute('data-key');
   function pe(type, x, y, kind) { $('drawLayer').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: kind === 'pen' ? 9 : 8, pointerType: kind || 'touch', clientX: x, clientY: y, isPrimary: true })); }

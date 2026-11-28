@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2155">
+<html lang="da" data-version="2026.11.28-2208">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -48,6 +48,7 @@
   .row .name small { display: block; color: #8c8677; font-size: 13px; margin-top: 2px; }
   .row button { -webkit-flex: none; flex: none; width: 52px; height: 52px; margin: 0 2px; border: 0; background: #f1ede4; border-radius: 10px; font-size: 22px; color: #333; }
   .row button.del { background: #f7e3e3; color: #a12a2a; margin-right: 8px; }
+  .row button.gear { background: #eef3ef; color: #17372C; }
   .row button[disabled] { opacity: .25; }
   .empty { padding: 28px 20px; color: #6b665c; text-align: center; line-height: 1.5; }
 
@@ -224,7 +225,11 @@
   #pCents b { position: absolute; top: -2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #7ee0a0; left: 50%; -webkit-transition: left .08s linear; transition: left .08s linear; }
 
   /* Starttone-knap (øverst til venstre, ved logoet) */
-  #btnTone { top: 12px; left: 74px; height: 52px; min-width: 52px; padding: 0 14px; border-radius: 26px; font-size: 22px; opacity: .8; white-space: nowrap; }
+  /* Værktøjer øverst til venstre (ved logoet): starttone + tegn */
+  #topTools { top: 12px; left: 74px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: none !important; border-radius: 0; padding: 0; }
+  #topTools .ctl { position: relative; top: auto; left: auto; margin-right: 8px; }
+  #btnTone { height: 52px; min-width: 52px; padding: 0 14px; border-radius: 26px; font-size: 22px; opacity: .8; white-space: nowrap; }
+  #btnDraw { width: 52px; height: 52px; padding: 0; font-size: 22px; opacity: .8; }
   #btnTone #toneLabel { font-size: 15px; font-weight: 600; margin-left: 6px; }
   #btnTone { overflow: hidden; }
   #btnTone span { position: relative; z-index: 1; }
@@ -293,7 +298,12 @@
   .aurow button[disabled] { opacity: .35; }
   .autime { font-size: 14px; min-width: 44px; text-align: center; -webkit-flex: none; flex: none; font-variant-numeric: tabular-nums; }
   #auSeek { -webkit-flex: 1; flex: 1; min-width: 60px; margin: 0 6px; height: 36px; accent-color: #B29A5E; }
-  .aurate { font-size: 15px; min-width: 110px; text-align: center; -webkit-flex: none; flex: none; }
+  .aurow button.aurate { font-size: 17px; font-weight: 700; min-width: 108px; background: none; color: #B29A5E; line-height: 1.1; }
+  .aurow button.aurate small { display: block; font-size: 11px; font-weight: 400; color: #e9dfc4; opacity: .75; }
+  #aud input[type=range] { touch-action: manipulation; }
+  .vcard input[type=range] { -webkit-flex: 1; flex: 1; min-width: 70px; margin: 0 8px; height: 34px; accent-color: #B29A5E; }
+  .vcard .vpct { -webkit-flex: none; flex: none; width: 42px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .vcard.muted .vname { opacity: .45; text-decoration: line-through; }
   .ausep { -webkit-flex: 1; flex: 1; }
   #aud.midi { height: 46%; min-height: 330px; }
   #auVoices { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 0 8px; -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-align-content: flex-start; align-content: flex-start; touch-action: pan-y; }
@@ -316,7 +326,7 @@
   #player.dark #stage canvas.page { -webkit-filter: invert(1) hue-rotate(180deg); filter: invert(1) hue-rotate(180deg); }
   #drawLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; display: none; touch-action: none; }
   #player.drawing #drawLayer { display: block; }
-  #player.drawing #btnTone, #player.drawing #btnPiano, #player.drawing #btnMetro, #player.drawing #noteCard { display: none !important; }
+  #player.drawing #topTools, #player.drawing #btnAudio, #player.drawing #btnPiano, #player.drawing #btnMetro, #player.drawing #noteCard { display: none !important; }
   #drawBar { top: 10px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); z-index: 7; border-radius: 16px; padding: 6px; background: rgba(23,55,44,.95) !important;
     display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
   #drawBar button { border: 0; margin: 0 3px; height: 44px; min-width: 44px; border-radius: 22px; font-size: 20px; color: #e9dfc4; background: rgba(255,255,255,.1); }
@@ -327,7 +337,9 @@
   #drawBar .done { background: #B29A5E; color: #17372C; font-size: 16px; font-weight: 700; padding: 0 16px; }
 
   /* Stykke-indstillinger */
-  #pieceDlg { position: absolute; z-index: 11; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
+  #menu .mx { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f1ede4; font-size: 18px; color: #555; }
+  #menu .panel { position: absolute; }
+  #pieceDlg { position: fixed; z-index: 55; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
   #pieceDlg .panel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 92%; max-width: 560px; max-height: 92%; overflow-y: auto; background: #fff; border-radius: 14px; padding: 16px; }
   #pieceDlg h2 { margin: 0 0 8px; font-size: 20px; color: #17372C; }
   .pdl { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; color: #333; }
@@ -420,6 +432,8 @@
     <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
     <label><input type="checkbox" id="optWake" checked> Hold skærmen tændt, mens noderne er åbne (ingen skærmlås)</label>
     <label><input type="checkbox" id="optTone" checked> Vis starttone-knap (øverst til venstre)</label>
+    <label><input type="checkbox" id="optDrawBtn" checked> Vis tegne-knap ✏️ (ved siden af starttonen)</label>
+    <label><input type="checkbox" id="optAudioBtn" checked> Vis optagelses-knap 🎧 (MIDI / korets øvefiler)</label>
     <label><input type="checkbox" id="optMetro"> Vis metronom-knap (nederst til venstre – glider op som klaveret)</label>
     <label><input type="checkbox" id="optNotes" checked> Vis stykkets note, når stykket starter</label>
     <label><input type="checkbox" id="optShowAnn" checked> Vis mine tegninger på noderne</label>
@@ -437,13 +451,13 @@
       • <b>Eller i Safari:</b> drive.google.com → ⋮ ved mappen → <b>Download</b>. Google laver en .zip, som havner under Overførsler i Filer.<br>
       Hent mappen igen senere, hvis der er kommet nye noder – mappen i appen bliver så opdateret.</p>
     <p><b>Filer andre har delt med dig:</b> Åbn Google Drev-appen → Delt med mig → ⋯ ved filen/mappen → „Tilføj genvej til Drev" → Min Drev. Så kan du vælge den via „Tilføj PDF'er" → Google Drive.</p>
-    <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
+    <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Logoet øverst til venstre åbner menuen, hvor du kan hoppe til en anden sang eller tilbage til start.</p>
     <p><b>Klaver til stemmetone:</b> Stryg op fra den nederste del af noden (eller tryk på den lille streg nederst i midten), så kommer et klaver frem. ◀ ▶ skifter oktav. Stryg ned eller tryk ✕ for at lukke. Lyden virker også med lydløs slået til.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
-    <p><b>Starttone:</b> Knappen ♪ øverst til venstre spiller stykkets starttone(r). <b>Hold fingeren på den</b> for at vælge toner på klaveret (gule tangenter) og om de skal spilles én ad gangen eller som akkord. Kan også sættes under ☰ → „Starttone, note og tempo".</p>
-    <p><b>Note til stykket:</b> ☰ → „Starttone, note og tempo" – skriv fx „Solo: Maria". Den vises øverst, når stykket starter (tryk på den for at lukke).</p>
+    <p><b>Starttone:</b> Knappen ♪ øverst til venstre spiller stykkets starttone(r). <b>Hold fingeren på den</b> for at vælge toner på klaveret (gule tangenter) og om de skal spilles én ad gangen eller som akkord. Kan også sættes med ⚙ ved stykket i listen herover.</p>
+    <p><b>Note til stykket:</b> Tryk ⚙ ved stykket i listen herover og skriv fx „Solo: Maria". Den vises øverst, når stykket starter (tryk på den for at lukke).</p>
     <p><b>Tonesporing:</b> Åbn klaveret og tryk 🎤. Syng en tone – den lyser grønt på klaveret med navn, Hz og hvor mange cent du ligger over/under (grøn = ren, gul = lidt ved siden af, rød = ved siden af). Første gang spørger iPad'en om lov til mikrofonen.</p>
-    <p><b>Tegn på noderne:</b> ☰ → „Tegn på noden". Vælg farve, overstregning eller viskelæder; ↶ fortryder. Med Apple Pencil tegner kun blyanten – hånden kan hvile på skærmen. Tryk „Færdig" for at bladre igen. Tegningerne gemmes pr. side og følger med, hvis noden hentes igen.</p>
+    <p><b>Tegn på noderne:</b> Tryk ✏️ øverst til venstre (ved siden af ♪). Vælg farve, overstregning eller viskelæder; ↶ fortryder. Med Apple Pencil tegner kun blyanten – hånden kan hvile på skærmen. Tryk „Færdig" for at bladre igen. Tegningerne gemmes pr. side og følger med, hvis noden hentes igen.</p>
     <p><b>Metronom:</b> Slå „Vis metronom-knap" til herunder. Knappen ♩ nederst til venstre åbner metronomen (−/+, Tap, taktart, lyd til/fra). „Gem til stykket" husker tempoet.</p>
     <p><b>Skærmlås:</b> Med „Hold skærmen tændt" slukker skærmen ikke, mens noderne er åbne. Virker det ikke på din iPad, så sæt Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>.</p>
     <p><b>Gemt til næste gang:</b> Noderne og køen gemmes på iPad'en, så de er der stadig næste gang du åbner appen – også uden internet. Gem køen som en sætliste, hvis du vil have flere koncerter klar. Brug altid appen fra hjemmeskærmen: iPad'en gemmer noder i hjemmeskærms-appen og i Safari hver for sig.</p>
@@ -489,7 +503,10 @@
   <div id="spinner" class="hidden"></div>
   <div id="drawLayer"></div>
   <button id="btnMenu" class="ctl" aria-label="Menu"><svg><use href="#nabla" xlink:href="#nabla"/></svg></button>
-  <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti">♪</span><span id="toneLabel"></span></button>
+  <div id="topTools" class="ctl">
+    <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti">♪</span><span id="toneLabel"></span></button>
+    <button id="btnDraw" class="ctl" aria-label="Tegn på noden">✏️</button>
+  </div>
   <div id="noteCard" class="ctl hidden"></div>
   <button id="btnMetro" class="ctl" aria-label="Metronom">♩</button>
   <button id="btnAudio" class="ctl hidden" aria-label="Optagelser">🎧</button>
@@ -572,7 +589,9 @@
       <span id="auDur" class="autime">0:00</span>
     </div>
     <div class="aurow" id="auRow2">
-      <button id="auSlower" aria-label="Langsommere">−</button><span id="auRate" class="aurate">Tempo 100 %</span><button id="auFaster" aria-label="Hurtigere">+</button>
+      <button data-bd="-5" aria-label="5 langsommere">−5</button><button data-bd="-1" aria-label="1 langsommere">−1</button>
+      <button id="auRate" class="aurate" aria-label="Tilbage til originalt tempo">♩ = 120</button>
+      <button data-bd="1" aria-label="1 hurtigere">+1</button><button data-bd="5" aria-label="5 hurtigere">+5</button>
       <span class="ausep"></span>
       <button id="auA">A</button><button id="auB">B</button>
       <button id="auLoop">🔁 Gentag</button>
@@ -582,25 +601,19 @@
 
   <div id="menu" class="hidden">
     <div class="panel">
+      <button class="mx" id="mClose" aria-label="Luk menuen">✕</button>
       <svg class="mlogo"><use href="#nabla" xlink:href="#nabla"/></svg>
-      <button class="mbtn primary" id="mClose">Fortsæt spillet</button>
-      <div class="sep"></div>
-      <h2>Gå til stykke</h2>
+      <h2>Sange</h2>
       <div id="mList"></div>
       <div class="sep"></div>
-      <button class="mbtn" id="mPiece">⚙ Starttone, note og tempo for dette stykke</button>
-      <button class="mbtn" id="mAudio">🎧 Optagelser til dette stykke (øv med koret)</button>
-      <button class="mbtn" id="mDraw">✏️ Tegn på noden</button>
-      <button class="mbtn" id="mDark">🌙 Mørk scenetilstand</button>
-      <button class="mbtn" id="mFirstPage">Til første side af dette stykke</button>
-      <button class="mbtn" id="mGuide">❓ Guide – sådan virker appen</button>
-      <button class="mbtn" id="mExit">← Tilbage til listen</button>
+      <button class="mbtn" id="mExit">← Tilbage til start</button>
       <div class="mver" id="mVer"></div>
     </div>
   </div>
+</div>
 
-  <!-- Indstillinger for det aktuelle stykke -->
-  <div id="pieceDlg" class="hidden">
+<!-- Indstillinger for ét stykke (åbnes med ⚙ i listen på forsiden) -->
+<div id="pieceDlg" class="hidden">
     <div class="panel">
       <h2 id="pdTitle">Stykke</h2>
       <label class="pdl">Note (vises når stykket starter)</label>
@@ -614,7 +627,6 @@
         <select id="pdBeats"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div>
       <div class="pdbtns"><button class="mbtn" id="pdCancel">Annullér</button><button class="mbtn primary" id="pdSave">Gem</button></div>
     </div>
-  </div>
 </div>
 
 <script>
@@ -776,6 +788,15 @@
 
   function setStatus(msg, isErr) { var s = $('status'); s.textContent = msg || ''; s.className = isErr ? 'err' : ''; }
 
+  // Små mærker i listen: ♪ starttone · 📝 note · 🎼 optagelser · ♩ tempo
+  function pieceBadges(id) {
+    var m = (typeof metaAll !== 'undefined' && metaAll[id]) || {}, b = [];
+    if (m.start && m.start.length) b.push('♪ ' + m.start.slice().sort(function (x, y) { return x - y; }).map(function (n) { return NAMES[n % 12]; }).join(' '));
+    if (m.note) b.push('📝');
+    if (m.rec && m.rec.length) b.push('🎼 ' + m.rec.length);
+    if (m.tempo) b.push('♩ ' + m.tempo);
+    return b.length ? ' · ' + esc(b.join('  ')) : '';
+  }
   function renderList() {
     var el = $('list');
     if (!queue.length) {
@@ -786,7 +807,8 @@
         var it = queue[i];
         h += '<div class="row" data-i="' + i + '">' +
           '<span class="num">' + (i + 1) + '</span>' +
-          '<span class="name" data-act="play">' + esc(it.name) + '<small>' + it.pages + (it.pages === 1 ? ' side' : ' sider') + ' · tryk for at starte her</small></span>' +
+          '<span class="name" data-act="play">' + esc(it.name) + '<small>' + it.pages + (it.pages === 1 ? ' side' : ' sider') + pieceBadges(it.id) + ' · tryk for at starte her</small></span>' +
+          '<button class="gear" data-act="piece" aria-label="Starttone, note og tempo">⚙</button>' +
           '<button data-act="up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
           '<button data-act="down"' + (i === queue.length - 1 ? ' disabled' : '') + '>↓</button>' +
           '<button class="del" data-act="del">✕</button>' +
@@ -817,6 +839,7 @@
       renderList();
     }
     else if (act === 'play') { startAt(i, 1); }
+    else if (act === 'piece') { openPieceDlg(queue[i].id, queue[i].name); }
   });
 
   function moveItem(from, to) {
@@ -1439,6 +1462,8 @@
     $('btnPiano').style.display = settings.piano ? '' : 'none';
     $('btnMetro').style.display = settings.metro ? '' : 'none';
     $('btnTone').style.display = settings.tone ? '' : 'none';
+    $('btnDraw').style.display = settings.drawBtn !== false ? '' : 'none';
+    if (typeof ap !== 'undefined') apBtnUI();
     if (!settings.piano && pianoOpen && !toneEdit) closePiano();
     if (!settings.metro) closeMetro(true);
     var cls = [];
@@ -1721,7 +1746,6 @@
       h += '<button class="mbtn' + (i === pos.q ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '. ' + esc(queue[i].name) + '</button>';
     }
     $('mList').innerHTML = h;
-    $('mDark').textContent = settings.dark ? '☀️ Normal visning (slå mørk tilstand fra)' : '🌙 Mørk scenetilstand';
     $('menu').className = '';
   }
   function closeMenu() { $('menu').className = 'hidden'; }
@@ -1731,7 +1755,6 @@
     closeMenu(); pos = { q: parseInt(t.getAttribute('data-q'), 10), p: 1 }; show();
   });
   $('mClose').addEventListener('click', closeMenu);
-  $('mFirstPage').addEventListener('click', function () { closeMenu(); pos = { q: pos.q, p: 1 }; show(); });
   $('mExit').addEventListener('click', exitPlayer);
   $('menu').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
 
@@ -2029,11 +2052,17 @@
   function hideNote() { clearTimeout(noteTimer); $('noteCard').className = 'ctl hidden'; }
   fastBtn($('noteCard'), hideNote);
 
-  function openPieceDlg() {
-    var id = curId(); if (!id) return;
+  // Stykke-indstillinger: åbnes med ⚙ ved et stykke i listen på forsiden (id = stykkets fil-id)
+  var pdTarget = null;
+  function openPieceDlg(id, name) {
+    if (!id) { id = curId(); name = id ? queue[pos.q].name : ''; }
+    if (!id) return;
+    pdTarget = id;
     var m = getMeta(id);
     closeMenu();
-    $('pdTitle').textContent = queue[pos.q].name;
+    $('pdTitle').textContent = name;
+    // „Vælg på klaveret" virker kun inde i noderne (ellers: hold ♪-knappen nede, når stykket er åbent)
+    $('pdPickTone').style.display = playing && id === curId() ? '' : 'none';
     $('pdNote').value = m.note || '';
     $('pdTone').textContent = m.start && m.start.length ? m.start.slice().sort(function (a, b) { return a - b; }).map(noteName).join(' ') : 'Ingen';
     $('pdMode').value = m.startMode || 'seq';
@@ -2042,30 +2071,25 @@
     $('pieceDlg').className = '';
   }
   function savePieceDlg() {
-    var id = curId(), t = parseInt($('pdTempo').value, 10);
+    var id = pdTarget, t = parseInt($('pdTempo').value, 10);
+    if (!id) return;
     setMeta(id, {
       note: $('pdNote').value.replace(/\s+$/, ''), startMode: $('pdMode').value,
       tempo: t >= 20 && t <= 300 ? t : null, beats: +$('pdBeats').value
     });
     $('pieceDlg').className = 'hidden';
-    updateToneBtn();
+    if (playing) updateToneBtn(); else renderList();
   }
-  $('mPiece').addEventListener('click', openPieceDlg);
   $('pdCancel').addEventListener('click', function () { $('pieceDlg').className = 'hidden'; });
   $('pdSave').addEventListener('click', function () {
-    var hadNote = !!(getMeta(curId()).note);
-    savePieceDlg(); toast('Gemt ✓');
-    if (!hadNote && getMeta(curId()).note) { lastPieceQ = -1; onPieceShown(pos.q); }   // vis den nye note med det samme
+    var hadNote = !!(getMeta(pdTarget).note);
+    savePieceDlg();
+    if (playing) { toast('Gemt ✓'); if (!hadNote && getMeta(curId()).note) { lastPieceQ = -1; onPieceShown(pos.q); } }
+    else setStatus('Gemt ✓');
   });
   $('pdPickTone').addEventListener('click', function () { savePieceDlg(); openToneEditor(true); });
-  $('pdClearTone').addEventListener('click', function () { setMeta(curId(), { start: [] }); $('pdTone').textContent = 'Ingen'; updateToneBtn(); });
+  $('pdClearTone').addEventListener('click', function () { setMeta(pdTarget, { start: [] }); $('pdTone').textContent = 'Ingen'; if (playing) updateToneBtn(); });
   $('pieceDlg').addEventListener('click', function (e) { if (e.target === this) this.className = 'hidden'; });
-
-  // =============== MØRK SCENETILSTAND ===============
-  $('mDark').addEventListener('click', function () {
-    settings.dark = !settings.dark; saveSettings(); $('optDark').checked = settings.dark;
-    closeMenu(); applySettings();
-  });
 
   // =============== METRONOM ===============
   var metroOpen = false, metroRunning = false, mtTimer = null, mtNext = 0, mtBeat = 0, mtVis = [], mtTaps = [];
@@ -2410,7 +2434,7 @@
       });
     } else if (b.id === 'dDone') setDrawing(false);
   });
-  $('mDraw').addEventListener('click', function () { setDrawing(true); });
+  fastBtn($('btnDraw'), function () { setDrawing(!drawing); });
 
   // =============== HOLD SKÆRMEN TÆNDT ===============
   // Wake Lock-API'et (iPadOS 18.4+ i hjemmeskærms-apps) + reserve: en lydløs mini-video i løkke (NoSleep.js-metoden).
@@ -2576,7 +2600,11 @@
     var seen = {}; voices.forEach(function (v) { seen[v.name] = (seen[v.name] || 0) + 1; });
     var cnt = {}; voices.forEach(function (v) { if (seen[v.name] > 1) { cnt[v.name] = (cnt[v.name] || 0) + 1; v.name += ' ' + cnt[v.name]; } });
     notes.sort(function (x, y) { return x.t - y.t; });
-    return { notes: notes, voices: voices, duration: dur + 0.3 };
+    // Stykkets tempo (BPM) = tempoet når første tone spilles
+    var firstTick = Infinity;
+    groups.forEach(function (g) { g.ev.forEach(function (e) { if (e.on && e.k < firstTick) firstTick = e.k; }); });
+    var si = seg.length - 1; while (si > 0 && seg[si].tick > firstTick) si--;
+    return { notes: notes, voices: voices, duration: dur + 0.3, bpm: Math.round(60e6 / seg[si].us) };
   }
 
   // ---- Synthesizer: blød, holdt tone (orgel-agtig) – god til at høre stemmer tydeligt ----
@@ -2595,8 +2623,10 @@
     return { o: [o1, o2], g: g, end: end };
   }
 
-  var LEVELS = { hi: 1, mid: 0.45, lo: 0.12, off: 0 };
-  var LEVEL_LABEL = [['hi', 'Høj'], ['mid', 'Normal'], ['lo', 'Lav'], ['off', 'Fra']];
+  // Stemme-skydere 0–100. Lydstyrken følger (skyder/100)², som lyder mere naturligt end lineært.
+  var OLD_LEVELS = { hi: 100, mid: 67, lo: 35, off: 0 };   // fra den tidligere udgave med knapper
+  var VOICE_DEFAULT = 70, MINE_OTHERS = 30;
+  function sliderGain(v) { v = Math.max(0, Math.min(100, v)) / 100; return v * v; }
   var ap = { open: false, piece: null, rec: null, kind: null, name: '', midi: null, playing: false, pos: 0, rate: 1, A: null, B: null, loop: false };
   var apAudio = $('audEl'), apUrls = {}, apMidiCache = {}, apGains = [], apNodes = [], apNotes = [], apIdx = 0, apSched = null, apStartCtx = 0, apStartPos = 0, apRAF = null, apSeeking = false;
   try { apAudio.preservesPitch = true; apAudio.webkitPreservesPitch = true; } catch (e) {}
@@ -2653,8 +2683,18 @@
     ap.pos = t;
     if (was) apPlay(); else apUI();
   }
+  // MIDI: tempo i BPM som på metronomen (filens eget tempo = 100 %). Lydfiler: i procent.
+  function apBaseBpm() { return ap.kind === 'midi' && ap.midi && ap.midi.bpm ? ap.midi.bpm : 0; }
+  function apCurBpm() { return Math.round(apBaseBpm() * ap.rate); }
+  function apStepTempo(d) {
+    var base = apBaseBpm();
+    if (base) {
+      var target = Math.max(Math.ceil(base * 0.4), Math.min(Math.floor(base * 1.6), apCurBpm() + d));
+      apSetRate(target / base);
+    } else apSetRate(Math.round(ap.rate * 100 + d) / 100);
+  }
   function apSetRate(r) {
-    r = Math.max(0.5, Math.min(1.5, Math.round(r * 20) / 20));
+    r = Math.max(0.4, Math.min(1.6, r));
     if (ap.kind === 'audio') { apAudio.playbackRate = r; ap.rate = r; apUI(); return; }
     var was = ap.playing; if (was) apPause();
     ap.rate = r; if (was) apPlay(); else apUI();
@@ -2679,7 +2719,10 @@
   // ---- Stemmer: lydstyrke pr. stemme (gemmes pr. stykke og optagelse) ----
   function voiceLevels() {
     var n = ap.midi ? ap.midi.voices.length : 0, mix = ((getMeta(ap.piece).mix || {})[ap.rec]) || [], a = [];
-    for (var i = 0; i < n; i++) a.push(mix[i] || 'mid');
+    for (var i = 0; i < n; i++) {
+      var v = mix[i];
+      a.push(typeof v === 'number' ? v : (v in OLD_LEVELS ? OLD_LEVELS[v] : VOICE_DEFAULT));
+    }
     return a;
   }
   function buildGains() {
@@ -2687,12 +2730,21 @@
     apGains = [];
     if (!actx || !ap.midi) return;
     var lv = voiceLevels();
-    apGains = ap.midi.voices.map(function (v, i) { var g = actx.createGain(); g.gain.value = LEVELS[lv[i]]; g.connect(master); return g; });
+    apGains = ap.midi.voices.map(function (v, i) { var g = actx.createGain(); g.gain.value = sliderGain(lv[i]); g.connect(master); return g; });
   }
-  function setLevels(arr) {
+  function setVoiceGain(i, v) { if (apGains[i] && actx) apGains[i].gain.setTargetAtTime(sliderGain(v), actx.currentTime, 0.03); }
+  function setLevels(arr, rerender) {
     var m = getMeta(ap.piece).mix || {}; m[ap.rec] = arr; setMeta(ap.piece, { mix: m });
-    arr.forEach(function (l, i) { if (apGains[i]) apGains[i].gain.setTargetAtTime(LEVELS[l], actx.currentTime, 0.03); });
-    renderVoices();
+    arr.forEach(function (v, i) { setVoiceGain(i, v); });
+    if (rerender !== false) renderVoices(); else markVoices(arr);
+  }
+  // ★ ved „min stemme" (den ene stemme der er tydeligt højest) + overstreget navn når stemmen er slukket
+  function markVoices(lv) {
+    var max = Math.max.apply(null, lv), atMax = lv.filter(function (v) { return v === max; }).length;
+    Array.prototype.forEach.call($('auVoices').querySelectorAll('.vcard'), function (c, i) {
+      c.className = 'vcard' + (atMax === 1 && max > 0 && lv.length > 1 && i === lv.indexOf(max) ? ' mine' : '') + (lv[i] === 0 ? ' muted' : '');
+      var p = c.querySelector('.vpct'); if (p) p.textContent = lv[i] + ' %';
+    });
   }
 
   function apLoad(pieceId, r, autoplay) {
@@ -2745,8 +2797,9 @@
   // ---- Panel ----
   function setAudClass() { $('aud').className = (ap.open ? 'open' : '') + (ap.kind === 'midi' && ap.midi ? ' midi' : ''); $('aud').setAttribute('aria-hidden', ap.open ? 'false' : 'true'); }
   function apBtnUI() {
-    var has = recsOf(curId()).length > 0;
-    $('btnAudio').className = 'ctl' + (ap.playing ? ' run' : '') + (has || ap.playing || ap.open ? '' : ' hidden');
+    // 🎧 vises altid (kan slås fra i indstillingerne) – så man også kan tilføje den første optagelse herfra
+    var show = settings.audioBtn !== false || ap.playing || ap.open;
+    $('btnAudio').className = 'ctl' + (ap.playing ? ' run' : '') + (show ? '' : ' hidden');
   }
   function apTimeUI() {
     var p = apPos(), d = apDuration();
@@ -2756,9 +2809,13 @@
   function apUI() {
     var has = !!ap.rec && (ap.kind === 'audio' || !!ap.midi);
     $('auPlay').textContent = ap.playing ? '⏸' : '▶';
-    ['auPlay', 'auBack', 'auFwd', 'auA', 'auB', 'auLoop', 'auSlower', 'auFaster'].forEach(function (k) { $(k).disabled = !has; });
+    ['auPlay', 'auBack', 'auFwd', 'auA', 'auB', 'auLoop', 'auRate'].forEach(function (k) { $(k).disabled = !has; });
+    Array.prototype.forEach.call(document.querySelectorAll('#auRow2 [data-bd]'), function (b) { b.disabled = !has; });
     $('auSeek').disabled = !has;
-    $('auRate').textContent = 'Tempo ' + Math.round(ap.rate * 100) + ' %';
+    var base = apBaseBpm(), pct = Math.round(ap.rate * 100);
+    $('auRate').innerHTML = base
+      ? '♩ = ' + apCurBpm() + '<small>' + (pct === 100 ? 'originalt tempo' : 'original ' + base + ' · ' + pct + ' %') + '</small>'
+      : 'Tempo ' + pct + ' %<small>' + (pct === 100 ? 'normal' : 'tryk = normal') + '</small>';
     $('auA').textContent = ap.A !== null ? 'A ' + fmtTime(ap.A) : 'A';
     $('auB').textContent = ap.B !== null ? 'B ' + fmtTime(ap.B) : 'B';
     $('auA').className = ap.A !== null ? 'on' : ''; $('auB').className = ap.B !== null ? 'on' : '';
@@ -2769,14 +2826,14 @@
     var el = $('auVoices');
     if (ap.kind !== 'midi' || !ap.midi) { el.innerHTML = ''; return; }
     var lv = voiceLevels(), h = '';
-    var mine = lv.filter(function (l) { return l === 'hi'; }).length === 1 ? lv.indexOf('hi') : -1;
     ap.midi.voices.forEach(function (v, i) {
-      h += '<div class="vcard' + (i === mine ? ' mine' : '') + '"><button class="vname" data-solo="' + i + '">' + esc(v.name) + '</button><span class="vseg">';
-      LEVEL_LABEL.forEach(function (L) { h += '<button data-v="' + i + '" data-l="' + L[0] + '" class="' + (lv[i] === L[0] ? 'on' : '') + '">' + L[1] + '</button>'; });
-      h += '</span></div>';
+      h += '<div class="vcard"><button class="vname" data-solo="' + i + '">' + esc(v.name) + '</button>' +
+        '<input type="range" min="0" max="100" step="1" value="' + lv[i] + '" data-vs="' + i + '" aria-label="Lydstyrke ' + esc(v.name) + '">' +
+        '<span class="vpct">' + lv[i] + ' %</span></div>';
     });
-    h += '<div class="vhint">Tryk på en stemmes navn = din stemme høj, de andre lave (★). Indstillingen huskes til stykket.</div>';
+    h += '<div class="vhint">Træk i skyderne. Tryk på en stemmes navn = din stemme høj, de andre lave (★). Huskes til stykket.</div>';
     el.innerHTML = h;
+    markVoices(lv);
   }
   function apRenderPanel() {
     var id = curId(), recs = recsOf(id), h = '';
@@ -2814,8 +2871,8 @@
     else if (b.id === 'auFwd') apSeek(apPos() + 5);
   });
   tapDelegate($('auRow2'), function (b) {
-    if (b.id === 'auSlower') apSetRate(ap.rate - 0.05);
-    else if (b.id === 'auFaster') apSetRate(ap.rate + 0.05);
+    if (b.getAttribute('data-bd')) apStepTempo(+b.getAttribute('data-bd'));
+    else if (b.id === 'auRate') apSetRate(1);   // tryk på tempoet = tilbage til filens eget tempo
     else if (b.id === 'auA') { if (ap.A === null) ap.A = apPos(); else { ap.A = null; ap.B = null; } apUI(); }
     else if (b.id === 'auB') {
       if (ap.B !== null) ap.B = null;
@@ -2840,14 +2897,20 @@
     }
   });
   tapDelegate($('auVoices'), function (b) {
-    if (!ap.midi) return;
-    var lv = voiceLevels();
-    if (b.getAttribute('data-solo') !== null) {
-      var s = +b.getAttribute('data-solo');
-      setLevels(lv.map(function (l, i) { return i === s ? 'hi' : (l === 'off' ? 'off' : 'lo'); }));
-    } else if (b.getAttribute('data-v') !== null) {
-      lv[+b.getAttribute('data-v')] = b.getAttribute('data-l'); setLevels(lv);
-    }
+    if (!ap.midi || b.getAttribute('data-solo') === null) return;
+    // Min stemme: denne 100 %, de andre 30 % (slukkede stemmer forbliver slukket)
+    var s = +b.getAttribute('data-solo');
+    setLevels(voiceLevels().map(function (v, i) { return i === s ? 100 : (v === 0 ? 0 : MINE_OTHERS); }));
+  });
+  // Skyderne: lyden følger med, mens man trækker; gemmes når man slipper
+  $('auVoices').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-vs'); if (i === null) return;
+    setVoiceGain(+i, +e.target.value);
+    var lv = voiceLevels(); lv[+i] = +e.target.value; markVoices(lv);
+  });
+  $('auVoices').addEventListener('change', function (e) {
+    var i = e.target.getAttribute('data-vs'); if (i === null || !ap.midi) return;
+    var lv = voiceLevels(); lv[+i] = +e.target.value; setLevels(lv, false);
   });
   $('auSeek').addEventListener('input', function () { apSeeking = true; var d = apDuration(); $('auTime').textContent = fmtTime(this.value / 1000 * d); });
   $('auSeek').addEventListener('change', function () { apSeeking = false; apSeek(this.value / 1000 * apDuration()); });
@@ -2870,7 +2933,6 @@
   fastBtn($('auClose'), function () { closeAudio(); });
   fastBtn($('btnAudio'), function () { if (ap.open) closeAudio(); else openAudio(); });
   swipeDownToClose($('auHead'), function () { closeAudio(); });
-  $('mAudio').addEventListener('click', openAudio);
 
   // =============== VELKOMSTGUIDE ===============
   // Vises automatisk første gang. Kan altid åbnes igen via ❓ Guide (forsiden) eller ☰ → Guide.
@@ -2892,7 +2954,7 @@
       '<b>Tryk hvor som helst</b> = næste side. <b>Stryg til højre</b> = tilbage. Små pile nederst.',
       '<b>Lodret:</b> én side. <b>Vandret:</b> to sider ved siden af hinanden som i en nodebog.',
       'Efter sidste side kommer <b>næste stykke</b> automatisk. Bluetooth-pedaler virker også.',
-      '<b>Logoet ☰</b> øverst til venstre: hop til et andet stykke og flere funktioner.'] },
+      '<b>Logoet</b> øverst til venstre: hop til en anden sang eller tilbage til start.'] },
     { ico: '♪', t: 'Starttone', li: [
       'Knappen <b>♪</b> ved logoet spiller stykkets starttone.',
       '<b>Hold den nede</b> (den fyldes med guld) for at vælge toner på klaveret.',
@@ -2903,22 +2965,23 @@
       '<b>Grøn</b> = ren, <b>gul</b> = lidt ved siden af, <b>rød</b> = ved siden af.'] },
     { ico: '🎧', t: 'Øv med korets MIDI-filer', li: [
       'Hent MIDI-filerne <b>sammen med noderne</b> (fx zip fra Drev) – de parres med noden efter navn. Er appen i tvivl, kommer et <b>⚠ forslag</b>, du kan rette.',
-      'Eller: ☰ → „<b>Optagelser til dette stykke</b>" → + Tilføj.',
-      '<b>🎧</b> glider op nederst og spiller, mens du kigger i noderne. Hver stemme: <b>Høj / Normal / Lav / Fra</b> – tryk på stemmens navn for at gøre <b>din stemme</b> høj.',
-      '<b>Langsommere tempo</b> (tonen bliver), ±5 sek., A–B-gentagelse – og den spiller videre, når panelet lukkes.'] },
+      'Eller: tryk <b>🎧</b> nederst til venstre i noderne → + Tilføj.',
+      '<b>🎧</b> glider op nederst og spiller, mens du kigger i noderne. Hver stemme har en <b>skyder</b> – tryk på stemmens navn for at gøre <b>din stemme</b> høj og de andre lave.',
+      '<b>Tempo i BPM</b> som på metronomen (♩ = 96): −5/−1/+1/+5, tryk på tallet = originalt tempo. Tonen ændres ikke.',
+      '±5 sek., A–B-gentagelse – og den spiller videre, når panelet lukkes.'] },
     { ico: '♩', t: 'Metronom', li: [
       'Slå „<b>Vis metronom-knap</b>" til i indstillingerne på forsiden.',
       'Tempo, <b>Tap</b>, taktart og lyd til/fra. „Gem til stykket" husker tempoet.',
       'Den <b>spiller videre</b>, når panelet lukkes – stop den med <b>Stop</b>.'] },
     { ico: '✏️', t: 'Noter og tegning', li: [
-      '☰ → „<b>Starttone, note og tempo</b>": en note (fx „Solo: Maria") vises, når stykket starter.',
-      '☰ → „<b>Tegn på noden</b>": farver, overstregning og viskelæder. ↶ fortryder.',
+      '<b>⚙</b> ved stykket i listen på forsiden: en note (fx „Solo: Maria") vises, når stykket starter.',
+      'Tryk <b>✏️</b> øverst til venstre (ved siden af ♪) for at <b>tegne på noden</b>: farver, overstregning og viskelæder. ↶ fortryder.',
       'Med <b>Apple Pencil</b> tegner kun blyanten – hånden må gerne hvile på skærmen.'] },
     { ico: '🌙', t: 'Klar til scenen', li: [
-      '<b>Mørk scenetilstand</b> (☰) – lys node på sort, blænder mindre.',
+      '<b>Mørk scenetilstand</b> (indstillingerne på forsiden) – lys node på sort, blænder mindre.',
       'Skærmen <b>holdes tændt</b>, mens noderne er åbne.',
       'Alt gemmes på iPad\'en og virker <b>uden internet</b>.'],
-      tip: 'Du kan altid se guiden igen under <b>❓ Guide</b> på forsiden eller i ☰-menuen.' }
+      tip: 'Du kan altid se guiden igen under <b>❓ Guide</b> på forsiden.' }
   ];
   var guideIdx = 0;
   function guideOpen() { return $('guide').className !== 'hidden'; }
@@ -2943,7 +3006,6 @@
   $('gSkip').addEventListener('click', closeGuide);
   $('gDots').addEventListener('click', function (e) { var gi = e.target.getAttribute('data-gi'); if (gi !== null) guideGo(+gi); });
   $('btnGuide').addEventListener('click', openGuide);
-  $('mGuide').addEventListener('click', openGuide);
   (function () {   // stryg i guiden
     var x0 = null, y0 = null;
     $('gPanel').addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY; }, false);
@@ -2969,6 +3031,10 @@
   saveSettings();
   bindOpt('optWake', 'wake');
   bindOpt('optTone', 'tone');
+  if (settings.drawBtn === undefined) { settings.drawBtn = true; saveSettings(); }
+  bindOpt('optDrawBtn', 'drawBtn');
+  if (settings.audioBtn === undefined) { settings.audioBtn = true; saveSettings(); }
+  bindOpt('optAudioBtn', 'audioBtn');
   bindOpt('optMetro', 'metro');
   bindOpt('optNotes', 'notes');
   bindOpt('optShowAnn', 'showAnn');

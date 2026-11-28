@@ -84,27 +84,36 @@
   $('auPlay').click(); await wait(1100);
   var t1 = $('auTime').textContent;
   ok(t1 === '0:01' && oscCount > 4, 'Afspiller: tiden går, og toner spilles', t1 + ', ' + oscCount + ' oscillatorer');
-  // Min stemme: tryk på „Alt" → Alt høj, resten lav
-  // Stemmernes volumen-knapper = de 4 sidst oprettede ved indlæsning (den første kan være appens hovedvolumen)
-  var voiceGains = gains.filter(function (g) { return Math.abs(g.gain.value - 0.45) < 0.01; }).slice(-4);
+  // Skydere: én pr. stemme, standard 70 %
+  var sl = document.querySelectorAll('#auVoices input[type=range]');
+  ok(sl.length === 4 && sl[0].value === '70', 'Én skyder pr. stemme (standard 70 %)', sl.length + ' skydere, ' + sl[0].value + ' %');
+  // Stemmernes volumen = de 4 sidst oprettede ved indlæsning med 0,7² = 0,49
+  var voiceGains = gains.filter(function (g) { return Math.abs(g.gain.value - 0.49) < 0.01; }).slice(-4);
+  // Min stemme: tryk på „Alt" → Alt 100 %, resten 30 %
   document.querySelectorAll('#auVoices .vname')[1].click(); await wait(250);
-  var lv = Array.prototype.map.call(document.querySelectorAll('#auVoices .vcard'), function (c) { return c.querySelector('.vseg .on').textContent; });
-  ok(lv.join(',') === 'Lav,Høj,Lav,Lav' && /mine/.test(document.querySelectorAll('#auVoices .vcard')[1].className), 'Tryk på „Alt" = min stemme høj, de andre lave ★', lv.join(', '));
-  // Slå Bas fra
-  document.querySelector('#auVoices [data-v="3"][data-l="off"]').click(); await wait(300);
+  var lv = Array.prototype.map.call(document.querySelectorAll('#auVoices input[type=range]'), function (s) { return s.value; });
+  ok(lv.join(',') === '30,100,30,30' && /mine/.test(document.querySelectorAll('#auVoices .vcard')[1].className), 'Tryk på „Alt" = min stemme 100 %, de andre 30 % ★', lv.join(', '));
+  // Træk Bas-skyderen ned til 0
+  var bas = document.querySelectorAll('#auVoices input[type=range]')[3];
+  bas.value = 0; bas.dispatchEvent(new Event('input', { bubbles: true })); bas.dispatchEvent(new Event('change', { bubbles: true })); await wait(300);
   var gv = voiceGains.map(function (g) { return Math.round(g.gain.value * 100) / 100; });
-  ok(gv[1] > 0.9 && gv[0] < 0.2 && gv[3] < 0.01, 'Lydstyrken pr. stemme ændres med det samme', gv.join(' / '));
+  ok(gv[1] > 0.95 && gv[0] < 0.12 && gv[3] < 0.01, 'Lydstyrken følger skyderne med det samme', gv.join(' / '));
+  ok(/muted/.test(document.querySelectorAll('#auVoices .vcard')[3].className) && /0 %/.test(document.querySelectorAll('#auVoices .vpct')[3].textContent), 'Slukket stemme vises overstreget med 0 %');
   var mix = JSON.parse(localStorage.getItem('nodeviser.meta'))[q[gIdx].id].mix;
-  ok(mix && JSON.stringify(mix[Object.keys(mix)[0]]) === '["lo","hi","lo","off"]', 'Stemme-indstillingen huskes til stykket');
-  // Tempo 50 %
+  ok(mix && JSON.stringify(mix[Object.keys(mix)[0]]) === '[30,100,30,0]', 'Skyderne huskes til stykket', JSON.stringify(mix[Object.keys(mix)[0]]));
+  // Tempo i BPM fra MIDI-filen
   $('auPlay').click(); await wait(100);   // pause
-  var before = $('auTime').textContent;
-  for (var k = 0; k < 10; k++) $('auSlower').click();
-  ok($('auRate').textContent === 'Tempo 50 %', 'Tempo ned til 50 %', $('auRate').textContent);
+  ok(/^♩ = 120originalt tempo$/.test($('auRate').textContent), 'Tempo vises i BPM fra MIDI-filen (♩ = 120)', $('auRate').textContent);
+  function tempo(d, n) { for (var k = 0; k < n; k++) document.querySelector('#auRow2 [data-bd="' + d + '"]').click(); }
+  tempo(-5, 12);
+  ok(/^♩ = 60original 120 · 50 %$/.test($('auRate').textContent), '−5 × 12 → ♩ = 60 (50 %)', $('auRate').textContent);
+  tempo(1, 3); tempo(-1, 3);
+  ok(/^♩ = 60/.test($('auRate').textContent), '+1 / −1 virker', $('auRate').textContent);
   $('auSeek').value = 0; $('auSeek').dispatchEvent(new Event('change'));
   $('auPlay').click(); await wait(1150);
-  ok($('auTime').textContent === '0:00', '50 %: efter 1,1 sek. er man kun 0,55 sek. inde', $('auTime').textContent);
-  for (k = 0; k < 10; k++) $('auFaster').click();
+  ok($('auTime').textContent === '0:00', '♩ = 60: efter 1,1 sek. er man kun 0,55 sek. inde', $('auTime').textContent);
+  $('auRate').click(); await wait(50);
+  ok(/^♩ = 120originalt/.test($('auRate').textContent), 'Tryk på tempoet = tilbage til originalt tempo', $('auRate').textContent);
   // A–B: A ved start, B efter ca. 1,5 sek.
   $('auSeek').value = 0; $('auSeek').dispatchEvent(new Event('change'));
   $('auA').click(); await wait(1500); $('auB').click(); await wait(2500);
@@ -125,11 +134,12 @@
   $('pClose').click();
 
   // ---- 3. Tilføj optagelse direkte i panelet ----
-  $('btnMenu').click(); await wait(50); $('mAudio').click(); await wait(300);
+  $('btnAudio').click(); await wait(300);   // 🎧 åbner panelet (menuen har kun sange)
   var n0 = document.querySelectorAll('#auTracks .auchip').length;
   var dt2 = new DataTransfer(); dt2.items.add(new File([makeMidi([SATB[1]], 90)], 'Morgenstemning - Alt.mid', { type: 'audio/midi' }));
   $('auInput').files = dt2.files; $('auInput').dispatchEvent(new Event('change')); await wait(1200);
   ok(document.querySelectorAll('#auTracks .auchip').length === n0 + 1, '+ Tilføj lægger en ny MIDI-fil på stykket', (n0 + 1) + ' optagelser');
+  ok(/^♩ = 90/.test($('auRate').textContent), 'Den nye fil (90 BPM) viser sit eget tempo', $('auRate').textContent);
   var bad = new DataTransfer(); bad.items.add(new File([new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8])], 'ødelagt.mid', { type: 'audio/midi' }));
   $('auInput').files = bad.files; $('auInput').dispatchEvent(new Event('change')); await wait(800);
   ok(document.querySelectorAll('#auTracks .auchip').length === n0 + 1 && /Kunne ikke læse/.test($('toast').textContent), 'En ødelagt fil afvises med besked', $('toast').textContent);
