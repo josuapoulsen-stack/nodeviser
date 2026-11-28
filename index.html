@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2009">
+<html lang="da" data-version="2026.11.28-2012">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -144,6 +144,28 @@
   @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
   @keyframes spin { to { transform: rotate(360deg); } }
 
+  /* Klaver */
+  #btnPiano { bottom: 52px; left: 50%; margin-left: -32px; width: 64px; height: 26px; border-radius: 13px; padding: 0; opacity: .45; }
+  #btnPiano span { display: block; width: 34px; height: 5px; border-radius: 3px; background: currentColor; margin: 0 auto; }
+  #piano { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 50%; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
+    -webkit-transform: translateY(105%); transform: translateY(105%); -webkit-transition: -webkit-transform .22s ease-out; transition: transform .22s ease-out;
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; touch-action: none; }
+  #piano.open { -webkit-transform: translateY(0); transform: translateY(0); }
+  .phead { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 16px 12px 8px; color: #e9dfc4; -webkit-flex: none; flex: none; }
+  .pgrip { position: absolute; top: 6px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(233,223,196,.45); }
+  .phead button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; width: 48px; height: 44px; border-radius: 10px; font-size: 18px; -webkit-flex: none; flex: none; }
+  #pRange { min-width: 84px; text-align: center; font-size: 15px; -webkit-flex: none; flex: none; }
+  #pNote { -webkit-flex: 1; flex: 1; text-align: center; font-size: 22px; font-weight: 600; color: #B29A5E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #pClose { margin-left: 8px; }
+  #pKeys { position: relative; -webkit-flex: 1; flex: 1; margin: 4px 8px 10px; display: -webkit-flex; display: flex; }
+  .wk { position: relative; -webkit-flex: 1; flex: 1; background: #fbf8f1; border: 1px solid #6b665c; border-top: 0; border-radius: 0 0 8px 8px; margin: 0 1px;
+    display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: center; justify-content: center; padding-bottom: 10px;
+    font-size: 15px; color: #6b665c; font-weight: 600; }
+  .wk.c { color: #17372C; }
+  .bk { position: absolute; top: 0; height: 60%; background: #1d1d1d; border-radius: 0 0 6px 6px; z-index: 2; box-shadow: inset 0 -4px 0 #000; }
+  .wk.down { background: #d9caa0; }
+  .bk.down { background: #5b4d2c; }
+
   #menu { position: absolute; z-index: 10; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
   #menu .panel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 90%; max-width: 520px; max-height: 86%; background: #fff; border-radius: 14px; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   #menu h2 { margin: 4px 0 12px; font-size: 20px; }
@@ -218,6 +240,7 @@
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
+    <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
     <div class="keyrow hidden">
       <span>Google API-nøgle (til Drev-links):</span>
       <input id="optApiKey" type="text" placeholder="Indbygget nøgle bruges" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -232,6 +255,7 @@
       Hent mappen igen senere, hvis der er kommet nye noder – mappen i appen bliver så opdateret.</p>
     <p><b>Filer andre har delt med dig:</b> Åbn Google Drev-appen → Delt med mig → ⋯ ved filen/mappen → „Tilføj genvej til Drev" → Min Drev. Så kan du vælge den via „Tilføj PDF'er" → Google Drive.</p>
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
+    <p><b>Klaver til stemmetone:</b> Stryg op fra den nederste del af noden (eller tryk på den lille streg nederst i midten), så kommer et klaver frem. ◀ ▶ skifter oktav. Stryg ned eller tryk ✕ for at lukke. Lyden virker også med lydløs slået til.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
     <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
     <p><b>Gemt til næste gang:</b> Noderne og køen gemmes på iPad'en, så de er der stadig næste gang du åbner appen – også uden internet. Gem køen som en sætliste, hvis du vil have flere koncerter klar. Brug altid appen fra hjemmeskærmen: iPad'en gemmer noder i hjemmeskærms-appen og i Safari hver for sig.</p>
@@ -266,6 +290,20 @@
   <button id="btnNext" class="ctl arrow">›</button>
   <div id="pageInfo"></div>
   <div id="nextHint" class="hidden"></div>
+  <button id="btnPiano" class="ctl" aria-label="Klaver"><span></span></button>
+
+  <!-- Halvskærms-klaver: stryg op fra bunden -->
+  <div id="piano" aria-hidden="true">
+    <div class="phead" id="pHead">
+      <div class="pgrip"></div>
+      <button id="pOctDown" aria-label="Oktav ned">◀</button>
+      <span id="pRange"></span>
+      <button id="pOctUp" aria-label="Oktav op">▶</button>
+      <span id="pNote">Tryk på en tangent</span>
+      <button id="pClose" aria-label="Luk klaver">✕</button>
+    </div>
+    <div id="pKeys"></div>
+  </div>
   <div id="toast"></div>
 
   <div id="menu" class="hidden">
@@ -913,6 +951,8 @@
   function applySettings() {
     $('btnPrev').style.display = settings.arrows ? '' : 'none';
     $('btnNext').style.display = settings.arrows ? '' : 'none';
+    $('btnPiano').style.display = settings.piano ? '' : 'none';
+    if (!settings.piano && pianoOpen) closePiano();
     $('player').className = settings.light ? 'light' : '';
     if (!playing) $('player').className += ' hidden';
   }
@@ -1062,6 +1102,7 @@
 
   function exitPlayer() {
     playing = false; lsSet(LS_PLAY, false);
+    if (pianoOpen) closePiano();
     $('menu').className = 'hidden';
     applySettings();
     $('lib').className = '';
@@ -1076,7 +1117,7 @@
   function isCtl(el) {
     // NB: menuen har tom className når den er åben – derfor tjekkes id'et for sig (det var fejlen, der låste menuen på iPad)
     while (el && el !== document) {
-      if (el.id === 'menu') return true;
+      if (el.id === 'menu' || el.id === 'piano') return true;
       var c = typeof el.className === 'string' ? el.className : '';
       if (/\bctl\b/.test(c)) return true;
       el = el.parentNode;
@@ -1108,7 +1149,9 @@
       if (Date.now() - s.time > HOLD_MAX) continue;          // en hvilende hånd er ikke et tryk
       var dx = t.clientX - s.x, dy = t.clientY - s.y;
       acted = true;
-      if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) goNext(); else goPrev(); }
+      // Stryg op fra den nederste del af skærmen → klaver
+      if (settings.piano && dy <= -70 && Math.abs(dy) > Math.abs(dx) * 1.5 && s.y > window.innerHeight * 0.55) openPiano();
+      else if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) goNext(); else goPrev(); }
       else tapAt(s.x);
     }
     // Andre fingre der lå på skærmen samtidig (fx en hvilende hånd) må ikke også bladre, når de løftes
@@ -1156,13 +1199,154 @@
   $('mExit').addEventListener('click', exitPlayer);
   $('menu').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
 
+  // ---- Klaver (stemmetone) ----
+  // Lyden syntetiseres med Web Audio – ingen lydfiler, virker offline.
+  var actx = null, master = null, pianoOpen = false, pianoOct = 0;   // pianoOct 0 = C3–C5
+  var NAMES = ['C', 'Cis', 'D', 'Dis', 'E', 'F', 'Fis', 'G', 'Gis', 'A', 'B', 'H'];   // dansk: B = Bb, H = B
+  function freq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function noteName(m) { return NAMES[m % 12] + (Math.floor(m / 12) - 1); }
+
+  function audioUnlock() {
+    try {
+      // iPadOS 16.4+: spil lyd selvom lydløs-kontakten er slået til
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+        var comp = actx.createDynamicsCompressor();
+        master = actx.createGain(); master.gain.value = 0.7;
+        master.connect(comp); comp.connect(actx.destination);
+      }
+      if (actx.state !== 'running') actx.resume();
+    } catch (e) {}
+  }
+
+  // Klaverlignende tone: grundtone + overtoner der klinger hurtigere ud
+  function noteOn(m) {
+    audioUnlock();
+    if (!actx) return null;
+    var t = actx.currentTime, f = freq(m);
+    var rel = actx.createGain(); rel.gain.value = 1; rel.connect(master);
+    var env = actx.createGain(); env.connect(rel);
+    var len = Math.max(1.6, 5 - (m - 48) * 0.06);           // dybe toner klinger længere
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.exponentialRampToValueAtTime(0.55, t + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.22, t + 0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    var oscs = [];
+    [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5, 0.05], [6, 0.03]].forEach(function (h) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f * h[0] * (1 + 0.0004 * h[0] * h[0]);   // let strenge-inharmonicitet
+      g.gain.setValueAtTime(h[1], t);
+      g.gain.exponentialRampToValueAtTime(Math.max(h[1] * 0.05, 0.0001), t + len / (h[0] * 0.9));
+      o.connect(g); g.connect(env); o.start(t); o.stop(t + len + 0.1);
+      oscs.push(o);
+    });
+    return {
+      off: function () {
+        var n = actx.currentTime;
+        rel.gain.setTargetAtTime(0.0001, n, 0.12);
+        oscs.forEach(function (o) { try { o.stop(n + 0.8); } catch (e) {} });
+      }
+    };
+  }
+
+  function buildKeys() {
+    var start = 48 + pianoOct * 12, end = start + 24, h = '', whites = [];
+    for (var m = start; m <= end; m++) if ([1, 3, 6, 8, 10].indexOf(m % 12) < 0) whites.push(m);
+    whites.forEach(function (m) {
+      h += '<div class="wk' + (m % 12 === 0 ? ' c' : '') + '" data-m="' + m + '">' + (m % 12 === 0 ? noteName(m) : NAMES[m % 12]) + '</div>';
+    });
+    var w = 100 / whites.length;
+    whites.forEach(function (m, i) {
+      if ([0, 2, 5, 7, 9].indexOf(m % 12) >= 0 && m + 1 <= end) {
+        h += '<div class="bk" data-m="' + (m + 1) + '" style="left:' + ((i + 1) * w - w * 0.3) + '%;width:' + (w * 0.6) + '%"></div>';
+      }
+    });
+    $('pKeys').innerHTML = h;
+    $('pRange').textContent = noteName(start) + '–' + noteName(end);
+    $('pOctDown').disabled = pianoOct <= -2;
+    $('pOctUp').disabled = pianoOct >= 2;
+  }
+
+  function openPiano() {
+    if (!settings.piano) return;
+    audioUnlock();
+    if (!$('pKeys').firstChild) buildKeys();
+    pianoOpen = true; $('piano').className = 'open'; $('piano').setAttribute('aria-hidden', 'false');
+  }
+  function closePiano() {
+    pianoOpen = false; $('piano').className = ''; $('piano').setAttribute('aria-hidden', 'true');
+    Object.keys(held).forEach(function (k) { release(k); });
+  }
+
+  // Flere fingre samtidig (akkorder) + glid hen over tangenterne
+  var held = {};   // touch-id → {m, el, voice}
+  function keyAt(x, y) {
+    var el = document.elementFromPoint(x, y);
+    return el && el.getAttribute && el.getAttribute('data-m') ? el : null;
+  }
+  function press(id, el) {
+    var m = +el.getAttribute('data-m');
+    held[id] = { m: m, el: el, voice: noteOn(m) };
+    el.className += ' down';
+    $('pNote').textContent = noteName(m) + ' · ' + Math.round(freq(m) * 10) / 10 + ' Hz';
+  }
+  function release(id) {
+    var h = held[id]; if (!h) return;
+    if (h.voice) h.voice.off();
+    h.el.className = h.el.className.replace(/\s*down/g, '');
+    delete held[id];
+  }
+  var pk = $('pKeys');
+  pk.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i], el = keyAt(t.clientX, t.clientY);
+      if (el) press(t.identifier, el);
+    }
+  }, false);
+  pk.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i], el = keyAt(t.clientX, t.clientY), h = held[t.identifier];
+      if (el && (!h || h.el !== el)) { release(t.identifier); press(t.identifier, el); }
+    }
+  }, false);
+  function touchUp(e) {
+    e.preventDefault();
+    for (var i = 0; i < e.changedTouches.length; i++) release(e.changedTouches[i].identifier);
+  }
+  pk.addEventListener('touchend', touchUp, false);
+  pk.addEventListener('touchcancel', touchUp, false);
+  // Mus (computer)
+  var mouseDown = false;
+  pk.addEventListener('mousedown', function (e) { var el = keyAt(e.clientX, e.clientY); if (el) { mouseDown = true; press('mouse', el); } });
+  pk.addEventListener('mousemove', function (e) { if (!mouseDown) return; var el = keyAt(e.clientX, e.clientY); if (el && (!held.mouse || held.mouse.el !== el)) { release('mouse'); press('mouse', el); } });
+  document.addEventListener('mouseup', function () { if (mouseDown) { mouseDown = false; release('mouse'); } });
+
+  // Stryg ned på klaverets top-bjælke for at lukke
+  var pdy = null;
+  $('pHead').addEventListener('touchstart', function (e) { pdy = e.changedTouches[0].clientY; }, false);
+  $('pHead').addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+  $('pHead').addEventListener('touchend', function (e) {
+    if (pdy !== null && e.changedTouches[0].clientY - pdy > 50) { e.preventDefault(); closePiano(); }
+    pdy = null;
+  }, false);
+  fastBtn($('pClose'), closePiano);
+  fastBtn($('pOctDown'), function () { if (pianoOct > -2) { pianoOct--; buildKeys(); } });
+  fastBtn($('pOctUp'), function () { if (pianoOct < 2) { pianoOct++; buildKeys(); } });
+  fastBtn($('btnPiano'), function () { if (pianoOpen) closePiano(); else openPiano(); });
+
   // ---- Tastatur / Bluetooth-pedal ----
   document.addEventListener('keydown', function (e) {
     if (!playing) return;
     var k = e.keyCode;
     if (k === 39 || k === 40 || k === 34 || k === 32 || k === 13) { e.preventDefault(); goNext(); }
     else if (k === 37 || k === 38 || k === 33) { e.preventDefault(); goPrev(); }
-    else if (k === 27) { if ($('menu').className === 'hidden') openMenu(); else closeMenu(); }
+    else if (k === 27) { if (pianoOpen) closePiano(); else if ($('menu').className === 'hidden') openMenu(); else closeMenu(); }
+    else if (k === 80 && settings.piano) { if (pianoOpen) closePiano(); else openPiano(); }   // P
   }, false);
 
   // ---- Drejning af skærmen ----
@@ -1176,6 +1360,8 @@
   bindOpt('optArrows', 'arrows');
   bindOpt('optLight', 'light');
   bindOpt('optHint', 'hint');
+  if (settings.piano === undefined) { settings.piano = true; saveSettings(); }
+  bindOpt('optPiano', 'piano');
 
   dbOpen().then(function () {
     if (!db) setStatus('Bemærk: Noderne kan ikke gemmes i denne browser (privat tilstand?). De forsvinder når siden lukkes.', true);
