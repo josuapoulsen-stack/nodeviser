@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2015">
+<html lang="da" data-version="2026.11.28-2019">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -147,20 +147,20 @@
   /* Klaver */
   #btnPiano { bottom: 52px; left: 50%; margin-left: -32px; width: 64px; height: 26px; border-radius: 13px; padding: 0; opacity: .45; }
   #btnPiano span { display: block; width: 34px; height: 5px; border-radius: 3px; background: currentColor; margin: 0 auto; }
-  #piano { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 50%; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
+  #piano { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 25%; min-height: 170px; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
     -webkit-transform: translateY(105%); transform: translateY(105%); -webkit-transition: -webkit-transform .22s ease-out; transition: transform .22s ease-out;
     display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; touch-action: none; }
   #piano.open { -webkit-transform: translateY(0); transform: translateY(0); }
-  .phead { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 16px 12px 8px; color: #e9dfc4; -webkit-flex: none; flex: none; }
-  .pgrip { position: absolute; top: 6px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(233,223,196,.45); }
-  .phead button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; width: 48px; height: 44px; border-radius: 10px; font-size: 18px; -webkit-flex: none; flex: none; }
+  .phead { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 12px 10px 4px; color: #e9dfc4; -webkit-flex: none; flex: none; }
+  .pgrip { position: absolute; top: 4px; left: 50%; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: rgba(233,223,196,.45); }
+  .phead button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; width: 48px; height: 38px; border-radius: 10px; font-size: 18px; -webkit-flex: none; flex: none; }
   #pRange { min-width: 84px; text-align: center; font-size: 15px; -webkit-flex: none; flex: none; }
   #pNote { -webkit-flex: 1; flex: 1; text-align: center; font-size: 22px; font-weight: 600; color: #B29A5E; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #pClose { margin-left: 8px; }
-  #pKeys { position: relative; -webkit-flex: 1; flex: 1; margin: 4px 8px 10px; display: -webkit-flex; display: flex; }
+  #pKeys { position: relative; -webkit-flex: 1; flex: 1; margin: 2px 8px 8px; display: -webkit-flex; display: flex; }
   .wk { position: relative; -webkit-flex: 1; flex: 1; background: #fbf8f1; border: 1px solid #6b665c; border-top: 0; border-radius: 0 0 8px 8px; margin: 0 1px;
-    display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: center; justify-content: center; padding-bottom: 10px;
-    font-size: 15px; color: #6b665c; font-weight: 600; }
+    display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; -webkit-justify-content: center; justify-content: center; padding-bottom: 6px;
+    font-size: 13px; color: #6b665c; font-weight: 600; }
   .wk.c { color: #17372C; }
   .bk { position: absolute; top: 0; height: 60%; background: #1d1d1d; border-radius: 0 0 6px 6px; z-index: 2; box-shadow: inset 0 -4px 0 #000; }
   .wk.down { background: #d9caa0; }
