@@ -57,6 +57,16 @@
   .settings input { width: 24px; height: 24px; margin: 0 14px 0 0; -webkit-flex: none; flex: none; }
   .help { margin-top: 26px; color: #6b665c; font-size: 14px; line-height: 1.55; }
   .help b { color: #333; }
+  .sect { font-size: 20px; margin: 28px 0 10px; color: #17372C; }
+  .sets { background: #fff; border-radius: 12px; padding: 6px 10px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .big.save { background: #fff; color: #17372C; border: 2px solid #17372C; margin: 6px 0 4px; padding: 12px 18px; font-size: 16px; }
+  .big.save[disabled] { opacity: .35; }
+  .setrow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; border-top: 1px solid #ece8df; padding: 6px 0; margin-top: 6px; }
+  .setrow .sname { -webkit-flex: 1; flex: 1; font-size: 17px; padding: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .setrow .sname small { display: block; color: #8c8677; font-size: 13px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .setrow button { -webkit-flex: none; flex: none; height: 48px; margin-left: 6px; border: 0; border-radius: 10px; padding: 0 16px; font-size: 16px; background: #17372C; color: #fff; }
+  .setrow button.sdel { background: #f7e3e3; color: #a12a2a; width: 48px; padding: 0; font-size: 20px; }
+  .setempty { color: #8c8677; font-size: 14px; padding: 8px 4px 4px; }
   .help a { color: #17372C; font-weight: 600; }
   .offline { font-weight: 600; color: #17372C; }
   .offline.wait { color: #8a6d1f; }
@@ -66,7 +76,10 @@
   #player { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #1a1a1a; overflow: hidden; touch-action: none; }
   #player.light { background: #ffffff; }
   #stage { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
-  #stage canvas { display: block; background: #fff; }
+  /* pointer-events: none – berøringen rammer altid #stage, som aldrig udskiftes. Ellers mister Safari trykket,
+     hvis siden bliver tegnet om (og lærredet skiftet ud) mens fingeren er på skærmen. */
+  #stage canvas { display: block; background: #fff; pointer-events: none; }
+  #player, #player * { -webkit-touch-callout: none; }
   .ctl { position: absolute; z-index: 5; border: 0; background: rgba(0,0,0,.28); color: #fff; border-radius: 50%; }
   #player.light .ctl { background: rgba(0,0,0,.12); color: #000; }
   .arrow { width: 64px; height: 64px; bottom: 14px; font-size: 34px; line-height: 64px; padding: 0; opacity: .55; }
@@ -132,6 +145,12 @@
   <div id="status"></div>
   <div id="list"></div>
 
+  <h2 class="sect">Gemte sætlister</h2>
+  <div class="sets">
+    <button class="big save" id="btnSaveSet">💾 Gem køen som sætliste</button>
+    <div id="setList"></div>
+  </div>
+
   <div class="settings">
     <label><input type="checkbox" id="optLeftBack"> Tryk i venstre kant af skærmen går en side tilbage</label>
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
@@ -144,7 +163,7 @@
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
     <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
-    <p>Noderne gemmes på iPad'en, så de virker også uden internet.</p>
+    <p><b>Gemt til næste gang:</b> Noderne og køen gemmes på iPad'en, så de er der stadig næste gang du åbner appen – også uden internet. Gem køen som en sætliste, hvis du vil have flere koncerter klar. Brug altid appen fra hjemmeskærmen: iPad'en gemmer noder i hjemmeskærms-appen og i Safari hver for sig.</p>
     <p class="offline" id="offlineInfo"></p>
     <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
     <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
@@ -201,7 +220,7 @@
   function $(id) { return document.getElementById(id); }
 
   // ---------------- Lager ----------------
-  var LS_QUEUE = 'nodeviser.queue', LS_POS = 'nodeviser.pos', LS_SET = 'nodeviser.settings', LS_PLAY = 'nodeviser.playing';
+  var LS_QUEUE = 'nodeviser.queue', LS_POS = 'nodeviser.pos', LS_SET = 'nodeviser.settings', LS_PLAY = 'nodeviser.playing', LS_SETS = 'nodeviser.setlists';
   function lsGet(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
@@ -265,6 +284,7 @@
     var canResume = pos && queue.length && pos.q < queue.length && !(pos.q === 0 && pos.p === 1);
     $('btnResume').className = 'big resume' + (canResume ? '' : ' hidden');
     if (canResume) $('btnResume').textContent = 'Fortsæt: ' + (pos.q + 1) + '. ' + queue[pos.q].name + ', side ' + pos.p;
+    renderSets();
   }
 
   $('list').addEventListener('click', function (e) {
@@ -278,7 +298,7 @@
     else if (act === 'down' && i < queue.length - 1) { moveItem(i, i + 1); }
     else if (act === 'del') {
       if (!confirm('Fjern „' + queue[i].name + '" fra køen?')) return;
-      var id = queue[i].id; queue.splice(i, 1); saveQueue(); fileDel(id);
+      queue.splice(i, 1); saveQueue(); cleanupFiles();
       if (pos && pos.q >= queue.length) { pos = null; savePos(); }
       renderList();
     }
@@ -304,6 +324,7 @@
     for (var i = 0; i < fl.length; i++) files.push(fl[i]);
     this.value = '';
     if (!files.length) return;
+    requestPersist();
     var done = 0, failed = [];
     function nextFile() {
       if (!files.length) {
@@ -336,9 +357,78 @@
   $('btnResume').addEventListener('click', function () { if (pos) startAt(pos.q, pos.p); });
   $('btnClear').addEventListener('click', function () {
     if (!queue.length || !confirm('Fjern ALLE noder fra køen?')) return;
-    for (var i = 0; i < queue.length; i++) fileDel(queue[i].id);
-    queue = []; pos = null; saveQueue(); savePos(); renderList(); setStatus('');
+    queue = []; pos = null; saveQueue(); savePos(); cleanupFiles(); renderList(); setStatus('');
   });
+
+  // ---------------- Gemte sætlister ----------------
+  // En sætliste er en navngiven kopi af køen. PDF-filerne gemmes kun én gang og deles mellem kø og sætlister.
+  var setlists = lsGet(LS_SETS, []);   // [{name, items:[{id,name,pages}], saved}]
+  function saveSets() { lsSet(LS_SETS, setlists); }
+
+  // Slet kun PDF-filer som hverken køen eller en sætliste bruger længere
+  function cleanupFiles() {
+    var used = {}, i, j;
+    for (i = 0; i < queue.length; i++) used[queue[i].id] = 1;
+    for (i = 0; i < setlists.length; i++) for (j = 0; j < setlists[i].items.length; j++) used[setlists[i].items[j].id] = 1;
+    if (!db) { Object.keys(memStore).forEach(function (k) { if (!used[k]) delete memStore[k]; }); return; }
+    dbReq('readonly', function (s) { return s.getAllKeys ? s.getAllKeys() : null; }).then(function (keys) {
+      (keys || []).forEach(function (k) { if (!used[k]) fileDel(k); });
+    }, function () {});
+  }
+
+  function fmtDate(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getFullYear(); }
+
+  function renderSets() {
+    $('btnSaveSet').disabled = !queue.length;
+    var el = $('setList');
+    if (!setlists.length) { el.innerHTML = '<div class="setempty">Ingen gemte sætlister endnu. Byg en kø og tryk „Gem køen som sætliste" – så kan du hente den frem til en senere koncert.</div>'; return; }
+    var h = '';
+    for (var i = 0; i < setlists.length; i++) {
+      var s = setlists[i], names = s.items.map(function (x) { return x.name; }).join(', ');
+      h += '<div class="setrow" data-s="' + i + '"><span class="sname">' + esc(s.name) +
+        '<small>' + s.items.length + ' stykker · gemt ' + fmtDate(s.saved) + ' · ' + esc(names) + '</small></span>' +
+        '<button data-sact="open">Åbn</button><button class="sdel" data-sact="del">✕</button></div>';
+    }
+    el.innerHTML = h;
+  }
+
+  $('btnSaveSet').addEventListener('click', function () {
+    if (!queue.length) return;
+    var name = prompt('Navn på sætlisten (fx „Julekoncert 2026"):', '');
+    if (name === null) return;
+    name = name.replace(/^\s+|\s+$/g, '') || ('Sætliste ' + fmtDate(Date.now()));
+    var items = JSON.parse(JSON.stringify(queue));
+    for (var i = 0; i < setlists.length; i++) {
+      if (setlists[i].name.toLowerCase() === name.toLowerCase()) {
+        if (!confirm('Der findes allerede en sætliste der hedder „' + setlists[i].name + '". Overskriv den?')) return;
+        setlists[i] = { name: name, items: items, saved: Date.now() }; saveSets(); cleanupFiles(); renderSets();
+        setStatus('Sætlisten „' + name + '" er opdateret ✓'); return;
+      }
+    }
+    setlists.unshift({ name: name, items: items, saved: Date.now() }); saveSets(); renderSets();
+    setStatus('Gemt som „' + name + '" ✓');
+  });
+
+  $('setList').addEventListener('click', function (e) {
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-sact')) t = t.parentNode;
+    if (!t || t === this) return;
+    var row = t; while (row && !row.getAttribute('data-s')) row = row.parentNode;
+    var i = parseInt(row.getAttribute('data-s'), 10), s = setlists[i];
+    if (t.getAttribute('data-sact') === 'open') {
+      if (queue.length && !confirm('Åbn „' + s.name + '"? Den nuværende kø bliver erstattet (gem den først, hvis du vil beholde den).')) return;
+      queue = JSON.parse(JSON.stringify(s.items)); pos = null; saveQueue(); savePos(); cleanupFiles(); renderList();
+      setStatus('„' + s.name + '" er åbnet – tryk Start');
+      window.scrollTo(0, 0);
+    } else {
+      if (!confirm('Slet sætlisten „' + s.name + '"? (Noder der stadig er i køen bliver ikke slettet.)')) return;
+      setlists.splice(i, 1); saveSets(); cleanupFiles(); renderSets();
+    }
+  });
+
+  // Bed browseren om ikke at rydde de gemte noder for at spare plads
+  function requestPersist() {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist()['catch'](function () {}); } catch (e) {}
+  }
 
   function bindOpt(elId, key) {
     var el = $(elId); el.checked = !!settings[key];
@@ -508,29 +598,48 @@
 
   // ---- Berøring: tryk = næste side, stryg til højre = forrige ----
   function isCtl(el) {
+    // NB: menuen har tom className når den er åben – derfor tjekkes id'et for sig (det var fejlen, der låste menuen på iPad)
     while (el && el !== document) {
-      if (el.className && typeof el.className === 'string' && (/\bctl\b/.test(el.className) || el.id === 'menu')) return true;
+      if (el.id === 'menu') return true;
+      var c = typeof el.className === 'string' ? el.className : '';
+      if (/\bctl\b/.test(c)) return true;
       el = el.parentNode;
     }
     return false;
   }
-  var touch0 = null, lastTouchTime = 0;
+  // Hver finger følges for sig (identifier), så et tryk virker selvom en anden finger/håndflade hviler på skærmen.
+  // Alt der ikke er et tydeligt vandret strøg, tæller som et tryk – også når fingeren glider lidt.
+  var touches = {}, lastTouchTime = 0;
+  var SWIPE_MIN = 60, HOLD_MAX = 1500;
   var player = $('player');
   player.addEventListener('touchstart', function (e) {
-    if (isCtl(e.target)) { touch0 = null; return; }
-    var t = e.changedTouches[0];
-    touch0 = { x: t.clientX, y: t.clientY, n: e.touches.length };
+    if (isCtl(e.target)) return;
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i];
+      touches[t.identifier] = { x: t.clientX, y: t.clientY, time: Date.now() };
+    }
   }, false);
   player.addEventListener('touchmove', function (e) { if (!isCtl(e.target)) e.preventDefault(); }, false);
   player.addEventListener('touchend', function (e) {
-    if (!touch0 || isCtl(e.target)) return;
+    if (isCtl(e.target)) return;
     e.preventDefault();
     lastTouchTime = Date.now();
-    var t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y;
-    var multi = touch0.n > 1; touch0 = null;
-    if (multi) return;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) goNext(); else goPrev(); return; }
-    if (Math.abs(dx) < 25 && Math.abs(dy) < 25) tapAt(t.clientX);
+    var acted = false;
+    for (var i = 0; i < e.changedTouches.length; i++) {
+      var t = e.changedTouches[i], s = touches[t.identifier];
+      delete touches[t.identifier];
+      if (!s || acted) continue;
+      if (Date.now() - s.time > HOLD_MAX) continue;          // en hvilende hånd er ikke et tryk
+      var dx = t.clientX - s.x, dy = t.clientY - s.y;
+      acted = true;
+      if (Math.abs(dx) >= SWIPE_MIN && Math.abs(dx) > Math.abs(dy) * 1.5) { if (dx < 0) goNext(); else goPrev(); }
+      else tapAt(s.x);
+    }
+    // Andre fingre der lå på skærmen samtidig (fx en hvilende hånd) må ikke også bladre, når de løftes
+    if (acted) touches = {};
+  }, false);
+  player.addEventListener('touchcancel', function (e) {
+    for (var i = 0; i < e.changedTouches.length; i++) delete touches[e.changedTouches[i].identifier];
   }, false);
   player.addEventListener('click', function (e) {
     if (Date.now() - lastTouchTime < 700 || isCtl(e.target)) return;
