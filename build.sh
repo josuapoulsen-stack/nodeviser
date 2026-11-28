@@ -16,4 +16,6 @@ awk -v ver="$VERSION" -v key="$KEY" -v nosleep="$NOSLEEP" '
 { gsub(/@@VERSION@@/, ver); gsub(/@@NOSLEEP_MP4@@/, nosleep); if (key != "") gsub(/@@GOOGLE_API_KEY@@/, key); print }' src/app.html > index.html
 # Ny version => ny cache-nøgle i sw.js, så iPad'en henter opdateringen
 sed -i "s/^var C = 'nodeviser-[^']*';/var C = 'nodeviser-$VERSION';/" sw.js
+# Lille versionsfil – appen tjekker den for at vise „Ny version klar"
+printf '%s\n' "$VERSION" > version.txt
 echo "index.html: $(wc -c < index.html) bytes, version $VERSION, API-nøgle: $([ -n "$KEY" ] && echo ja || echo NEJ)"

@@ -66,6 +66,13 @@
   .driverow .big { margin: 0 0 0 8px; padding: 12px 20px; }
   .keyrow { padding: 12px 0; font-size: 15px; }
   .keyrow input { display: block; width: 100%; margin-top: 6px; font-size: 15px; padding: 10px; border: 1px solid #ccc5b5; border-radius: 8px; font-family: monospace; -webkit-user-select: text; user-select: text; }
+  .vertop { margin-left: 12px; font-size: 13px; color: #8c8677; background: #ebe5d8; border-radius: 10px; padding: 3px 9px; white-space: nowrap; }
+  .mver { text-align: center; font-size: 12px; color: #8c8677; margin-top: 6px; }
+  #updBar { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #17372C; color: #f3ead2; border-radius: 12px; padding: 10px 12px 10px 16px; margin: 12px 0 0; font-size: 15px; }
+  #updBar.hidden { display: none; }
+  #updBar span { -webkit-flex: 1; flex: 1; }
+  #updBar button { border: 0; background: #B29A5E; color: #17372C; font-weight: 700; border-radius: 10px; padding: 10px 16px; font-size: 15px; }
+
   /* Velkomstguide */
   .guidebtn { margin-left: auto; border: 2px solid #17372C; background: #fff; color: #17372C; border-radius: 22px; padding: 8px 16px; font-size: 16px; font-weight: 600; }
   #guide { position: fixed; z-index: 60; left: 0; top: 0; right: 0; bottom: 0; background: rgba(10,25,20,.72); }
@@ -362,7 +369,8 @@
 
 <!-- ================= BIBLIOTEK ================= -->
 <div id="lib">
-  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1><button id="btnGuide" class="guidebtn">❓ Guide</button></div>
+  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1><span id="verTop" class="vertop"></span><button id="btnGuide" class="guidebtn">❓ Guide</button></div>
+  <div id="updBar" class="hidden"><span id="updText">Ny version klar</span><button id="updGo">Opdatér nu</button></div>
   <p class="sub">Læg dine PDF-noder i kø, og tryk Start. Tryk på skærmen for at bladre.</p>
 
   <div class="actions">
@@ -587,6 +595,7 @@
       <button class="mbtn" id="mFirstPage">Til første side af dette stykke</button>
       <button class="mbtn" id="mGuide">❓ Guide – sådan virker appen</button>
       <button class="mbtn" id="mExit">← Tilbage til listen</button>
+      <div class="mver" id="mVer"></div>
     </div>
   </div>
 
@@ -2935,6 +2944,47 @@
 
   // ---- Version og offline-status ----
   var VERSION = document.documentElement.getAttribute('data-version');
+  // „2026.11.28-2141" → „v. 28.11.2026 21:41"
+  function prettyVersion(v) {
+    var m = /^(\d{4})\.(\d{2})\.(\d{2})-(\d{2})(\d{2})$/.exec(v || '');
+    return m ? 'v. ' + m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] : 'v. ' + v;
+  }
+  $('verTop').textContent = prettyVersion(VERSION);
+  $('mVer').textContent = 'Nodeviser ' + prettyVersion(VERSION);
+
+  // ---- Ny version? Tjek en lille versionsfil (få bytes) i stedet for hele appen ----
+  var newVersion = null;
+  function checkForUpdate() {
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
+    try {
+      fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+        t = (t || '').replace(/\s/g, '');
+        if (/^\d{4}\.\d{2}\.\d{2}-\d{4}$/.test(t) && t > VERSION) {
+          newVersion = t;
+          $('updText').textContent = 'Ny version klar (' + prettyVersion(t) + ')';
+          $('updBar').className = '';
+          // Bed service workeren hente den nye version med det samme
+          if (navigator.serviceWorker) navigator.serviceWorker.getRegistration().then(function (reg) { if (reg) reg.update(); }, function () {});
+        }
+      }, function () {});
+    } catch (e) {}
+  }
+  $('updGo').addEventListener('click', function () {
+    $('updText').textContent = 'Opdaterer …';
+    // Hent den nye side direkte fra nettet (uden cache), læg den i appens lager, og genindlæs
+    var done = function () { location.reload(); };
+    try {
+      fetch('./?v=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok || !window.caches) return done();
+        return caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.open(k).then(function (c) { return Promise.all([c.put('./', r.clone()), c.put('index.html', r.clone())]); }); }));
+        }).then(done, done);
+      }, done);
+    } catch (e) { done(); }
+  });
+  checkForUpdate();
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') checkForUpdate(); }, false);
+  setInterval(checkForUpdate, 20 * 60 * 1000);
   function updateOffline(state) {
     var el = $('offlineInfo'), txt = 'Version ' + VERSION + ' · ', wait = false;
     if (location.protocol === 'file:') txt += 'Kører fra downloadet fil – virker uden internet.';
