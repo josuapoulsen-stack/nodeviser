@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Noder">
+<meta name="theme-color" content="#17372C">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Nodeviser</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: #f4f1ea; color: #222;
+    -webkit-text-size-adjust: 100%;
+    -webkit-user-select: none; user-select: none;
+  }
+  button { font: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- Bibliotek / kø ---------- */
+  #lib { max-width: 760px; margin: 0 auto; padding: 24px 16px 60px; }
+  #lib h1 { font-size: 30px; margin: 8px 0 4px; font-weight: 700; }
+  #lib .sub { color: #6b665c; margin: 0 0 20px; font-size: 15px; }
+  .actions { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px 18px; }
+  .big {
+    display: inline-block; margin: 6px; padding: 16px 22px; border-radius: 12px; border: 0;
+    font-size: 18px; font-weight: 600; text-align: center; position: relative; overflow: hidden;
+  }
+  .big.add { background: #fff; color: #222; border: 2px solid #222; }
+  .big.play { background: #1f6f4a; color: #fff; }
+  .big.resume { background: #2c4f8a; color: #fff; }
+  .big[disabled] { opacity: .35; }
+  .big input[type=file] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; font-size: 200px; }
+
+  #status { min-height: 22px; color: #1f6f4a; font-weight: 600; margin-bottom: 8px; }
+  #status.err { color: #a12a2a; }
+
+  #list { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; border-bottom: 1px solid #ece8df; min-height: 64px; }
+  .row:last-child { border-bottom: 0; }
+  .row .num { width: 44px; text-align: center; color: #8c8677; font-weight: 700; font-size: 18px; -webkit-flex: none; flex: none; }
+  .row .name { -webkit-flex: 1; flex: 1; padding: 10px 6px; font-size: 18px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .row .name small { display: block; color: #8c8677; font-size: 13px; margin-top: 2px; }
+  .row button { -webkit-flex: none; flex: none; width: 52px; height: 52px; margin: 0 2px; border: 0; background: #f1ede4; border-radius: 10px; font-size: 22px; color: #333; }
+  .row button.del { background: #f7e3e3; color: #a12a2a; margin-right: 8px; }
+  .row button[disabled] { opacity: .25; }
+  .empty { padding: 28px 20px; color: #6b665c; text-align: center; line-height: 1.5; }
+
+  .settings { margin-top: 26px; background: #fff; border-radius: 12px; padding: 6px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .settings label { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 12px 0; font-size: 16px; border-bottom: 1px solid #ece8df; }
+  .settings label:last-child { border-bottom: 0; }
+  .settings input { width: 24px; height: 24px; margin: 0 14px 0 0; -webkit-flex: none; flex: none; }
+  .help { margin-top: 26px; color: #6b665c; font-size: 14px; line-height: 1.55; }
+  .help b { color: #333; }
+  .linkbtn { background: none; border: 0; color: #a12a2a; text-decoration: underline; padding: 8px 0; font-size: 14px; }
+
+  /* ---------- Afspiller (fuldskærm) ---------- */
+  #player { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #1a1a1a; overflow: hidden; touch-action: none; }
+  #player.light { background: #ffffff; }
+  #stage { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+  #stage canvas { display: block; background: #fff; }
+  .ctl { position: absolute; z-index: 5; border: 0; background: rgba(0,0,0,.28); color: #fff; border-radius: 50%; }
+  #player.light .ctl { background: rgba(0,0,0,.12); color: #000; }
+  .arrow { width: 64px; height: 64px; bottom: 14px; font-size: 34px; line-height: 64px; padding: 0; opacity: .55; }
+  #btnPrev { left: 14px; }
+  #btnNext { right: 14px; }
+  #btnMenu { top: 12px; left: 12px; width: 52px; height: 52px; padding: 0; opacity: .8; border-radius: 50%; background: none !important; box-shadow: 0 0 0 1px rgba(178,154,94,.6); }
+  #btnMenu svg { width: 52px; height: 52px; display: block; pointer-events: none; }
+  .brand { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; }
+  .brand .logo { width: 64px; height: 64px; margin-right: 14px; -webkit-flex: none; flex: none; }
+  .brand h1 { margin: 0 !important; color: #17372C; }
+  #menu .mlogo { display: block; width: 110px; height: 110px; margin: 4px auto 14px; }
+  #menu .mbtn.cur { background: #17372C !important; }
+  #menu .mbtn.primary { background: #17372C !important; color: #fff; }
+  .big.play { background: #17372C !important; }
+  .big.resume { background: #B29A5E !important; color: #17372C !important; }
+  #pageInfo { position: absolute; z-index: 4; bottom: 18px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); font-size: 13px; color: #fff; background: rgba(0,0,0,.35); padding: 5px 12px; border-radius: 14px; white-space: nowrap; max-width: 60%; overflow: hidden; text-overflow: ellipsis; opacity: .7; pointer-events: none; }
+  #nextHint { position: absolute; z-index: 4; bottom: 88px; right: 14px; font-size: 14px; color: #fff; background: rgba(31,111,74,.85); padding: 7px 12px; border-radius: 10px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+  #toast { position: absolute; z-index: 6; top: 40%; left: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); background: rgba(0,0,0,.75); color: #fff; padding: 14px 22px; border-radius: 12px; font-size: 18px; pointer-events: none; opacity: 0; -webkit-transition: opacity .25s; transition: opacity .25s; }
+  #toast.show { opacity: 1; }
+  #spinner { position: absolute; z-index: 4; top: 50%; left: 50%; margin: -22px 0 0 -22px; width: 44px; height: 44px; border-radius: 50%; border: 4px solid rgba(128,128,128,.3); border-top-color: #888; -webkit-animation: spin .8s linear infinite; animation: spin .8s linear infinite; pointer-events: none; }
+  @-webkit-keyframes spin { to { -webkit-transform: rotate(360deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  #menu { position: absolute; z-index: 10; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
+  #menu .panel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 90%; max-width: 520px; max-height: 86%; background: #fff; border-radius: 14px; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #menu h2 { margin: 4px 0 12px; font-size: 20px; }
+  #menu .mbtn { display: block; width: 100%; padding: 14px; margin: 0 0 8px; border: 0; border-radius: 10px; background: #f1ede4; font-size: 17px; text-align: left; }
+  #menu .mbtn.cur { background: #1f6f4a; color: #fff; }
+  #menu .mbtn.primary { background: #222; color: #fff; text-align: center; }
+  #menu .sep { height: 1px; background: #ece8df; margin: 12px 0; }
+</style>
+</head>
+<body>
+
+<!-- NABLA-logo som genbrugelig vektorgrafik -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="nabla" viewBox="-100 -100 200 200">
+    <circle r="100" fill="#17372C"/>
+    <polygon points="-66,-56 66,-56 0,54" fill="none" stroke="#B29A5E" stroke-width="1.6"/>
+    <g fill="#B29A5E" font-family="Futura, 'Century Gothic', 'Avenir Next', 'Gill Sans', sans-serif" font-size="24" text-anchor="middle">
+      <text x="-45" y="6">N</text>
+      <polygon points="-31,6 -15,6 -23,-11"/>
+      <text x="1" y="6">B</text>
+      <text x="22" y="6">L</text>
+      <polygon points="35,6 51,6 43,-11"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- ================= BIBLIOTEK ================= -->
+<div id="lib">
+  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1></div>
+  <p class="sub">Læg dine PDF-noder i kø, og tryk Start. Tryk på skærmen for at bladre.</p>
+
+  <div class="actions">
+    <label class="big add">+ Tilføj PDF'er
+      <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple>
+    </label>
+    <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
+    <button id="btnResume" class="big resume hidden">Fortsæt</button>
+  </div>
+
+  <div id="status"></div>
+  <div id="list"></div>
+
+  <div class="settings">
+    <label><input type="checkbox" id="optLeftBack"> Tryk i venstre kant af skærmen går en side tilbage</label>
+    <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
+    <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
+    <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
+  </div>
+
+  <div class="help">
+    <p><b>Hent fra Google Drev:</b> Tryk „Tilføj PDF'er" → vælg „Gennemse" / „Browse" → „Google Drive". (Kræver at Google Drev-appen er installeret og slået til under Placeringer i Filer.) Du kan vælge flere filer på én gang.</p>
+    <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
+    <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
+    <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
+    <p>Noderne gemmes på iPad'en, så de virker også uden internet.</p>
+    <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
+  </div>
+</div>
+
+<!-- ================= AFSPILLER ================= -->
+<div id="player" class="hidden">
+  <div id="stage"></div>
+  <div id="spinner" class="hidden"></div>
+  <button id="btnMenu" class="ctl" aria-label="Menu"><svg><use href="#nabla" xlink:href="#nabla"/></svg></button>
+  <button id="btnPrev" class="ctl arrow">‹</button>
+  <button id="btnNext" class="ctl arrow">›</button>
+  <div id="pageInfo"></div>
+  <div id="nextHint" class="hidden"></div>
+  <div id="toast"></div>
+
+  <div id="menu" class="hidden">
+    <div class="panel">
+      <svg class="mlogo"><use href="#nabla" xlink:href="#nabla"/></svg>
+      <button class="mbtn primary" id="mClose">Fortsæt spillet</button>
+      <div class="sep"></div>
+      <h2>Gå til stykke</h2>
+      <div id="mList"></div>
+      <div class="sep"></div>
+      <button class="mbtn" id="mFirstPage">Til første side af dette stykke</button>
+      <button class="mbtn" id="mExit">← Tilbage til listen</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*@@PDFJS@@*/
+</script>
+<script type="text/plain" id="pdfworker">
+/*@@PDFWORKER@@*/
+</script>
+<script>
+/* Nodeviser – skrevet i ES5 så den også kører på ældre iPads. */
+(function () {
+  'use strict';
+
+  var pdfjsLib = window['pdfjs-dist/build/pdf'] || window.pdfjsLib;
+  try {
+    var wsrc = document.getElementById('pdfworker').textContent;
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wsrc], { type: 'application/javascript' }));
+  } catch (e) { /* pdf.js falder selv tilbage til "fake worker" */ }
+
+  function $(id) { return document.getElementById(id); }
+
+  // ---------------- Lager ----------------
+  var LS_QUEUE = 'nodeviser.queue', LS_POS = 'nodeviser.pos', LS_SET = 'nodeviser.settings', LS_PLAY = 'nodeviser.playing';
+  function lsGet(k, def) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var queue = lsGet(LS_QUEUE, []);           // [{id, name, pages}]
+  var settings = lsGet(LS_SET, { leftBack: false, arrows: true, light: false, hint: true });
+  var pos = lsGet(LS_POS, null);              // {q, p}
+
+  // IndexedDB til selve PDF-filerne (med hukommelses-reserve hvis IDB ikke findes)
+  var db = null, memStore = {};
+  function dbOpen() {
+    return new Promise(function (resolve) {
+      if (!window.indexedDB) { resolve(null); return; }
+      try {
+        var r = indexedDB.open('nodeviser', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+        r.onsuccess = function () { db = r.result; resolve(db); };
+        r.onerror = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+  }
+  function dbReq(mode, fn) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction('files', mode);
+      var req = fn(tx.objectStore('files'));
+      tx.oncomplete = function () { resolve(req ? req.result : undefined); };
+      tx.onerror = tx.onabort = function () { reject(tx.error || new Error('Lagerfejl')); };
+    });
+  }
+  function filePut(id, buf) { if (!db) { memStore[id] = buf; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s.put(buf, id); }); }
+  function fileGet(id) { if (!db) { return Promise.resolve(memStore[id]); } return dbReq('readonly', function (s) { return s.get(id); }); }
+  function fileDel(id) { if (!db) { delete memStore[id]; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s['delete'](id); }); }
+
+  function saveQueue() { lsSet(LS_QUEUE, queue); }
+  function saveSettings() { lsSet(LS_SET, settings); }
+  function savePos() { lsSet(LS_POS, pos); }
+
+  // ---------------- Bibliotek ----------------
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function setStatus(msg, isErr) { var s = $('status'); s.textContent = msg || ''; s.className = isErr ? 'err' : ''; }
+
+  function renderList() {
+    var el = $('list');
+    if (!queue.length) {
+      el.innerHTML = '<div class="empty">Køen er tom.<br>Tryk <b>+ Tilføj PDF\'er</b> for at hente noder fra Google Drev eller Filer.</div>';
+    } else {
+      var h = '';
+      for (var i = 0; i < queue.length; i++) {
+        var it = queue[i];
+        h += '<div class="row" data-i="' + i + '">' +
+          '<span class="num">' + (i + 1) + '</span>' +
+          '<span class="name" data-act="play">' + esc(it.name) + '<small>' + it.pages + (it.pages === 1 ? ' side' : ' sider') + ' · tryk for at starte her</small></span>' +
+          '<button data-act="up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button data-act="down"' + (i === queue.length - 1 ? ' disabled' : '') + '>↓</button>' +
+          '<button class="del" data-act="del">✕</button>' +
+          '</div>';
+      }
+      el.innerHTML = h;
+    }
+    $('btnStart').disabled = !queue.length;
+    var canResume = pos && queue.length && pos.q < queue.length && !(pos.q === 0 && pos.p === 1);
+    $('btnResume').className = 'big resume' + (canResume ? '' : ' hidden');
+    if (canResume) $('btnResume').textContent = 'Fortsæt: ' + (pos.q + 1) + '. ' + queue[pos.q].name + ', side ' + pos.p;
+  }
+
+  $('list').addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== this && !t.getAttribute('data-act')) t = t.parentNode;
+    if (!t || t === this) return;
+    var act = t.getAttribute('data-act');
+    var row = t; while (row && !row.getAttribute('data-i')) row = row.parentNode;
+    var i = parseInt(row.getAttribute('data-i'), 10);
+    if (act === 'up' && i > 0) { moveItem(i, i - 1); }
+    else if (act === 'down' && i < queue.length - 1) { moveItem(i, i + 1); }
+    else if (act === 'del') {
+      if (!confirm('Fjern „' + queue[i].name + '" fra køen?')) return;
+      var id = queue[i].id; queue.splice(i, 1); saveQueue(); fileDel(id);
+      if (pos && pos.q >= queue.length) { pos = null; savePos(); }
+      renderList();
+    }
+    else if (act === 'play') { startAt(i, 1); }
+  });
+
+  function moveItem(from, to) {
+    var it = queue.splice(from, 1)[0]; queue.splice(to, 0, it); saveQueue();
+    pos = null; savePos(); renderList();
+  }
+
+  function readFile(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(fr.result); };
+      fr.onerror = function () { reject(fr.error); };
+      fr.readAsArrayBuffer(file);
+    });
+  }
+
+  $('fileInput').addEventListener('change', function () {
+    var files = [], fl = this.files;
+    for (var i = 0; i < fl.length; i++) files.push(fl[i]);
+    this.value = '';
+    if (!files.length) return;
+    var done = 0, failed = [];
+    function nextFile() {
+      if (!files.length) {
+        renderList();
+        if (failed.length) setStatus('Kunne ikke læse: ' + failed.join(', '), true);
+        else setStatus(done + (done === 1 ? ' node tilføjet ✓' : ' noder tilføjet ✓'));
+        return;
+      }
+      var f = files.shift();
+      setStatus('Indlæser ' + f.name + ' …');
+      var id = 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      var buf;
+      readFile(f).then(function (b) {
+        buf = b;
+        return pdfjsLib.getDocument({ data: new Uint8Array(b.slice(0)) }).promise;
+      }).then(function (doc) {
+        var pages = doc.numPages; doc.destroy();
+        return filePut(id, buf).then(function () {
+          queue.push({ id: id, name: f.name.replace(/\.pdf$/i, ''), pages: pages });
+          saveQueue(); done++; renderList();
+        });
+      }).then(nextFile, function (err) {
+        failed.push(f.name); nextFile();
+      });
+    }
+    nextFile();
+  });
+
+  $('btnStart').addEventListener('click', function () { if (queue.length) startAt(0, 1); });
+  $('btnResume').addEventListener('click', function () { if (pos) startAt(pos.q, pos.p); });
+  $('btnClear').addEventListener('click', function () {
+    if (!queue.length || !confirm('Fjern ALLE noder fra køen?')) return;
+    for (var i = 0; i < queue.length; i++) fileDel(queue[i].id);
+    queue = []; pos = null; saveQueue(); savePos(); renderList(); setStatus('');
+  });
+
+  function bindOpt(elId, key) {
+    var el = $(elId); el.checked = !!settings[key];
+    el.addEventListener('change', function () { settings[key] = el.checked; saveSettings(); applySettings(); });
+  }
+  function applySettings() {
+    $('btnPrev').style.display = settings.arrows ? '' : 'none';
+    $('btnNext').style.display = settings.arrows ? '' : 'none';
+    $('player').className = settings.light ? 'light' : '';
+    if (!playing) $('player').className += ' hidden';
+  }
+
+  // ---------------- Afspiller ----------------
+  var playing = false;
+  var docs = {};   // id -> Promise<PDFDocumentProxy>
+  var cache = {};  // nøgle -> Promise<canvas>
+  var showToken = 0;
+
+  function getDoc(id) {
+    if (!docs[id]) {
+      docs[id] = fileGet(id).then(function (buf) {
+        if (!buf) throw new Error('Filen mangler på iPad\'en – tilføj den igen.');
+        return pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+      });
+      docs[id]['catch'](function () { delete docs[id]; });
+    }
+    return docs[id];
+  }
+
+  function stageSize() { var s = $('stage'); return { w: s.clientWidth, h: s.clientHeight }; }
+  function cacheKey(q, p) { var sz = stageSize(); return queue[q].id + ':' + p + ':' + sz.w + 'x' + sz.h; }
+
+  function renderPage(q, p) {
+    var k = cacheKey(q, p);
+    if (cache[k]) return cache[k];
+    var sz = stageSize();
+    var pr = getDoc(queue[q].id).then(function (doc) { return doc.getPage(p); }).then(function (page) {
+      var vp1 = page.getViewport({ scale: 1 });
+      var s = Math.min(sz.w / vp1.width, sz.h / vp1.height);
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var vp = page.getViewport({ scale: s * dpr });
+      var c = document.createElement('canvas');
+      c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+      c.style.width = Math.floor(vp.width / dpr) + 'px';
+      c.style.height = Math.floor(vp.height / dpr) + 'px';
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+      return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return c; });
+    });
+    cache[k] = pr;
+    pr['catch'](function () { delete cache[k]; });
+    return pr;
+  }
+
+  function nextPos(ps) {
+    if (!ps) return null;
+    if (ps.p < queue[ps.q].pages) return { q: ps.q, p: ps.p + 1 };
+    if (ps.q < queue.length - 1) return { q: ps.q + 1, p: 1 };
+    return null;
+  }
+  function prevPos(ps) {
+    if (!ps) return null;
+    if (ps.p > 1) return { q: ps.q, p: ps.p - 1 };
+    if (ps.q > 0) return { q: ps.q - 1, p: queue[ps.q - 1].pages };
+    return null;
+  }
+
+  var spinTimer = null;
+  function show() {
+    var t = ++showToken, q = pos.q, p = pos.p;
+    updateInfo();
+    clearTimeout(spinTimer);
+    spinTimer = setTimeout(function () { $('spinner').className = ''; }, 250);
+    renderPage(q, p).then(function (c) {
+      if (t !== showToken) return;
+      clearTimeout(spinTimer); $('spinner').className = 'hidden';
+      var st = $('stage');
+      while (st.firstChild) st.removeChild(st.firstChild);
+      st.appendChild(c);
+      savePos();
+      setTimeout(prefetch, 30);
+    }, function (err) {
+      if (t !== showToken) return;
+      clearTimeout(spinTimer); $('spinner').className = 'hidden';
+      toast('Kunne ikke vise siden: ' + (err && err.message ? err.message : err), 4000);
+    });
+  }
+
+  // Forbered næste sider i baggrunden, så bladring er øjeblikkelig – og ryd gamle op (vigtigt på iPads med lidt hukommelse).
+  function prefetch() {
+    var want = [pos], n1 = nextPos(pos), n2 = nextPos(n1), pv = prevPos(pos);
+    if (n1) want.push(n1);
+    if (n2) want.push(n2);
+    if (pv) want.push(pv);
+    var keep = {}, keepDocs = {};
+    for (var i = 0; i < want.length; i++) { keep[cacheKey(want[i].q, want[i].p)] = 1; keepDocs[queue[want[i].q].id] = 1; }
+    Object.keys(cache).forEach(function (k) {
+      if (!keep[k]) { var pr = cache[k]; delete cache[k]; pr.then(function (c) { if (!c.parentNode) { c.width = 0; c.height = 0; } }, function () {}); }
+    });
+    Object.keys(docs).forEach(function (id) {
+      if (!keepDocs[id]) { var d = docs[id]; delete docs[id]; d.then(function (doc) { doc.destroy(); }, function () {}); }
+    });
+    var chain = Promise.resolve();
+    [n1, n2, pv].forEach(function (ps) {
+      if (ps) chain = chain.then(function () { return renderPage(ps.q, ps.p); })['catch'](function () {});
+    });
+  }
+
+  function updateInfo() {
+    var it = queue[pos.q];
+    $('pageInfo').textContent = (pos.q + 1) + '/' + queue.length + ' · ' + it.name + ' · side ' + pos.p + '/' + it.pages;
+    var hint = $('nextHint');
+    if (settings.hint && pos.p === it.pages && pos.q < queue.length - 1) {
+      hint.textContent = 'Næste: ' + queue[pos.q + 1].name + ' →';
+      hint.className = '';
+    } else hint.className = 'hidden';
+  }
+
+  var toastTimer = null;
+  function toast(msg, ms) {
+    var t = $('toast'); t.textContent = msg; t.className = 'show';
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = ''; }, ms || 1200);
+  }
+
+  function goNext() {
+    if (!$('menu').className.match(/hidden/)) return;
+    var n = nextPos(pos);
+    if (!n) { toast('Sidste side – slut på køen'); return; }
+    if (n.q !== pos.q) toast((n.q + 1) + '. ' + queue[n.q].name, 1500);
+    pos = n; show();
+  }
+  function goPrev() {
+    if (!$('menu').className.match(/hidden/)) return;
+    var n = prevPos(pos);
+    if (!n) { toast('Første side'); return; }
+    pos = n; show();
+  }
+
+  function startAt(q, p) {
+    if (!queue.length) return;
+    pos = { q: q, p: p }; savePos();
+    playing = true; lsSet(LS_PLAY, true);
+    $('lib').className = 'hidden';
+    applySettings();
+    $('menu').className = 'hidden';
+    // Forsøg ægte fuldskærm (virker på nyere iPadOS; som hjemmeskærm-app er den altid fuldskærm)
+    var de = document.documentElement;
+    try {
+      if (de.requestFullscreen) de.requestFullscreen()['catch'](function () {});
+      else if (de.webkitRequestFullscreen) de.webkitRequestFullscreen();
+    } catch (e) {}
+    window.scrollTo(0, 0);
+    setTimeout(show, 60);
+  }
+
+  function exitPlayer() {
+    playing = false; lsSet(LS_PLAY, false);
+    $('menu').className = 'hidden';
+    applySettings();
+    $('lib').className = '';
+    try {
+      if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+      else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+    } catch (e) {}
+    renderList();
+  }
+
+  // ---- Berøring: tryk = næste side, stryg til højre = forrige ----
+  function isCtl(el) {
+    while (el && el !== document) {
+      if (el.className && typeof el.className === 'string' && (/\bctl\b/.test(el.className) || el.id === 'menu')) return true;
+      el = el.parentNode;
+    }
+    return false;
+  }
+  var touch0 = null, lastTouchTime = 0;
+  var player = $('player');
+  player.addEventListener('touchstart', function (e) {
+    if (isCtl(e.target)) { touch0 = null; return; }
+    var t = e.changedTouches[0];
+    touch0 = { x: t.clientX, y: t.clientY, n: e.touches.length };
+  }, false);
+  player.addEventListener('touchmove', function (e) { if (!isCtl(e.target)) e.preventDefault(); }, false);
+  player.addEventListener('touchend', function (e) {
+    if (!touch0 || isCtl(e.target)) return;
+    e.preventDefault();
+    lastTouchTime = Date.now();
+    var t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y;
+    var multi = touch0.n > 1; touch0 = null;
+    if (multi) return;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) goNext(); else goPrev(); return; }
+    if (Math.abs(dx) < 25 && Math.abs(dy) < 25) tapAt(t.clientX);
+  }, false);
+  player.addEventListener('click', function (e) {
+    if (Date.now() - lastTouchTime < 700 || isCtl(e.target)) return;
+    tapAt(e.clientX);
+  }, false);
+  function tapAt(x) {
+    if (settings.leftBack && x < window.innerWidth * 0.22) goPrev(); else goNext();
+  }
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); }, false);
+
+  // Knapper der reagerer med det samme på berøring (ingen forsinkelse på gamle iPads)
+  function fastBtn(el, fn) {
+    var lt = 0;
+    el.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); lt = Date.now(); fn(); }, false);
+    el.addEventListener('click', function (e) { e.stopPropagation(); if (Date.now() - lt > 700) fn(); }, false);
+  }
+  fastBtn($('btnNext'), goNext);
+  fastBtn($('btnPrev'), goPrev);
+  fastBtn($('btnMenu'), openMenu);
+
+  // ---- Menu ----
+  function openMenu() {
+    var h = '';
+    for (var i = 0; i < queue.length; i++) {
+      h += '<button class="mbtn' + (i === pos.q ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '. ' + esc(queue[i].name) + '</button>';
+    }
+    $('mList').innerHTML = h;
+    $('menu').className = '';
+  }
+  function closeMenu() { $('menu').className = 'hidden'; }
+  $('mList').addEventListener('click', function (e) {
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-q')) t = t.parentNode;
+    if (!t || t === this) return;
+    closeMenu(); pos = { q: parseInt(t.getAttribute('data-q'), 10), p: 1 }; show();
+  });
+  $('mClose').addEventListener('click', closeMenu);
+  $('mFirstPage').addEventListener('click', function () { closeMenu(); pos = { q: pos.q, p: 1 }; show(); });
+  $('mExit').addEventListener('click', exitPlayer);
+  $('menu').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
+
+  // ---- Tastatur / Bluetooth-pedal ----
+  document.addEventListener('keydown', function (e) {
+    if (!playing) return;
+    var k = e.keyCode;
+    if (k === 39 || k === 40 || k === 34 || k === 32 || k === 13) { e.preventDefault(); goNext(); }
+    else if (k === 37 || k === 38 || k === 33) { e.preventDefault(); goPrev(); }
+    else if (k === 27) { if ($('menu').className === 'hidden') openMenu(); else closeMenu(); }
+  }, false);
+
+  // ---- Drejning af skærmen ----
+  var rsTimer = null;
+  function onResize() { clearTimeout(rsTimer); rsTimer = setTimeout(function () { if (playing) show(); }, 250); }
+  window.addEventListener('resize', onResize, false);
+  window.addEventListener('orientationchange', onResize, false);
+
+  // ---------------- Opstart ----------------
+  bindOpt('optLeftBack', 'leftBack');
+  bindOpt('optArrows', 'arrows');
+  bindOpt('optLight', 'light');
+  bindOpt('optHint', 'hint');
+
+  dbOpen().then(function () {
+    if (!db) setStatus('Bemærk: Noderne kan ikke gemmes i denne browser (privat tilstand?). De forsvinder når siden lukkes.', true);
+    if (!db && queue.length) { queue = []; saveQueue(); }
+    renderList();
+    applySettings();
+    // Hvis appen blev genstartet midt i en koncert, så fortsæt direkte
+    if (lsGet(LS_PLAY, false) && pos && pos.q < queue.length) startAt(pos.q, Math.min(pos.p, queue[pos.q].pages));
+  });
+
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    try { navigator.serviceWorker.register('sw.js')['catch'](function () {}); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>
