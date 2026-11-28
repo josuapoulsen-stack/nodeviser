@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2012">
+<html lang="da" data-version="2026.11.28-2015">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -240,6 +240,7 @@
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
+    <label><input type="checkbox" id="optTwoUp" checked> Vis to sider ved siden af hinanden, når iPad'en ligger ned</label>
     <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
     <div class="keyrow hidden">
       <span>Google API-nøgle (til Drev-links):</span>
@@ -975,12 +976,21 @@
   }
 
   function stageSize() { var s = $('stage'); return { w: s.clientWidth, h: s.clientHeight }; }
-  function cacheKey(q, p) { var sz = stageSize(); return queue[q].id + ':' + p + ':' + sz.w + 'x' + sz.h; }
+  // Vandret (bredere end høj): to sider ved siden af hinanden som et opslag i en nodebog
+  var SPREAD_GAP = 6;
+  function twoUp() { var s = stageSize(); return settings.twoUp !== false && s.w > s.h * 1.05; }
+  function pageBox() {   // pladsen én side må fylde
+    var s = stageSize();
+    return twoUp() ? { w: Math.floor((s.w - SPREAD_GAP) / 2), h: s.h } : s;
+  }
+  function cacheKey(q, p) { var b = pageBox(); return queue[q].id + ':' + p + ':' + b.w + 'x' + b.h; }
+  // Siderne der vises samtidig fra en position
+  function pagesOf(ps) { return twoUp() && ps.p < queue[ps.q].pages ? [ps.p, ps.p + 1] : [ps.p]; }
 
   function renderPage(q, p) {
     var k = cacheKey(q, p);
     if (cache[k]) return cache[k];
-    var sz = stageSize();
+    var sz = pageBox();
     var pr = getDoc(queue[q].id).then(function (doc) { return doc.getPage(p); }).then(function (page) {
       var vp1 = page.getViewport({ scale: 1 });
       var s = Math.min(sz.w / vp1.width, sz.h / vp1.height);
@@ -1001,29 +1011,35 @@
 
   function nextPos(ps) {
     if (!ps) return null;
-    if (ps.p < queue[ps.q].pages) return { q: ps.q, p: ps.p + 1 };
+    var step = pagesOf(ps).length;
+    if (ps.p + step <= queue[ps.q].pages) return { q: ps.q, p: ps.p + step };
     if (ps.q < queue.length - 1) return { q: ps.q + 1, p: 1 };
     return null;
   }
   function prevPos(ps) {
     if (!ps) return null;
-    if (ps.p > 1) return { q: ps.q, p: ps.p - 1 };
-    if (ps.q > 0) return { q: ps.q - 1, p: queue[ps.q - 1].pages };
+    var two = twoUp();
+    if (ps.p > 1) return { q: ps.q, p: Math.max(1, ps.p - (two ? 2 : 1)) };
+    if (ps.q > 0) {
+      var n = queue[ps.q - 1].pages;
+      // Sidste opslag i forrige stykke: 1-2, 3-4, … → starter på en ulige side
+      return { q: ps.q - 1, p: two ? (n % 2 ? n : n - 1) : n };
+    }
     return null;
   }
 
   var spinTimer = null;
   function show() {
-    var t = ++showToken, q = pos.q, p = pos.p;
+    var t = ++showToken, q = pos.q, pages = pagesOf(pos);
     updateInfo();
     clearTimeout(spinTimer);
     spinTimer = setTimeout(function () { $('spinner').className = ''; }, 250);
-    renderPage(q, p).then(function (c) {
+    Promise.all(pages.map(function (p) { return renderPage(q, p); })).then(function (cs) {
       if (t !== showToken) return;
       clearTimeout(spinTimer); $('spinner').className = 'hidden';
       var st = $('stage');
       while (st.firstChild) st.removeChild(st.firstChild);
-      st.appendChild(c);
+      cs.forEach(function (c, i) { c.style.marginLeft = i ? SPREAD_GAP + 'px' : '0'; st.appendChild(c); });
       savePos();
       setTimeout(prefetch, 30);
     }, function (err) {
@@ -1040,7 +1056,10 @@
     if (n2) want.push(n2);
     if (pv) want.push(pv);
     var keep = {}, keepDocs = {};
-    for (var i = 0; i < want.length; i++) { keep[cacheKey(want[i].q, want[i].p)] = 1; keepDocs[queue[want[i].q].id] = 1; }
+    for (var i = 0; i < want.length; i++) {
+      pagesOf(want[i]).forEach(function (p) { keep[cacheKey(want[i].q, p)] = 1; });
+      keepDocs[queue[want[i].q].id] = 1;
+    }
     Object.keys(cache).forEach(function (k) {
       if (!keep[k]) { var pr = cache[k]; delete cache[k]; pr.then(function (c) { if (!c.parentNode) { c.width = 0; c.height = 0; } }, function () {}); }
     });
@@ -1049,15 +1068,18 @@
     });
     var chain = Promise.resolve();
     [n1, n2, pv].forEach(function (ps) {
-      if (ps) chain = chain.then(function () { return renderPage(ps.q, ps.p); })['catch'](function () {});
+      if (ps) pagesOf(ps).forEach(function (p) {
+        chain = chain.then(function () { return renderPage(ps.q, p); })['catch'](function () {});
+      });
     });
   }
 
   function updateInfo() {
-    var it = queue[pos.q];
-    $('pageInfo').textContent = (pos.q + 1) + '/' + queue.length + ' · ' + it.name + ' · side ' + pos.p + '/' + it.pages;
+    var it = queue[pos.q], pg = pagesOf(pos), last = pg[pg.length - 1];
+    $('pageInfo').textContent = (pos.q + 1) + '/' + queue.length + ' · ' + it.name + ' · side ' +
+      (pg.length > 1 ? pg[0] + '–' + last : pos.p) + '/' + it.pages;
     var hint = $('nextHint');
-    if (settings.hint && pos.p === it.pages && pos.q < queue.length - 1) {
+    if (settings.hint && last === it.pages && pos.q < queue.length - 1) {
       hint.textContent = 'Næste: ' + queue[pos.q + 1].name + ' →';
       hint.className = '';
     } else hint.className = 'hidden';
@@ -1362,6 +1384,8 @@
   bindOpt('optHint', 'hint');
   if (settings.piano === undefined) { settings.piano = true; saveSettings(); }
   bindOpt('optPiano', 'piano');
+  if (settings.twoUp === undefined) { settings.twoUp = true; saveSettings(); }
+  bindOpt('optTwoUp', 'twoUp');
 
   dbOpen().then(function () {
     if (!db) setStatus('Bemærk: Noderne kan ikke gemmes i denne browser (privat tilstand?). De forsvinder når siden lukkes.', true);

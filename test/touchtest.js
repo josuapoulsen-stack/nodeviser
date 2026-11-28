@@ -22,7 +22,9 @@
   // Hvert tryk skal flytte præcis én side frem (fra side 1 til side 2)
   async function check(name, fn) {
     await reset(); var before = info(); await fn(); await wait(200); var after = info();
-    var ok = /side 1\//.test(before) && /side 2\//.test(after);
+    // Lodret: side 1 → 2. Vandret opslag: side 1–2 → 3
+    var spread = /side 1–2\//.test(before);
+    var ok = spread ? /side 3(–4)?\//.test(after) : (/side 1\//.test(before) && /side 2\//.test(after));
     res.push((ok ? 'OK    ' : 'FEJL  ') + name + '  [' + before.replace(/^.*side /, 'side ') + ' → ' + after.replace(/^.*side /, 'side ') + ']');
   }
 
