@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="da" data-version="2026.11.28-1947">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -57,6 +57,9 @@
   .settings input { width: 24px; height: 24px; margin: 0 14px 0 0; -webkit-flex: none; flex: none; }
   .help { margin-top: 26px; color: #6b665c; font-size: 14px; line-height: 1.55; }
   .help b { color: #333; }
+  .help a { color: #17372C; font-weight: 600; }
+  .offline { font-weight: 600; color: #17372C; }
+  .offline.wait { color: #8a6d1f; }
   .linkbtn { background: none; border: 0; color: #a12a2a; text-decoration: underline; padding: 8px 0; font-size: 14px; }
 
   /* ---------- Afspiller (fuldskærm) ---------- */
@@ -142,6 +145,8 @@
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
     <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
     <p>Noderne gemmes på iPad'en, så de virker også uden internet.</p>
+    <p class="offline" id="offlineInfo"></p>
+    <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
     <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
   </div>
 </div>
@@ -633,9 +638,24 @@
     if (lsGet(LS_PLAY, false) && pos && pos.q < queue.length) startAt(pos.q, Math.min(pos.p, queue[pos.q].pages));
   });
 
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    try { navigator.serviceWorker.register('sw.js')['catch'](function () {}); } catch (e) {}
+  // ---- Version og offline-status ----
+  var VERSION = document.documentElement.getAttribute('data-version');
+  function updateOffline(state) {
+    var el = $('offlineInfo'), txt = 'Version ' + VERSION + ' · ', wait = false;
+    if (location.protocol === 'file:') txt += 'Kører fra downloadet fil – virker uden internet.';
+    else if (state === 'ready') txt += '✓ Klar til brug uden internet.';
+    else if (state === 'none') { txt += 'Offline-tilstand understøttes ikke i denne browser.'; wait = true; }
+    else { txt += 'Gør klar til brug uden internet …'; wait = true; }
+    el.textContent = txt; el.className = 'offline' + (wait ? ' wait' : '');
   }
+  if (location.protocol === 'file:') { $('dlInfo').style.display = 'none'; }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    updateOffline('pending');
+    try {
+      navigator.serviceWorker.register('sw.js')['catch'](function () { updateOffline('none'); });
+      navigator.serviceWorker.ready.then(function () { updateOffline('ready'); });
+    } catch (e) { updateOffline('none'); }
+  } else updateOffline(location.protocol === 'file:' ? 'file' : 'none');
 })();
 </script>
 </body>

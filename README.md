@@ -9,8 +9,19 @@ Fuldskærms-nodeviser til iPad (testet målrettet iPadOS 17.7, virker også på 
 - `icon.png` – ikon på hjemmeskærmen.
 - `test/` – test-PDF'er.
 
+## Adresser
+- **App (iPad):** https://josuapoulsen-stack.github.io/nodeviser/
+- **Offline-fil, seneste version:** https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html
+
 ## Udgivelse
-Læg `index.html`, `sw.js` og `icon.png` på en https-adresse (fx GitHub Pages).
+`sh build.sh` → commit → push til `main`. GitHub Pages opdaterer appen, og en GitHub Action
+(`.github/workflows/release.yml`) laver automatisk release'en „seneste" med `Nodeviser.html` til download.
+
+## Offline
+- **iPad:** Hjemmeskærms-appen gemmer sig selv på iPad'en (service worker i `sw.js`). Med internet hentes nyeste
+  version; uden internet (eller ved langsomt net, efter 2,5 sek.) bruges den gemte. I bunden af appen står
+  „✓ Klar til brug uden internet" og versionsnummeret. Åbn appen én gang med internet efter en opdatering.
+- **Computer:** Download `Nodeviser.html` og dobbeltklik – hele appen er i én fil.
 
 ## På iPad'en
 1. Åbn adressen i **Safari** → Del-knappen → **Føj til hjemmeskærm**. Åbn appen fra hjemmeskærmen (så er den altid i fuldskærm).

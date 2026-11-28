@@ -1,13 +1,31 @@
-// Gemmer appen lokalt, så den åbner uden internet (fx på scenen)
-var C = 'nodeviser-v1';
+// Gemmer appen på enheden, så den åbner uden internet (fx på scenen).
+// Med internet hentes nyeste version; uden (eller ved langsomt net) bruges den gemte.
+var C = 'nodeviser-2026.11.28-1947';
+var FILES = ['./', 'index.html', 'icon.png'];
+
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', 'index.html', 'icon.png']).catch(function () { return c.addAll(['./']); }); }));
+  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(FILES); }));
   self.skipWaiting();
 });
-self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (k) { return k !== C; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
 self.addEventListener('fetch', function (e) {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(function (r) {
-    var copy = r.clone(); caches.open(C).then(function (c) { c.put(e.request, copy); }); return r;
-  }).catch(function () { return caches.match(e.request).then(function (r) { return r || caches.match('./'); }); }));
+  if (e.request.method !== 'GET' || e.request.url.indexOf(self.location.origin) !== 0) return;
+  e.respondWith(caches.open(C).then(function (cache) {
+    return cache.match(e.request, { ignoreSearch: true }).then(function (cached) {
+      var net = fetch(e.request).then(function (r) {
+        if (r && r.ok) cache.put(e.request, r.clone());
+        return r;
+      });
+      if (!cached) return net.catch(function () { return cache.match('./'); });
+      // Vent højst 2,5 sek. på nettet – ellers vis den gemte version med det samme
+      var timeout = new Promise(function (resolve) { setTimeout(function () { resolve(cached); }, 2500); });
+      return Promise.race([net.catch(function () { return cached; }), timeout]);
+    });
+  }));
 });

@@ -1,0 +1,32 @@
+# Laver automatisk en download af seneste version ved hvert push til main.
+# Fast download-link: https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html
+name: Udgiv seneste version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lav release "seneste"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp index.html Nodeviser.html
+          VERSION=$(grep -o 'data-version="[^"]*"' index.html | head -1 | cut -d'"' -f2)
+          gh release delete seneste --yes --cleanup-tag || true
+          gh release create seneste Nodeviser.html icon.png \
+            --title "Nodeviser – seneste version ($VERSION)" \
+            --latest \
+            --notes "**Download:** Nodeviser.html – hele appen i én fil, virker uden internet.
+
+          På en computer: dobbeltklik på filen for at åbne den i browseren.
+
+          På iPad: brug i stedet https://josuapoulsen-stack.github.io/nodeviser/ → Del → Føj til hjemmeskærm. Appen gemmes så på iPad'en og virker uden internet (åbn den én gang med internet efter en opdatering)."
