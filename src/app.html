@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Noder">
+<meta name="apple-mobile-web-app-title" content="Rytmeboks">
 <meta name="theme-color" content="#17372C">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Nodeviser</title>
+<title>Millimeter Peters Rytmeboks</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(0,0,0,0); }
   html, body { margin: 0; padding: 0; height: 100%; }
@@ -132,6 +132,16 @@
   .imprec .rname { -webkit-flex: 1 1 160px; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .imprec select { -webkit-flex: 1 1 200px; flex: 1 1 200px; max-width: 100%; font-size: 15px; padding: 6px; border-radius: 8px; border: 1px solid #ccc5b5; background: #fff; margin-left: 6px; }
   .imprec .badge { -webkit-flex: none; flex: none; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 8px; margin-left: 6px; }
+  .imprec .rname small { color: #8c8677; font-weight: 400; }
+  .rver { -webkit-flex-basis: 100%; flex-basis: 100%; padding: 4px 0 2px 30px; font-size: 14px; }
+  .rver label { display: block; padding: 5px 0; }
+  .rver input[type=radio] { width: 18px; height: 18px; margin: 0 6px 0 0; vertical-align: -3px; }
+  .rver.one { padding-top: 0; color: #8c8677; font-size: 13px; }
+  .rdir { color: #6b665c; font-size: 13px; margin-left: 4px; }
+  .rdate { color: #8c8677; font-size: 13px; margin-left: 4px; }
+  .vtag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 1px 7px; background: #dff3e6; color: #1f6f4a; margin-left: 4px; vertical-align: 1px; }
+  .vtag.old { background: #f1ede4; color: #8c8677; }
+  .dirhint { font-size: 13px; color: var(--muted, #6b665c); margin: -6px 2px 12px; line-height: 1.45; }
   .badge.sure { background: #dff3e6; color: #1f6f4a; }
   .badge.guess { background: #fff1c9; color: #8a6d1f; }
   .badge.none { background: #f7e3e3; color: #a12a2a; }
@@ -379,7 +389,8 @@
   .topin { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
   .top .logo { width: 62px; height: 62px; -webkit-flex: none; flex: none; margin-right: 14px; box-shadow: 0 0 0 2px rgba(178,154,94,.55); border-radius: 50%; }
   .ttl { -webkit-flex: 1; flex: 1; min-width: 0; }
-  #lib .top h1 { color: var(--cream); font-size: 38px; margin: 0; line-height: 1; }
+  #lib .top h1 { color: var(--cream); font-size: 34px; margin: 0; line-height: 1; }
+  #lib .top h1 .h1sub { display: block; font-size: 21px; color: var(--gold); letter-spacing: 1.5px; margin-top: 2px; }
   .top .vertop { display: inline-block; margin: 6px 0 0; background: rgba(255,255,255,.1); color: var(--gold); }
   .top .guidebtn { margin-left: 10px; border: 1.5px solid rgba(178,154,94,.7); background: none; color: var(--cream); display: -webkit-inline-flex; display: inline-flex; -webkit-align-items: center; align-items: center; }
   .guidebtn .ic { width: 20px; height: 20px; margin-right: 6px; color: var(--gold); }
@@ -462,6 +473,10 @@
   #pageInfo { background: rgba(23,55,44,.75); color: var(--cream); border: 1px solid rgba(178,154,94,.35); }
   #player #btnTone, #player #btnDraw, #player .arrow, #player #btnMetro, #player #btnAudio { opacity: .94; }
   #player #btnMenu { opacity: 1; }
+  #btnHome { top: 12px; right: 12px; width: 52px; height: 52px; padding: 0; border-radius: 50%; }
+  #player #btnHome { opacity: .94; }
+  #player.idle #btnHome { opacity: .1 !important; }
+  #player.drawing #btnHome { display: none; }
   #player #btnPiano { opacity: .7; }
   /* Dæmpede knapper under spil (vender tilbage ved berøring) */
   #player .ctl, #player #pageInfo, #player #btnMenu { -webkit-transition: opacity .5s; transition: opacity .5s; }
@@ -504,6 +519,7 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7 M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></symbol>
 </svg>
 
@@ -512,7 +528,7 @@
   <header class="top">
     <div class="topin">
       <svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg>
-      <div class="ttl"><h1>Nodeviser</h1><span id="verTop" class="vertop"></span></div>
+      <div class="ttl"><h1>Millimeter Peters<span class="h1sub">Rytmeboks</span></h1><span id="verTop" class="vertop"></span></div>
       <button id="btnGuide" class="guidebtn"><svg class="ic"><use href="#i-help" xlink:href="#i-help"/></svg> Guide</button>
     </div>
   </header>
@@ -536,8 +552,12 @@
     <label class="big add">+ Tilføj noder
       <input id="fileInput" type="file" accept="application/pdf,.pdf,application/zip,.zip,.mid,.midi,audio/midi,audio/x-midi" multiple>
     </label>
+    <label class="big add">📁 Vælg mappe
+      <input id="dirInput" type="file" webkitdirectory multiple>
+    </label>
     <button id="btnDrive" class="big add hidden">🔗 Fra Google Drev-link</button>
   </div>
+  <p class="dirhint">En hel mappe med undermapper: brug <b>📁 Vælg mappe</b> – eller vælg mappen som <b>zip</b> under „+ Tilføj noder", hvis iPad'en kun lader dig vælge filer. Noder og MIDI parres efter navn.</p>
 
   <button id="btnShared" class="linkbtn sharedlink">Kan du ikke se en fil, som andre har delt med dig på Google Drev?</button>
   <div id="sharedHelp" class="drivebox hidden">
@@ -677,6 +697,7 @@
     <button id="btnDraw" class="ctl" aria-label="Tegn på noden"><svg class="ic"><use href="#i-pencil" xlink:href="#i-pencil"/></svg></button>
   </div>
   <div id="noteCard" class="ctl hidden"></div>
+  <button id="btnHome" class="ctl" aria-label="Til forsiden"><svg class="ic"><use href="#i-home" xlink:href="#i-home"/></svg></button>
   <button id="btnMetro" class="ctl" aria-label="Metronom"><svg class="ic"><use href="#i-metro" xlink:href="#i-metro"/></svg></button>
   <button id="btnAudio" class="ctl hidden" aria-label="Optagelser"><svg class="ic"><use href="#i-phones" xlink:href="#i-phones"/></svg></button>
   <audio id="audEl" preload="auto" playsinline></audio>
@@ -809,7 +830,7 @@
 /*@@PDFWORKER@@*/
 </script>
 <script>
-/* Nodeviser – skrevet i ES5 så den også kører på ældre iPads. */
+/* Millimeter Peters Rytmeboks (tidl. Nodeviser) – skrevet i ES5 så den også kører på ældre iPads. */
 (function () {
   'use strict';
 
@@ -1024,26 +1045,44 @@
     nextItem();
   }
 
-  $('fileInput').addEventListener('change', function () {
-    var files = [], fl = this.files;
+  // Fælles for „+ Tilføj noder" og „📁 Vælg mappe": zip-filer, filer med mappesti (fra mappevalg) og løse filer
+  function importFileList(fl) {
+    var files = [];
     for (var i = 0; i < fl.length; i++) files.push(fl[i]);
-    this.value = '';
     if (!files.length) return;
     var zips = files.filter(isZip);
-    var recs = files.filter(function (f) { return !isZip(f) && (isRecFile(f.name) || /midi|audio/.test(f.type || '')); });
-    var pdfs = files.filter(function (f) { return !isZip(f) && recs.indexOf(f) < 0; });
+    var withPath = files.filter(function (f) { return !isZip(f) && f.webkitRelativePath && f.webkitRelativePath.indexOf('/') > 0; });
+    var flat = files.filter(function (f) { return !isZip(f) && withPath.indexOf(f) < 0; });
+    var recs = flat.filter(function (f) { return isRecFile(f.name) || /midi|audio/.test(f.type || ''); });
+    var pdfs = flat.filter(function (f) { return recs.indexOf(f) < 0; });
     // Én enkelt PDF: direkte i køen som før – intet valgvindue
-    if (!zips.length && !recs.length && pdfs.length === 1) {
+    if (!zips.length && !withPath.length && !recs.length && pdfs.length === 1) {
       importItems([{ name: pdfs[0].name, load: function () { return readFile(pdfs[0]); } }]);
       return;
     }
-    buildGroups(zips, pdfs, recs).then(function (res) {
+    var dirItems = listDir(withPath);
+    buildGroups(zips, pdfs, recs, dirItems).then(function (res) {
       if (!res.groups.length && !res.recs.length) { setStatus('Der var ingen PDF\'er eller MIDI-filer i det valgte.', true); return; }
-      openImportDialog(res.groups, zips.length > 0, res.recs);
+      openImportDialog(res.groups, zips.length > 0 || dirItems.length > 0, res.recs);
     })['catch'](function (e) {
       setStatus('Kunne ikke læse zip-filen: ' + (e && e.message ? e.message : e), true);
     });
-  });
+  }
+  $('fileInput').addEventListener('change', function () { var fl = this.files; importFileList(fl); this.value = ''; });
+  $('dirInput').addEventListener('change', function () { var fl = this.files; importFileList(fl); this.value = ''; });
+
+  // Filer fra „Vælg mappe" har en sti (fx „Kor/2025/Julekoncert/Air.pdf") – samme form som filer fra en zip
+  function listDir(files) {
+    return files.filter(function (f) { return /\.pdf$/i.test(f.name) || isRecFile(f.name); })
+      .filter(function (f) { return !/(^|\/)\._/.test(f.webkitRelativePath); })
+      .map(function (f) {
+        var p = f.webkitRelativePath, top = p.split('/')[0];
+        return {
+          path: p, name: f.name, size: f.size, zip: top, isRec: isRecFile(f.name), date: f.lastModified || 0,
+          dir: p.slice(0, p.lastIndexOf('/')), load: function () { return readFile(f); }
+        };
+      });
+  }
 
   // ---------------- Zip-filer og mapper ----------------
   // Google Drev giver en .zip når man downloader en mappe. Den pakkes ud her med mappestrukturen bevaret.
@@ -1056,9 +1095,26 @@
   function toArrayBuffer(u8) { return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength); }
 
   // Lister PDF'er og optagelser (MIDI/lyd) i en zip uden at pakke dem ud (hurtigt), med en load()-funktion pr. fil
+  // Filernes ændringsdato læses fra zip'ens indholdsfortegnelse (central directory) → bruges til „nyeste"
+  function zipDates(u8) {
+    var map = {}, n = u8.length, dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), i;
+    for (i = n - 22; i >= Math.max(0, n - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) break;
+    if (i < 0 || dv.getUint32(i, true) !== 0x06054b50) return map;
+    var cnt = dv.getUint16(i + 10, true), p = dv.getUint32(i + 16, true);
+    for (var k = 0; k < cnt && p + 46 <= n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      var flags = dv.getUint16(p + 8, true), tm = dv.getUint16(p + 12, true), dt = dv.getUint16(p + 14, true);
+      var nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      var name = fflate.strFromU8(u8.subarray(p + 46, p + 46 + nl), !(flags & 0x800));
+      map[name] = new Date(1980 + (dt >> 9), ((dt >> 5) & 15) - 1, dt & 31, tm >> 11, (tm >> 5) & 63, (tm & 31) * 2).getTime();
+      p += 46 + nl + el + cl;
+    }
+    return map;
+  }
   function listZip(file) {
     return readFile(file).then(function (buf) {
-      var u8 = new Uint8Array(buf), found = [];
+      var u8 = new Uint8Array(buf), found = [], dates = {};
+      try { dates = zipDates(u8); } catch (e) {}
       fflate.unzipSync(u8, {
         filter: function (f) {
           var n = f.name;
@@ -1068,7 +1124,7 @@
       });
       return found.map(function (x) {
         return {
-          path: x.path, name: baseName(x.path), size: x.size, zip: cleanZipName(file.name), isRec: isRecFile(x.path),
+          path: x.path, name: baseName(x.path), size: x.size, zip: cleanZipName(file.name), isRec: isRecFile(x.path), date: dates[x.path] || 0,
           dir: x.path.indexOf('/') >= 0 ? x.path.slice(0, x.path.lastIndexOf('/')) : '\u0000' + cleanZipName(file.name),
           load: function () {
             return new Promise(function (resolve, reject) {
@@ -1085,9 +1141,9 @@
   }
 
   // Grupperer PDF'er efter mappe: {groups:[{name, files:[{name, load, size, key, dir}]}], recs:[{name, load, dir}]}
-  function buildGroups(zips, pdfs, looseRecs) {
+  function buildGroups(zips, pdfs, looseRecs, dirItems) {
     return Promise.all(zips.map(listZip)).then(function (lists) {
-      var everything = [].concat.apply([], lists), byDir = {}, order = [];
+      var everything = [].concat.apply([], lists).concat(dirItems || []), byDir = {}, order = [];
       var all = everything.filter(function (f) { return !f.isRec; });
       var recs = everything.filter(function (f) { return f.isRec; });
       all.forEach(function (f) {
@@ -1112,12 +1168,12 @@
       if (pdfs.length) {
         groups.push({
           name: 'Valgte filer', loose: true,
-          files: pdfs.map(function (f) { return { name: f.name, size: f.size, dir: '\u0001løse', load: function () { return readFile(f); } }; })
+          files: pdfs.map(function (f) { return { name: f.name, size: f.size, dir: '\u0001løse', date: f.lastModified || 0, load: function () { return readFile(f); } }; })
         });
       }
       // Nøgle pr. ny node (så optagelser kan sættes på den, når den er hentet)
       groups.forEach(function (g, gi) { g.files.forEach(function (f, fi) { f.key = 'n:' + gi + ':' + fi; if (f.dir === undefined) f.dir = g.dir || ('\u0000' + g.zip); }); });
-      (looseRecs || []).forEach(function (f) { recs.push({ name: f.name, size: f.size, dir: '\u0001løse', load: function () { return readFile(f); } }); });
+      (looseRecs || []).forEach(function (f) { recs.push({ name: f.name, size: f.size, dir: '\u0001løse', date: f.lastModified || 0, load: function () { return readFile(f); } }); });
       recs.sort(function (a, b) { return a.name.localeCompare(b.name, 'da', { numeric: true }); });
       return { groups: groups, recs: recs };
     });
@@ -1150,9 +1206,30 @@
       if (rec.dir && c.dir === rec.dir) s += dirCount[c.dir] === 1 ? 0.5 : 0.15;   // samme mappe tæller med
       return { c: c, s: s };
     }).sort(function (x, y) { return y.s - x.s; });
-    if (!scored.length || scored[0].s < 0.3) return { key: '', sure: false };
+    if (!scored.length || scored[0].s < 0.3) return { key: '', sure: false, ties: 0 };
+    // Flere næsten lige gode noder (fx samme sang i flere mapper) → vælg den nyeste, men lad brugeren bekræfte
+    var ties = scored.filter(function (x) { return x.s >= scored[0].s - 0.05; });
+    if (ties.length > 1) {
+      ties.sort(function (x, y) { return (y.c.date || 0) - (x.c.date || 0); });
+      return { key: ties[0].c.key, sure: false, ties: ties.length };
+    }
     var top = scored[0], second = scored[1] ? scored[1].s : 0;
-    return { key: top.c.key, sure: top.s >= 1 && top.s - second >= 0.1 };
+    return { key: top.c.key, sure: top.s >= 1 && top.s - second >= 0.1, ties: 1 };
+  }
+
+  // „Versioner" af samme fil: samme navn bortset fra fx v2, ny, final, kopi, årstal – stemmenavne tæller (Sopran ≠ Alt)
+  var VERSION_WORDS = {};
+  'v ver version ny nye nyeste final endelig rev revideret kopi copy gammel old new draft udkast opdateret updated'.split(' ').forEach(function (w) { VERSION_WORDS[w] = 1; });
+  function versionKey(name) {
+    var s = String(name).toLowerCase().replace(/\.[a-z0-9]{2,5}$/, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa');
+    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+    return s.split(/[^a-z0-9]+/).filter(function (w) { return w && !VERSION_WORDS[w] && !/^v\d+$/.test(w) && !/^\d{4,}$/.test(w); }).join(' ');
+  }
+  function shortDate(t) { if (!t) return ''; var d = new Date(t); return d.getDate() + '.' + (d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2); }
+  function shortDir(dir) {
+    if (!dir) return '';
+    var p = String(dir).replace(/^[\u0000\u0001]/, '').split('/');
+    return p.slice(-2).join(' / ');
   }
   // Noder der allerede er i appen (samme navn + sidetal = samme node)
   function libraryPieces() {
@@ -1178,6 +1255,22 @@
     // Uden nye PDF'er: kun optagelser → skjul mappe/kø-valg
     Array.prototype.forEach.call(document.querySelectorAll('#imp .impopt, #imp .impbar, #impTree'), function (el) { el.style.display = groups.length ? '' : 'none'; });
     renderImpRecs();
+    // Samme node flere steder (fx en gammel og en ny mappe) → nyeste er valgt, ældre er fravalgt (kan ændres)
+    var byVer = {};
+    groups.forEach(function (g) { g.files.forEach(function (f) { var k = versionKey(f.name); (byVer[k] = byVer[k] || []).push(f); }); });
+    Object.keys(byVer).forEach(function (k) {
+      var list = byVer[k]; list.forEach(function (f) { f.dupTag = ''; f.older = false; });
+      if (list.length < 2) return;
+      var dated = list.filter(function (f) { return f.date; });
+      if (dated.length === list.length) {
+        var newest = list.slice().sort(function (a, b) { return b.date - a.date; })[0];
+        list.forEach(function (f) {
+          if (f === newest) f.dupTag = 'nyeste · ' + shortDate(f.date);
+          else if (f.date < newest.date) { f.dupTag = 'ældre version · ' + shortDate(f.date); f.older = true; }
+          else f.dupTag = 'findes ' + list.length + ' steder';
+        });
+      } else list.forEach(function (f) { f.dupTag = 'findes ' + list.length + ' steder'; });
+    });
     var big = nFiles > 25, h = '';
     groups.forEach(function (g, gi) {
       h += '<div class="impgrp' + (big && groups.length > 1 ? ' closed' : '') + '" data-g="' + gi + '">' +
@@ -1186,7 +1279,8 @@
         '<input type="text" class="gname" value="' + esc(g.name) + '" autocomplete="off" autocorrect="off" spellcheck="false">' +
         '<span class="gcount">' + g.files.length + '</span></div><div class="impfiles">';
       g.files.forEach(function (f, fi) {
-        h += '<label class="impfile"><input type="checkbox" class="fchk" data-f="' + fi + '" checked> ' + esc(f.name.replace(/\.pdf$/i, '')) + '</label>';
+        h += '<label class="impfile"><input type="checkbox" class="fchk" data-f="' + fi + '"' + (f.older ? '' : ' checked') + '> ' + esc(f.name.replace(/\.pdf$/i, '')) +
+          (f.dupTag ? ' <span class="vtag' + (f.older ? ' old' : '') + '">' + esc(f.dupTag) + '</span>' : '') + '</label>';
       });
       h += '</div></div>';
     });
@@ -1200,26 +1294,54 @@
     if (!impRecs.length) { el.innerHTML = ''; return; }
     impLib = libraryPieces();
     var cands = [];
-    impGroups.forEach(function (g) { g.files.forEach(function (f) { cands.push({ key: f.key, name: f.name.replace(/\.pdf$/i, ''), dir: f.dir, label: f.name.replace(/\.pdf$/i, '') + (impGroups.length > 1 ? '  (' + g.name + ')' : '') + ' – ny' }); }); });
+    impGroups.forEach(function (g) { g.files.forEach(function (f) {
+      cands.push({ key: f.key, name: f.name.replace(/\.pdf$/i, ''), dir: f.dir, date: f.date || 0,
+        label: f.name.replace(/\.pdf$/i, '') + (impGroups.length > 1 ? '  (' + g.name + ')' : '') + (f.date ? ' · ' + shortDate(f.date) : '') + (f.older ? ' · ældre' : '') + ' – ny' });
+    }); });
     impLib.forEach(function (c) { cands.push({ key: c.key, name: c.name, label: c.name + ' – i appen' }); });
-    var h = '<h3>🎼 Optagelser – parret med noder efter navn</h3><div class="rhint">✓ = sikkert match · ⚠ = forslag, tjek det · Ret med listen, eller fjern fluebenet.</div>';
+    // Optagelser der er „versioner" af hinanden (samme navn, fx i gammel og ny mappe) samles – man vælger én
+    var units = [], byKey = {};
     impRecs.forEach(function (r, ri) {
-      var m = matchRec(r, cands);
+      var k = versionKey(r.name);
+      if (byKey[k] === undefined) { byKey[k] = units.length; units.push([ri]); } else units[byKey[k]].push(ri);
+    });
+    var h = '<h3>🎼 Optagelser – parret med noder efter navn</h3><div class="rhint">✓ = sikkert match · ⚠ = forslag, tjek det · Ret med listen, eller fjern fluebenet. Findes en fil i flere versioner, er den nyeste valgt.</div>';
+    units.forEach(function (u, ui) {
+      // Nyeste version først (efter dato)
+      u.sort(function (a, b) { return (impRecs[b].date || 0) - (impRecs[a].date || 0); });
+      var r = impRecs[u[0]], m = matchRec(r, cands);
       r.target = m.key; r.sure = m.sure;
       var opts = '<option value="">— Vælg node —</option>';
       cands.forEach(function (c) { opts += '<option value="' + esc(c.key) + '"' + (c.key === m.key ? ' selected' : '') + '>' + esc(c.label) + '</option>'; });
-      h += '<div class="imprec" data-r="' + ri + '"><input type="checkbox" class="rchk"' + (m.key ? ' checked' : '') + '>' +
-        '<span class="rname">' + (MIDI_RE.test(r.name) ? '🎼 ' : '🎵 ') + esc(r.name) + '</span>' +
+      var badge = !m.key ? 'none">Ingen match' : m.ties > 1 ? 'guess">⚠ ' + m.ties + ' mulige noder – nyeste valgt' : m.sure ? 'sure">✓ Match' : 'guess">⚠ Forslag';
+      var title = u.length > 1 ? esc(r.name.replace(REC_RE, '')) + ' <small>· ' + u.length + ' versioner</small>' : esc(r.name);
+      h += '<div class="imprec" data-u="' + ui + '"' + (u.length === 1 ? ' data-r="' + u[0] + '"' : '') + '><input type="checkbox" class="rchk"' + (m.key ? ' checked' : '') + '>' +
+        '<span class="rname">' + (MIDI_RE.test(r.name) ? '🎼 ' : '🎵 ') + title + '</span>' +
         '<select class="rsel">' + opts + '</select>' +
-        '<span class="badge ' + (!m.key ? 'none">Ingen match' : m.sure ? 'sure">✓ Match' : 'guess">⚠ Forslag') + '</span></div>';
+        '<span class="badge ' + badge + '</span>';
+      if (u.length > 1) {
+        h += '<div class="rver">';
+        u.forEach(function (ri, j) {
+          var x = impRecs[ri], dir = shortDir(x.dir);
+          h += '<label><input type="radio" name="rv' + ui + '" value="' + ri + '"' + (j === 0 ? ' checked' : '') + '> ' + esc(x.name) +
+            (dir ? ' <span class="rdir">📁 ' + esc(dir) + '</span>' : '') +
+            (x.date ? ' <span class="rdate">' + shortDate(x.date) + '</span>' : '') +
+            (j === 0 && x.date && u.some(function (o) { return impRecs[o].date && impRecs[o].date < x.date; }) ? ' <b class="vtag">nyeste</b>' : '') + '</label>';
+        });
+        h += '</div>';
+      } else if (r.dir && shortDir(r.dir)) {
+        h += '<div class="rver one"><span class="rdir">📁 ' + esc(shortDir(r.dir)) + '</span>' + (r.date ? ' <span class="rdate">' + shortDate(r.date) + '</span>' : '') + '</div>';
+      }
+      h += '</div>';
     });
     el.innerHTML = h;
   }
   function impRecSel() {
     var out = [];
     Array.prototype.forEach.call(document.querySelectorAll('#impRecs .imprec'), function (row) {
-      var r = impRecs[+row.getAttribute('data-r')], t = row.querySelector('.rsel').value;
-      if (row.querySelector('.rchk').checked && t) out.push({ rec: r, target: t });
+      var radio = row.querySelector('input[type=radio]:checked');
+      var r = impRecs[+(radio ? radio.value : row.getAttribute('data-r'))], t = row.querySelector('.rsel').value;
+      if (row.querySelector('.rchk').checked && t && r) out.push({ rec: r, target: t });
     });
     return out;
   }
@@ -1870,6 +1992,7 @@
   fastBtn($('btnNext'), goNext);
   fastBtn($('btnPrev'), goPrev);
   fastBtn($('btnMenu'), openMenu);
+  fastBtn($('btnHome'), function () { exitPlayer(); });   // hjem = tilbage til forsiden (man kan fortsætte derfra)
 
   // ---- Menu ----
   function openMenu() {
@@ -3124,7 +3247,7 @@
   // =============== VELKOMSTGUIDE ===============
   // Vises automatisk første gang. Kan altid åbnes igen via ❓ Guide (forsiden) eller ☰ → Guide.
   var GUIDE = [
-    { ico: 'logo', t: 'Velkommen til Nodeviser', li: [
+    { ico: 'logo', t: 'Velkommen til Millimeter Peters Rytmeboks', li: [
       'Dine noder i fuld skærm – til koncert og til øvning.',
       '<b>Tryk på noden</b> for at bladre. Resten tager 1 minut at lære her.',
       'Bladr i guiden med knapperne eller ved at stryge.'],
@@ -3141,7 +3264,7 @@
       '<b>Tryk hvor som helst</b> = næste side. <b>Stryg til højre</b> = tilbage. Små pile nederst.',
       '<b>Lodret:</b> én side. <b>Vandret:</b> to sider ved siden af hinanden som i en nodebog.',
       'Efter sidste side kommer <b>næste stykke</b> automatisk. Bluetooth-pedaler virker også.',
-      '<b>Logoet</b> øverst til venstre: hop til en anden sang eller tilbage til start.'] },
+      '<b>Logoet</b> øverst til venstre: hop til en anden sang. <b>Huset</b> øverst til højre: tilbage til forsiden.'] },
     { ico: '♪', t: 'Starttone', li: [
       'Knappen <b>♪</b> ved logoet spiller stykkets starttone.',
       '<b>Hold den nede</b> (den fyldes med guld) for at vælge toner på klaveret.',
@@ -3346,7 +3469,7 @@
     return m ? 'v. ' + m[3] + '.' + m[2] + '.' + m[1] + ' ' + m[4] + ':' + m[5] : 'v. ' + v;
   }
   $('verTop').textContent = prettyVersion(VERSION);
-  $('mVer').textContent = 'Nodeviser ' + prettyVersion(VERSION);
+  $('mVer').textContent = 'Millimeter Peters Rytmeboks · ' + prettyVersion(VERSION);
 
   // ---- Ny version? Tjek en lille versionsfil (få bytes) i stedet for hele appen ----
   var newVersion = null;

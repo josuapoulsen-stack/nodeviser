@@ -1,4 +1,6 @@
-# Nodeviser
+# Millimeter Peters Rytmeboks
+
+(Tidligere „Nodeviser". Adressen er uændret.)
 
 Fuldskærms-nodeviser til iPad (testet målrettet iPadOS 17.7, virker også på nyere).
 

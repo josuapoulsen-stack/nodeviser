@@ -23,7 +23,7 @@ jobs:
           VERSION=$(grep -o 'data-version="[^"]*"' index.html | head -1 | cut -d'"' -f2)
           gh release delete seneste --yes --cleanup-tag || true
           gh release create seneste Nodeviser.html icon.png \
-            --title "Nodeviser – seneste version ($VERSION)" \
+            --title "Millimeter Peters Rytmeboks – seneste version ($VERSION)" \
             --latest \
             --notes "**Download:** Nodeviser.html – hele appen i én fil, virker uden internet.
 

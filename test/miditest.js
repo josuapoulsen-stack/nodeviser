@@ -76,7 +76,9 @@
   AudioContext.prototype.createOscillator = function () { oscCount++; return origOsc.call(this); };
   var gains = [], origGain = AudioContext.prototype.createGain;
   AudioContext.prototype.createGain = function () { var g = origGain.call(this); gains.push(g); return g; };
+  var g0 = gains.length;   // stemmernes volumen oprettes, når panelet åbner (før der spilles)
   $('btnAudio').click(); await wait(600);
+  var voiceGains = gains.slice(g0).filter(function (g) { return Math.abs(g.gain.value - 0.49) < 0.01; }).slice(0, 4);
   var vnames = Array.prototype.map.call(document.querySelectorAll('#auVoices .vname'), function (b) { return b.textContent; });
   ok(/open/.test($('aud').className) && /midi/.test($('aud').className), 'Panelet glider op i MIDI-tilstand');
   ok(vnames.join(',') === 'Sopran,Alt,Tenor,Bas', 'Stemmerne læses fra MIDI og får danske navne', vnames.join(', '));
@@ -88,7 +90,7 @@
   var sl = document.querySelectorAll('#auVoices input[type=range]');
   ok(sl.length === 4 && sl[0].value === '70', 'Én skyder pr. stemme (standard 70 %)', sl.length + ' skydere, ' + sl[0].value + ' %');
   // Stemmernes volumen = de 4 sidst oprettede ved indlæsning med 0,7² = 0,49
-  var voiceGains = gains.filter(function (g) { return Math.abs(g.gain.value - 0.49) < 0.01; }).slice(-4);
+  // (voiceGains fundet ovenfor)
   // Min stemme: tryk på „Alt" → Alt 100 %, resten 30 %
   document.querySelectorAll('#auVoices .vname')[1].click(); await wait(250);
   var lv = Array.prototype.map.call(document.querySelectorAll('#auVoices input[type=range]'), function (s) { return s.value; });
