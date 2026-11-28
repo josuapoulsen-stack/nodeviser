@@ -190,7 +190,12 @@
   var pdfjsLib = window['pdfjs-dist/build/pdf'] || window.pdfjsLib;
   try {
     var wsrc = document.getElementById('pdfworker').textContent;
-    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wsrc], { type: 'application/javascript' }));
+    if (location.protocol === 'file:') {
+      // Downloadet fil: browsere tillader ikke workers fra file://, så PDF-motoren køres direkte på siden
+      var ws = document.createElement('script'); ws.text = wsrc; document.head.appendChild(ws);
+    } else {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([wsrc], { type: 'application/javascript' }));
+    }
   } catch (e) { /* pdf.js falder selv tilbage til "fake worker" */ }
 
   function $(id) { return document.getElementById(id); }
