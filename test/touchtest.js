@@ -69,6 +69,10 @@
   var p0 = info();
   await swipe(W / 2, H - 60, W / 2 + 5, H - 260);
   res.push((pianoOpen() && info() === p0 ? 'OK    ' : 'FEJL  ') + 'Stryg op fra bunden åbner klaveret (og bladrer ikke)');
+  // Klaveret husker sidste oktav – stil det på C3–C5 til testen
+  for (var oc = 0; oc < 5 && !/^C3/.test($('pRange').textContent); oc++) {
+    ($('pRange').textContent.charAt(1) > '3' ? $('pOctDown') : $('pOctUp')).click(); await wait(30);
+  }
   var a4 = document.querySelector('#pKeys [data-m="69"]');
   if (a4) {
     var r = a4.getBoundingClientRect(), k = T(a4, 8, r.left + r.width / 2, r.bottom - 15);

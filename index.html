@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.28-2019">
+<html lang="da" data-version="2026.11.28-2056">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -165,6 +165,85 @@
   .bk { position: absolute; top: 0; height: 60%; background: #1d1d1d; border-radius: 0 0 6px 6px; z-index: 2; box-shadow: inset 0 -4px 0 #000; }
   .wk.down { background: #d9caa0; }
   .bk.down { background: #5b4d2c; }
+  /* Valgte starttoner (gul) og tonen man synger (grøn) */
+  .wk.sel { background: #f1d98a; box-shadow: inset 0 -6px 0 #B29A5E; }
+  .bk.sel { background: #B29A5E; }
+  .wk.sing { background: #9ee3b5; }
+  .bk.sing { background: #2fa35e; }
+  #pMode { width: auto; padding: 0 12px; font-size: 14px; margin-left: 6px; }
+  .phead button.psave { width: auto; padding: 0 16px; background: #B29A5E; color: #17372C; font-weight: 700; margin-left: 6px; }
+  #pMic { margin-left: 6px; }
+  #pMic.on { background: #c0392b; }
+  #pNote.good { color: #7ee0a0; } #pNote.ok { color: #f1d98a; } #pNote.off { color: #ff8a80; }
+  #pCents { position: absolute; left: 25%; right: 25%; bottom: 0; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); }
+  #pCents i { position: absolute; left: 50%; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: #e9dfc4; }
+  #pCents b { position: absolute; top: -2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: #7ee0a0; left: 50%; -webkit-transition: left .08s linear; transition: left .08s linear; }
+
+  /* Starttone-knap (øverst til venstre, ved logoet) */
+  #btnTone { top: 12px; left: 74px; height: 52px; min-width: 52px; padding: 0 14px; border-radius: 26px; font-size: 22px; opacity: .8; white-space: nowrap; }
+  #btnTone #toneLabel { font-size: 15px; font-weight: 600; margin-left: 6px; }
+  #btnTone.empty { opacity: .4; }
+  #btnTone.playing { background: #B29A5E !important; color: #17372C !important; opacity: 1; }
+  /* Note-kort når et stykke starter */
+  #noteCard { top: 12px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); max-width: 60%; background: rgba(23,55,44,.94); color: #f3ead2;
+    border-radius: 12px; padding: 12px 18px; font-size: 17px; line-height: 1.4; white-space: pre-wrap; z-index: 6; box-shadow: 0 4px 16px rgba(0,0,0,.35); border: 1px solid #B29A5E; }
+  /* Metronom-knap + panel */
+  #btnMetro { bottom: 92px; left: 20px; width: 52px; height: 52px; font-size: 26px; padding: 0; opacity: .6; }
+  #metro { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 25%; min-height: 190px; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
+    -webkit-transform: translateY(105%); transform: translateY(105%); -webkit-transition: -webkit-transform .22s ease-out; transition: transform .22s ease-out;
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; touch-action: none; color: #e9dfc4; }
+  #metro.open { -webkit-transform: translateY(0); transform: translateY(0); }
+  .mtitle { font-weight: 700; font-size: 17px; margin-right: 10px; }
+  #mtPiece { -webkit-flex: 1; flex: 1; font-size: 14px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mbody { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 4px 8px; -webkit-flex: 1; flex: 1; }
+  .mbody button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; min-width: 46px; height: 44px; border-radius: 10px; font-size: 17px; margin: 3px; padding: 0 10px; }
+  .mbody .bpm { text-align: center; margin: 0 10px; min-width: 84px; }
+  .mbody .bpm b { display: block; font-size: 40px; line-height: 1; color: #B29A5E; }
+  .mbody .bpm small { font-size: 12px; opacity: .7; }
+  .mbody .bpm.flash b { color: #fff; }
+  .mseg { display: -webkit-inline-flex; display: inline-flex; margin: 0 6px; }
+  .mseg button { min-width: 40px; margin: 3px 1px; }
+  .mseg button.on, #mtSound.on { background: #B29A5E; color: #17372C; font-weight: 700; }
+  .mbody .mgo { background: #B29A5E; color: #17372C; font-weight: 700; min-width: 104px; }
+  .mbody .mgo.run { background: #c0392b; color: #fff; }
+  #mtDots { display: -webkit-flex; display: flex; -webkit-justify-content: center; justify-content: center; padding: 0 0 10px; -webkit-flex: none; flex: none; }
+  #mtDots i { width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,.15); margin: 0 7px; }
+  #mtDots i.first { width: 20px; height: 20px; margin-top: -2px; }
+  #mtDots i.on { background: #7ee0a0; }
+  #mtDots i.first.on { background: #B29A5E; }
+
+  /* Sider + tegnelag */
+  #stage .pg { position: relative; -webkit-flex: none; flex: none; pointer-events: none; }
+  #stage .pg canvas { display: block; }
+  #stage .pg canvas.ann { position: absolute; left: 0; top: 0; background: transparent; }
+  #player.dark { background: #000; }
+  #player.dark #stage canvas.page { -webkit-filter: invert(1) hue-rotate(180deg); filter: invert(1) hue-rotate(180deg); }
+  #drawLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; display: none; touch-action: none; }
+  #player.drawing #drawLayer { display: block; }
+  #player.drawing #btnTone, #player.drawing #btnPiano, #player.drawing #btnMetro, #player.drawing #noteCard { display: none !important; }
+  #drawBar { top: 10px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%); z-index: 7; border-radius: 16px; padding: 6px; background: rgba(23,55,44,.95) !important;
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; box-shadow: 0 4px 16px rgba(0,0,0,.35); }
+  #drawBar button { border: 0; margin: 0 3px; height: 44px; min-width: 44px; border-radius: 22px; font-size: 20px; color: #e9dfc4; background: rgba(255,255,255,.1); }
+  #drawBar .sw { width: 40px; min-width: 40px; height: 40px; background: var(--c); border: 3px solid transparent; }
+  #drawBar .sw.hl { border-radius: 8px; opacity: .8; }
+  #drawBar .sw.on, #drawBar .tool.on { border-color: #fff; box-shadow: 0 0 0 2px #B29A5E; }
+  #drawBar .dsep { width: 1px; height: 30px; background: rgba(255,255,255,.25); margin: 0 6px; }
+  #drawBar .done { background: #B29A5E; color: #17372C; font-size: 16px; font-weight: 700; padding: 0 16px; }
+
+  /* Stykke-indstillinger */
+  #pieceDlg { position: absolute; z-index: 11; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
+  #pieceDlg .panel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 92%; max-width: 560px; max-height: 92%; overflow-y: auto; background: #fff; border-radius: 14px; padding: 16px; }
+  #pieceDlg h2 { margin: 0 0 8px; font-size: 20px; color: #17372C; }
+  .pdl { display: block; font-weight: 700; font-size: 14px; margin: 12px 0 4px; color: #333; }
+  #pdNote { width: 100%; font: inherit; font-size: 16px; padding: 10px; border: 1px solid #ccc5b5; border-radius: 8px; -webkit-user-select: text; user-select: text; }
+  .pdrow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 4px 0; }
+  .pdrow .mbtn { width: auto !important; display: inline-block !important; margin: 0 0 0 8px !important; padding: 10px 14px !important; }
+  .pdval { font-size: 18px; font-weight: 700; color: #17372C; min-width: 80px; }
+  .pdsub { font-size: 14px; color: #555; margin: 0 8px; }
+  #pdTempo { width: 90px; font-size: 17px; padding: 8px; border: 1px solid #ccc5b5; border-radius: 8px; -webkit-user-select: text; user-select: text; }
+  #pieceDlg select { font-size: 16px; padding: 8px; border-radius: 8px; border: 1px solid #ccc5b5; background: #fff; }
+  .pdbtns { display: -webkit-flex; display: flex; -webkit-justify-content: flex-end; justify-content: flex-end; margin-top: 16px; }
+  .pdbtns .mbtn { width: auto !important; margin: 0 0 0 8px !important; padding: 12px 22px !important; text-align: center !important; }
 
   #menu { position: absolute; z-index: 10; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
   #menu .panel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 90%; max-width: 520px; max-height: 86%; background: #fff; border-radius: 14px; padding: 16px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -242,6 +321,12 @@
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
     <label><input type="checkbox" id="optTwoUp" checked> Vis to sider ved siden af hinanden, når iPad'en ligger ned</label>
     <label><input type="checkbox" id="optPiano" checked> Klaver til stemmetone (stryg op fra bunden af noden)</label>
+    <label><input type="checkbox" id="optWake" checked> Hold skærmen tændt, mens noderne er åbne (ingen skærmlås)</label>
+    <label><input type="checkbox" id="optTone" checked> Vis starttone-knap (øverst til venstre)</label>
+    <label><input type="checkbox" id="optMetro"> Vis metronom-knap (nederst til venstre – glider op som klaveret)</label>
+    <label><input type="checkbox" id="optNotes" checked> Vis stykkets note, når stykket starter</label>
+    <label><input type="checkbox" id="optShowAnn" checked> Vis mine tegninger på noderne</label>
+    <label><input type="checkbox" id="optDark"> Mørk scenetilstand (lys node på sort – blænder mindre)</label>
     <div class="keyrow hidden">
       <span>Google API-nøgle (til Drev-links):</span>
       <input id="optApiKey" type="text" placeholder="Indbygget nøgle bruges" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
@@ -258,7 +343,12 @@
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
     <p><b>Klaver til stemmetone:</b> Stryg op fra den nederste del af noden (eller tryk på den lille streg nederst i midten), så kommer et klaver frem. ◀ ▶ skifter oktav. Stryg ned eller tryk ✕ for at lukke. Lyden virker også med lydløs slået til.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
-    <p><b>Husk:</b> Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>, så skærmen ikke slukker midt i et stykke.</p>
+    <p><b>Starttone:</b> Knappen ♪ øverst til venstre spiller stykkets starttone(r). <b>Hold fingeren på den</b> for at vælge toner på klaveret (gule tangenter) og om de skal spilles én ad gangen eller som akkord. Kan også sættes under ☰ → „Starttone, note og tempo".</p>
+    <p><b>Note til stykket:</b> ☰ → „Starttone, note og tempo" – skriv fx „Solo: Maria". Den vises øverst, når stykket starter (tryk på den for at lukke).</p>
+    <p><b>Tonesporing:</b> Åbn klaveret og tryk 🎤. Syng en tone – den lyser grønt på klaveret med navn, Hz og hvor mange cent du ligger over/under (grøn = ren, gul = lidt ved siden af, rød = ved siden af). Første gang spørger iPad'en om lov til mikrofonen.</p>
+    <p><b>Tegn på noderne:</b> ☰ → „Tegn på noden". Vælg farve, overstregning eller viskelæder; ↶ fortryder. Med Apple Pencil tegner kun blyanten – hånden kan hvile på skærmen. Tryk „Færdig" for at bladre igen. Tegningerne gemmes pr. side og følger med, hvis noden hentes igen.</p>
+    <p><b>Metronom:</b> Slå „Vis metronom-knap" til herunder. Knappen ♩ nederst til venstre åbner metronomen (−/+, Tap, taktart, lyd til/fra). „Gem til stykket" husker tempoet.</p>
+    <p><b>Skærmlås:</b> Med „Hold skærmen tændt" slukker skærmen ikke, mens noderne er åbne. Virker det ikke på din iPad, så sæt Indstillinger → Skærm og lysstyrke → Autolås → <i>Aldrig</i>.</p>
     <p><b>Gemt til næste gang:</b> Noderne og køen gemmes på iPad'en, så de er der stadig næste gang du åbner appen – også uden internet. Gem køen som en sætliste, hvis du vil have flere koncerter klar. Brug altid appen fra hjemmeskærmen: iPad'en gemmer noder i hjemmeskærms-appen og i Safari hver for sig.</p>
     <p class="offline" id="offlineInfo"></p>
     <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
@@ -286,7 +376,25 @@
 <div id="player" class="hidden">
   <div id="stage"></div>
   <div id="spinner" class="hidden"></div>
+  <div id="drawLayer"></div>
   <button id="btnMenu" class="ctl" aria-label="Menu"><svg><use href="#nabla" xlink:href="#nabla"/></svg></button>
+  <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti">♪</span><span id="toneLabel"></span></button>
+  <div id="noteCard" class="ctl hidden"></div>
+  <button id="btnMetro" class="ctl" aria-label="Metronom">♩</button>
+
+  <!-- Tegneværktøjer -->
+  <div id="drawBar" class="ctl hidden">
+    <button data-tool="pen" data-color="#d32f2f" class="sw on" style="--c:#d32f2f" aria-label="Rød"></button>
+    <button data-tool="pen" data-color="#1e5bd8" class="sw" style="--c:#1e5bd8" aria-label="Blå"></button>
+    <button data-tool="pen" data-color="#1f8a4c" class="sw" style="--c:#1f8a4c" aria-label="Grøn"></button>
+    <button data-tool="pen" data-color="#111111" class="sw" style="--c:#111" aria-label="Sort"></button>
+    <button data-tool="hl" data-color="#ffd400" class="sw hl" style="--c:#ffd400" aria-label="Overstregning"></button>
+    <button data-tool="erase" class="tool" aria-label="Viskelæder">⌫</button>
+    <span class="dsep"></span>
+    <button id="dUndo" class="tool" aria-label="Fortryd">↶</button>
+    <button id="dClear" class="tool" aria-label="Ryd siden">🗑</button>
+    <button id="dDone" class="tool done">Færdig</button>
+  </div>
   <button id="btnPrev" class="ctl arrow">‹</button>
   <button id="btnNext" class="ctl arrow">›</button>
   <div id="pageInfo"></div>
@@ -301,9 +409,34 @@
       <span id="pRange"></span>
       <button id="pOctUp" aria-label="Oktav op">▶</button>
       <span id="pNote">Tryk på en tangent</span>
+      <button id="pMode" class="hidden" aria-label="Afspil som">Én ad gangen</button>
+      <button id="pSave" class="hidden psave">Gem</button>
+      <button id="pMic" aria-label="Tonesporing">🎤</button>
       <button id="pClose" aria-label="Luk klaver">✕</button>
+      <div id="pCents" class="hidden"><i></i><b></b></div>
     </div>
     <div id="pKeys"></div>
+  </div>
+
+  <!-- Metronom: glider op som klaveret -->
+  <div id="metro" aria-hidden="true">
+    <div class="phead" id="mtHead">
+      <div class="pgrip"></div>
+      <span class="mtitle">♩ Metronom</span>
+      <span id="mtPiece"></span>
+      <button id="mtSaveTempo" class="psave">Gem til stykket</button>
+      <button id="mtClose" aria-label="Luk metronom">✕</button>
+    </div>
+    <div class="mbody" id="mtBody">
+      <button data-d="-5">−5</button><button data-d="-1">−1</button>
+      <div class="bpm"><b id="mtBpm">100</b><small>BPM</small></div>
+      <button data-d="1">+1</button><button data-d="5">+5</button>
+      <button id="mtTap">Tap</button>
+      <span class="mseg" id="mtBeats"><button data-b="2">2</button><button data-b="3">3</button><button data-b="4">4</button><button data-b="6">6</button></span>
+      <button id="mtSound" aria-label="Lyd">🔊</button>
+      <button id="mtStart" class="mgo">▶ Start</button>
+    </div>
+    <div id="mtDots"></div>
   </div>
   <div id="toast"></div>
 
@@ -315,8 +448,28 @@
       <h2>Gå til stykke</h2>
       <div id="mList"></div>
       <div class="sep"></div>
+      <button class="mbtn" id="mPiece">⚙ Starttone, note og tempo for dette stykke</button>
+      <button class="mbtn" id="mDraw">✏️ Tegn på noden</button>
+      <button class="mbtn" id="mDark">🌙 Mørk scenetilstand</button>
       <button class="mbtn" id="mFirstPage">Til første side af dette stykke</button>
       <button class="mbtn" id="mExit">← Tilbage til listen</button>
+    </div>
+  </div>
+
+  <!-- Indstillinger for det aktuelle stykke -->
+  <div id="pieceDlg" class="hidden">
+    <div class="panel">
+      <h2 id="pdTitle">Stykke</h2>
+      <label class="pdl">Note (vises når stykket starter)</label>
+      <textarea id="pdNote" rows="3" placeholder="Fx: Solo: Maria · Langsom intro · Ingen gentagelse"></textarea>
+      <label class="pdl">Starttone</label>
+      <div class="pdrow"><span id="pdTone" class="pdval">Ingen</span><button id="pdPickTone" class="mbtn">Vælg på klaveret</button><button id="pdClearTone" class="mbtn">Ryd</button></div>
+      <div class="pdrow"><span class="pdsub">Spil som</span>
+        <select id="pdMode"><option value="seq">Én ad gangen (nederst først)</option><option value="chord">Samlet akkord</option><option value="both">Én ad gangen, så akkord</option></select></div>
+      <label class="pdl">Tempo til metronomen</label>
+      <div class="pdrow"><input id="pdTempo" type="number" min="20" max="300" placeholder="—"> <span class="pdsub">BPM</span>
+        <select id="pdBeats"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div>
+      <div class="pdbtns"><button class="mbtn" id="pdCancel">Annullér</button><button class="mbtn primary" id="pdSave">Gem</button></div>
     </div>
   </div>
 </div>
@@ -405,17 +558,23 @@
     return new Promise(function (resolve) {
       if (!window.indexedDB) { resolve(null); return; }
       try {
-        var r = indexedDB.open('nodeviser', 1);
-        r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+        // v2: 'ann' = tegninger på noderne (nøgle „filId:side")
+        var r = indexedDB.open('nodeviser', 2);
+        r.onupgradeneeded = function () {
+          var d = r.result;
+          if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
+          if (!d.objectStoreNames.contains('ann')) d.createObjectStore('ann');
+        };
         r.onsuccess = function () { db = r.result; resolve(db); };
         r.onerror = function () { resolve(null); };
       } catch (e) { resolve(null); }
     });
   }
-  function dbReq(mode, fn) {
+  function dbReq(mode, fn, store) {
+    store = store || 'files';
     return new Promise(function (resolve, reject) {
-      var tx = db.transaction('files', mode);
-      var req = fn(tx.objectStore('files'));
+      var tx = db.transaction(store, mode);
+      var req = fn(tx.objectStore(store));
       tx.oncomplete = function () { resolve(req ? req.result : undefined); };
       tx.onerror = tx.onabort = function () { reject(tx.error || new Error('Lagerfejl')); };
     });
@@ -423,6 +582,40 @@
   function filePut(id, buf) { if (!db) { memStore[id] = buf; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s.put(buf, id); }); }
   function fileGet(id) { if (!db) { return Promise.resolve(memStore[id]); } return dbReq('readonly', function (s) { return s.get(id); }); }
   function fileDel(id) { if (!db) { delete memStore[id]; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s['delete'](id); }); }
+
+  // Tegninger pr. side
+  var memAnn = {};
+  function annGet(key) { if (!db) return Promise.resolve(memAnn[key]); return dbReq('readonly', function (s) { return s.get(key); }, 'ann'); }
+  function annPut(key, strokes) {
+    var empty = !strokes || !strokes.length;
+    if (!db) { if (empty) delete memAnn[key]; else memAnn[key] = strokes; return Promise.resolve(); }
+    return dbReq('readwrite', function (s) { return empty ? s['delete'](key) : s.put(strokes, key); }, 'ann');
+  }
+  function annKeys() { if (!db) return Promise.resolve(Object.keys(memAnn)); return dbReq('readonly', function (s) { return s.getAllKeys(); }, 'ann'); }
+
+  // Data pr. stykke (nøgle = fil-id): starttone, note, tempo
+  var LS_META = 'nodeviser.meta';
+  var metaAll = lsGet(LS_META, {});
+  function getMeta(id) { return metaAll[id] || {}; }
+  function setMeta(id, patch) {
+    var m = metaAll[id] || {};
+    for (var k in patch) if (patch.hasOwnProperty(k)) m[k] = patch[k];
+    metaAll[id] = m; lsSet(LS_META, metaAll);
+  }
+  // Når samme node hentes igen (fx en opdateret Drev-mappe), følger starttone, note, tempo og tegninger med
+  function allEntries() {
+    var a = queue.slice();
+    for (var i = 0; i < setlists.length; i++) a = a.concat(setlists[i].items);
+    return a;
+  }
+  function inheritPieceData(entry) {
+    var prev = allEntries().filter(function (x) { return x.id !== entry.id && x.name === entry.name && x.pages === entry.pages; })[0];
+    if (!prev) return;
+    if (metaAll[prev.id] && !metaAll[entry.id]) { metaAll[entry.id] = JSON.parse(JSON.stringify(metaAll[prev.id])); lsSet(LS_META, metaAll); }
+    for (var p = 1; p <= entry.pages; p++) (function (p) {
+      annGet(prev.id + ':' + p).then(function (s) { if (s && s.length) annPut(entry.id + ':' + p, s); }, function () {});
+    })(p);
+  }
 
   function saveQueue() { lsSet(LS_QUEUE, queue); }
   function saveSettings() { lsSet(LS_SET, settings); }
@@ -515,6 +708,7 @@
         return filePut(id, buf).then(function () {
           var entry = { id: id, name: it.name.replace(/\.pdf$/i, ''), pages: pages };
           if (it.src) entry.src = it.src;
+          inheritPieceData(entry);
           entries.push(entry); done++;
           if (toQueue !== false) { queue.push(JSON.parse(JSON.stringify(entry))); saveQueue(); renderList(); }
         });
@@ -856,6 +1050,13 @@
     var used = {}, i, j;
     for (i = 0; i < queue.length; i++) used[queue[i].id] = 1;
     for (i = 0; i < setlists.length; i++) for (j = 0; j < setlists[i].items.length; j++) used[setlists[i].items[j].id] = 1;
+    // Data og tegninger for noder der ikke bruges længere
+    var metaChanged = false;
+    Object.keys(metaAll).forEach(function (k) { if (!used[k]) { delete metaAll[k]; metaChanged = true; } });
+    if (metaChanged) lsSet(LS_META, metaAll);
+    annKeys().then(function (keys) {
+      (keys || []).forEach(function (k) { if (!used[String(k).split(':')[0]]) annPut(k, null); });
+    }, function () {});
     if (!db) { Object.keys(memStore).forEach(function (k) { if (!used[k]) delete memStore[k]; }); return; }
     dbReq('readonly', function (s) { return s.getAllKeys ? s.getAllKeys() : null; }).then(function (keys) {
       (keys || []).forEach(function (k) { if (!used[k]) fileDel(k); });
@@ -953,9 +1154,17 @@
     $('btnPrev').style.display = settings.arrows ? '' : 'none';
     $('btnNext').style.display = settings.arrows ? '' : 'none';
     $('btnPiano').style.display = settings.piano ? '' : 'none';
-    if (!settings.piano && pianoOpen) closePiano();
-    $('player').className = settings.light ? 'light' : '';
-    if (!playing) $('player').className += ' hidden';
+    $('btnMetro').style.display = settings.metro ? '' : 'none';
+    $('btnTone').style.display = settings.tone ? '' : 'none';
+    if (!settings.piano && pianoOpen && !toneEdit) closePiano();
+    if (!settings.metro && metroOpen) closeMetro();
+    var cls = [];
+    if (settings.light) cls.push('light');
+    if (settings.dark) cls.push('dark');
+    if (drawing) cls.push('drawing');
+    if (!playing) cls.push('hidden');
+    $('player').className = cls.join(' ');
+    updateWake();
   }
 
   // ---------------- Afspiller ----------------
@@ -1038,8 +1247,23 @@
       if (t !== showToken) return;
       clearTimeout(spinTimer); $('spinner').className = 'hidden';
       var st = $('stage');
+      // Frigør gamle tegnelag (vigtigt for hukommelsen på iPad)
+      Array.prototype.forEach.call(st.querySelectorAll('canvas.ann'), function (o) { o.width = 0; o.height = 0; });
       while (st.firstChild) st.removeChild(st.firstChild);
-      cs.forEach(function (c, i) { c.style.marginLeft = i ? SPREAD_GAP + 'px' : '0'; st.appendChild(c); });
+      cs.forEach(function (c, i) {
+        // Hver side: selve noden + et gennemsigtigt lag ovenpå med tegninger
+        var wrap = document.createElement('div');
+        wrap.className = 'pg';
+        wrap.style.marginLeft = i ? SPREAD_GAP + 'px' : '0';
+        wrap.setAttribute('data-key', queue[q].id + ':' + pages[i]);
+        c.className = 'page'; c.style.marginLeft = '0';
+        var o = document.createElement('canvas');
+        o.className = 'ann'; o.width = c.width; o.height = c.height;
+        o.style.width = c.style.width; o.style.height = c.style.height;
+        wrap.appendChild(c); wrap.appendChild(o); st.appendChild(wrap);
+        paintAnn(wrap);
+      });
+      onPieceShown(q);
       savePos();
       setTimeout(prefetch, 30);
     }, function (err) {
@@ -1061,7 +1285,7 @@
       keepDocs[queue[want[i].q].id] = 1;
     }
     Object.keys(cache).forEach(function (k) {
-      if (!keep[k]) { var pr = cache[k]; delete cache[k]; pr.then(function (c) { if (!c.parentNode) { c.width = 0; c.height = 0; } }, function () {}); }
+      if (!keep[k]) { var pr = cache[k]; delete cache[k]; pr.then(function (c) { if (!document.documentElement.contains(c)) { c.width = 0; c.height = 0; } }, function () {}); }
     });
     Object.keys(docs).forEach(function (id) {
       if (!keepDocs[id]) { var d = docs[id]; delete docs[id]; d.then(function (doc) { doc.destroy(); }, function () {}); }
@@ -1091,15 +1315,16 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.className = ''; }, ms || 1200);
   }
 
+  function dlgOpen() { return !$('menu').className.match(/hidden/) || !$('pieceDlg').className.match(/hidden/); }
   function goNext() {
-    if (!$('menu').className.match(/hidden/)) return;
+    if (dlgOpen()) return;
     var n = nextPos(pos);
     if (!n) { toast('Sidste side – slut på køen'); return; }
     if (n.q !== pos.q) toast((n.q + 1) + '. ' + queue[n.q].name, 1500);
     pos = n; show();
   }
   function goPrev() {
-    if (!$('menu').className.match(/hidden/)) return;
+    if (dlgOpen()) return;
     var n = prevPos(pos);
     if (!n) { toast('Første side'); return; }
     pos = n; show();
@@ -1109,6 +1334,7 @@
     if (!queue.length) return;
     pos = { q: q, p: p }; savePos();
     playing = true; lsSet(LS_PLAY, true);
+    lastPieceQ = -1;
     $('lib').className = 'hidden';
     applySettings();
     $('menu').className = 'hidden';
@@ -1125,6 +1351,9 @@
   function exitPlayer() {
     playing = false; lsSet(LS_PLAY, false);
     if (pianoOpen) closePiano();
+    closeMetro();
+    if (drawing) setDrawing(false);
+    hideNote(); $('pieceDlg').className = 'hidden';
     $('menu').className = 'hidden';
     applySettings();
     $('lib').className = '';
@@ -1139,7 +1368,7 @@
   function isCtl(el) {
     // NB: menuen har tom className når den er åben – derfor tjekkes id'et for sig (det var fejlen, der låste menuen på iPad)
     while (el && el !== document) {
-      if (el.id === 'menu' || el.id === 'piano') return true;
+      if (el.id === 'menu' || el.id === 'piano' || el.id === 'metro' || el.id === 'pieceDlg' || el.id === 'drawLayer') return true;
       var c = typeof el.className === 'string' ? el.className : '';
       if (/\bctl\b/.test(c)) return true;
       el = el.parentNode;
@@ -1208,6 +1437,7 @@
       h += '<button class="mbtn' + (i === pos.q ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '. ' + esc(queue[i].name) + '</button>';
     }
     $('mList').innerHTML = h;
+    $('mDark').textContent = settings.dark ? '☀️ Normal visning (slå mørk tilstand fra)' : '🌙 Mørk scenetilstand';
     $('menu').className = '';
   }
   function closeMenu() { $('menu').className = 'hidden'; }
@@ -1231,7 +1461,8 @@
   function audioUnlock() {
     try {
       // iPadOS 16.4+: spil lyd selvom lydløs-kontakten er slået til
-      if (navigator.audioSession) navigator.audioSession.type = 'playback';
+      // (når mikrofonen er tændt, skal den blive i 'play-and-record')
+      if (navigator.audioSession && !micOn) navigator.audioSession.type = 'playback';
       if (!actx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         actx = new AC();
@@ -1278,12 +1509,12 @@
     var start = 48 + pianoOct * 12, end = start + 24, h = '', whites = [];
     for (var m = start; m <= end; m++) if ([1, 3, 6, 8, 10].indexOf(m % 12) < 0) whites.push(m);
     whites.forEach(function (m) {
-      h += '<div class="wk' + (m % 12 === 0 ? ' c' : '') + '" data-m="' + m + '">' + (m % 12 === 0 ? noteName(m) : NAMES[m % 12]) + '</div>';
+      h += '<div class="wk' + (m % 12 === 0 ? ' c' : '') + (toneEdit && toneEdit.sel[m] ? ' sel' : '') + '" data-m="' + m + '">' + (m % 12 === 0 ? noteName(m) : NAMES[m % 12]) + '</div>';
     });
     var w = 100 / whites.length;
     whites.forEach(function (m, i) {
       if ([0, 2, 5, 7, 9].indexOf(m % 12) >= 0 && m + 1 <= end) {
-        h += '<div class="bk" data-m="' + (m + 1) + '" style="left:' + ((i + 1) * w - w * 0.3) + '%;width:' + (w * 0.6) + '%"></div>';
+        h += '<div class="bk' + (toneEdit && toneEdit.sel[m + 1] ? ' sel' : '') + '" data-m="' + (m + 1) + '" style="left:' + ((i + 1) * w - w * 0.3) + '%;width:' + (w * 0.6) + '%"></div>';
       }
     });
     $('pKeys').innerHTML = h;
@@ -1292,8 +1523,9 @@
     $('pOctUp').disabled = pianoOct >= 2;
   }
 
-  function openPiano() {
-    if (!settings.piano) return;
+  function openPiano(force) {
+    if (!settings.piano && !force) return;
+    if (metroOpen) closeMetro();
     audioUnlock();
     if (!$('pKeys').firstChild) buildKeys();
     pianoOpen = true; $('piano').className = 'open'; $('piano').setAttribute('aria-hidden', 'false');
@@ -1301,6 +1533,8 @@
   function closePiano() {
     pianoOpen = false; $('piano').className = ''; $('piano').setAttribute('aria-hidden', 'true');
     Object.keys(held).forEach(function (k) { release(k); });
+    if (micOn) micStop();
+    if (toneEdit) endToneEdit();
   }
 
   // Flere fingre samtidig (akkorder) + glid hen over tangenterne
@@ -1313,7 +1547,14 @@
     var m = +el.getAttribute('data-m');
     held[id] = { m: m, el: el, voice: noteOn(m) };
     el.className += ' down';
-    $('pNote').textContent = noteName(m) + ' · ' + Math.round(freq(m) * 10) / 10 + ' Hz';
+    if (toneEdit) {   // vælg/fravælg starttone
+      if (toneEdit.sel[m]) { delete toneEdit.sel[m]; el.className = el.className.replace(/\s*sel/g, ''); }
+      else { toneEdit.sel[m] = 1; el.className += ' sel'; }
+      updateToneEditText();
+    } else if (!micOn) {
+      $('pNote').className = '';
+      $('pNote').textContent = noteName(m) + ' · ' + Math.round(freq(m) * 10) / 10 + ' Hz';
+    }
   }
   function release(id) {
     var h = held[id]; if (!h) return;
@@ -1325,7 +1566,8 @@
   pk.addEventListener('touchstart', function (e) {
     e.preventDefault();
     for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i], el = keyAt(t.clientX, t.clientY);
+      // Brug den tangent fingeren rørte (også mens klaveret stadig glider op), ellers find den ud fra positionen
+      var t = e.changedTouches[i], tg = t.target, el = tg && tg.getAttribute && tg.getAttribute('data-m') ? tg : keyAt(t.clientX, t.clientY);
       if (el) press(t.identifier, el);
     }
   }, false);
@@ -1361,13 +1603,522 @@
   fastBtn($('pOctUp'), function () { if (pianoOct < 2) { pianoOct++; buildKeys(); } });
   fastBtn($('btnPiano'), function () { if (pianoOpen) closePiano(); else openPiano(); });
 
+  // Hjælper: knapper i en container der reagerer med det samme på berøring
+  function tapDelegate(box, fn) {
+    var lt = 0;
+    box.addEventListener('touchend', function (e) {
+      var t = e.target; while (t && t !== box && t.tagName !== 'BUTTON') t = t.parentNode;
+      if (!t || t === box) return;
+      e.preventDefault(); e.stopPropagation(); lt = Date.now(); fn(t);
+    }, false);
+    box.addEventListener('click', function (e) {
+      if (Date.now() - lt < 700) return;
+      var t = e.target; while (t && t !== box && t.tagName !== 'BUTTON') t = t.parentNode;
+      if (t && t !== box) fn(t);
+    }, false);
+  }
+  function swipeDownToClose(head, fn) {
+    var y0 = null;
+    head.addEventListener('touchstart', function (e) { y0 = e.changedTouches[0].clientY; }, false);
+    head.addEventListener('touchmove', function (e) { e.preventDefault(); }, false);
+    head.addEventListener('touchend', function (e) {
+      if (y0 !== null && e.changedTouches[0].clientY - y0 > 50) { e.preventDefault(); fn(); }
+      y0 = null;
+    }, false);
+  }
+  function curId() { return pos && queue[pos.q] ? queue[pos.q].id : null; }
+
+  // =============== STARTTONE ===============
+  // Knappen øverst til venstre spiller stykkets starttone(r). Hold fingeren på den for at vælge toner.
+  var toneEdit = null, tonePlaying = false, toneTimers = [];
+  var MODE_LABEL = { seq: 'Én ad gangen', chord: 'Akkord', both: 'Én ad gangen + akkord' };
+  function toneNames(arr) { return arr.map(function (m) { return NAMES[m % 12]; }).join(' '); }
+  function updateToneBtn() {
+    var id = curId(), st = id ? (getMeta(id).start || []) : [];
+    $('toneLabel').textContent = st.length ? toneNames(st.slice().sort(function (a, b) { return a - b; })) : '';
+    $('btnTone').className = 'ctl' + (st.length ? '' : ' empty') + (tonePlaying ? ' playing' : '');
+  }
+  function playStart(notes, mode) {
+    notes = notes.slice().sort(function (a, b) { return a - b; });
+    if (!notes.length) return;
+    audioUnlock();
+    toneTimers.forEach(clearTimeout); toneTimers = [];
+    function at(ms, fn) { toneTimers.push(setTimeout(fn, ms)); }
+    var t = 0, STEP = 650;
+    tonePlaying = true; updateToneBtn();
+    if (mode !== 'chord') notes.forEach(function (m) {
+      at(t, function () { var v = noteOn(m); at(STEP * 1.8, function () { if (v) v.off(); }); });
+      t += STEP;
+    });
+    if (mode !== 'seq') {
+      at(t, function () { var vs = notes.map(noteOn); at(2400, function () { vs.forEach(function (v) { if (v) v.off(); }); }); });
+      t += 2400;
+    }
+    at(t + 300, function () { tonePlaying = false; updateToneBtn(); });
+  }
+  function toneTap() {
+    var id = curId(); if (!id) return;
+    var m = getMeta(id);
+    if (m.start && m.start.length) playStart(m.start, m.startMode || 'seq'); else openToneEditor();
+  }
+  (function () {   // tryk = spil, hold = vælg toner
+    var b = $('btnTone'), lp = null, longDone = false, lt = 0;
+    function down() { longDone = false; clearTimeout(lp); lp = setTimeout(function () { longDone = true; openToneEditor(); }, 600); }
+    function up() { clearTimeout(lp); if (!longDone) toneTap(); }
+    b.addEventListener('touchstart', function (e) { e.preventDefault(); e.stopPropagation(); down(); }, false);
+    b.addEventListener('touchend', function (e) { e.preventDefault(); e.stopPropagation(); lt = Date.now(); up(); }, false);
+    b.addEventListener('touchcancel', function () { clearTimeout(lp); }, false);
+    b.addEventListener('mousedown', function () { if (Date.now() - lt > 700) down(); });
+    b.addEventListener('mouseup', function () { if (Date.now() - lt > 700) up(); });
+    b.addEventListener('click', function (e) { e.stopPropagation(); });
+  })();
+  function selList() { return Object.keys(toneEdit.sel).map(Number).sort(function (a, b) { return a - b; }); }
+  function updateToneEditText() {
+    var arr = selList();
+    $('pNote').className = '';
+    $('pNote').textContent = arr.length ? 'Starttone: ' + arr.map(noteName).join(' ') : 'Tryk på tangenterne til starttonen';
+  }
+  function openToneEditor(fromDlg) {
+    var id = curId(); if (!id) return;
+    var m = getMeta(id), sel = {};
+    (m.start || []).forEach(function (x) { sel[x] = 1; });
+    if (micOn) micStop();
+    toneEdit = { id: id, sel: sel, mode: m.startMode || 'seq', fromDlg: !!fromDlg };
+    if (m.start && m.start.length) pianoOct = Math.max(-2, Math.min(2, Math.round((Math.min.apply(null, m.start) - 54) / 12)));
+    openPiano(true);
+    buildKeys();
+    $('pMode').className = ''; $('pMode').textContent = MODE_LABEL[toneEdit.mode];
+    $('pSave').className = 'psave'; $('pMic').className = 'hidden';
+    updateToneEditText();
+  }
+  function endToneEdit() {
+    toneEdit = null;
+    $('pMode').className = 'hidden'; $('pSave').className = 'hidden psave'; $('pMic').className = '';
+    buildKeys();
+    $('pNote').className = ''; $('pNote').textContent = 'Tryk på en tangent';
+  }
+  fastBtn($('pMode'), function () {
+    if (!toneEdit) return;
+    var order = ['seq', 'chord', 'both'];
+    toneEdit.mode = order[(order.indexOf(toneEdit.mode) + 1) % 3];
+    $('pMode').textContent = MODE_LABEL[toneEdit.mode];
+  });
+  fastBtn($('pSave'), function () {
+    if (!toneEdit) return;
+    var arr = selList(), te = toneEdit;
+    setMeta(te.id, { start: arr, startMode: te.mode });
+    closePiano(); updateToneBtn();
+    toast(arr.length ? 'Starttone gemt: ' + toneNames(arr) : 'Starttone fjernet', 1800);
+    if (te.fromDlg) openPieceDlg();
+  });
+
+  // =============== NOTER + STYKKE-INDSTILLINGER ===============
+  var lastPieceQ = -1, noteTimer = null;
+  function onPieceShown(q) {
+    updateToneBtn();
+    if (q === lastPieceQ) return;
+    lastPieceQ = q;
+    var n = (getMeta(queue[q].id).note || '').replace(/^\s+|\s+$/g, '');
+    clearTimeout(noteTimer);
+    if (n && settings.notes && !drawing) {
+      $('noteCard').textContent = n; $('noteCard').className = 'ctl';
+      noteTimer = setTimeout(hideNote, 9000);
+    } else hideNote();
+    if (metroOpen && !metroRunning) loadMetroForPiece();
+  }
+  function hideNote() { clearTimeout(noteTimer); $('noteCard').className = 'ctl hidden'; }
+  fastBtn($('noteCard'), hideNote);
+
+  function openPieceDlg() {
+    var id = curId(); if (!id) return;
+    var m = getMeta(id);
+    closeMenu();
+    $('pdTitle').textContent = queue[pos.q].name;
+    $('pdNote').value = m.note || '';
+    $('pdTone').textContent = m.start && m.start.length ? m.start.slice().sort(function (a, b) { return a - b; }).map(noteName).join(' ') : 'Ingen';
+    $('pdMode').value = m.startMode || 'seq';
+    $('pdTempo').value = m.tempo || '';
+    $('pdBeats').value = String(m.beats || 4);
+    $('pieceDlg').className = '';
+  }
+  function savePieceDlg() {
+    var id = curId(), t = parseInt($('pdTempo').value, 10);
+    setMeta(id, {
+      note: $('pdNote').value.replace(/\s+$/, ''), startMode: $('pdMode').value,
+      tempo: t >= 20 && t <= 300 ? t : null, beats: +$('pdBeats').value
+    });
+    $('pieceDlg').className = 'hidden';
+    updateToneBtn();
+  }
+  $('mPiece').addEventListener('click', openPieceDlg);
+  $('pdCancel').addEventListener('click', function () { $('pieceDlg').className = 'hidden'; });
+  $('pdSave').addEventListener('click', function () {
+    var hadNote = !!(getMeta(curId()).note);
+    savePieceDlg(); toast('Gemt ✓');
+    if (!hadNote && getMeta(curId()).note) { lastPieceQ = -1; onPieceShown(pos.q); }   // vis den nye note med det samme
+  });
+  $('pdPickTone').addEventListener('click', function () { savePieceDlg(); openToneEditor(true); });
+  $('pdClearTone').addEventListener('click', function () { setMeta(curId(), { start: [] }); $('pdTone').textContent = 'Ingen'; updateToneBtn(); });
+  $('pieceDlg').addEventListener('click', function (e) { if (e.target === this) this.className = 'hidden'; });
+
+  // =============== MØRK SCENETILSTAND ===============
+  $('mDark').addEventListener('click', function () {
+    settings.dark = !settings.dark; saveSettings(); $('optDark').checked = settings.dark;
+    closeMenu(); applySettings();
+  });
+
+  // =============== METRONOM ===============
+  var metroOpen = false, metroRunning = false, mtTimer = null, mtNext = 0, mtBeat = 0, mtVis = [], mtTaps = [];
+  var mt = { bpm: settings.lastBpm || 100, beats: 4, sound: settings.metroSound !== false };
+  function openMetro() {
+    if (pianoOpen) closePiano();
+    audioUnlock(); loadMetroForPiece();
+    metroOpen = true; $('metro').className = 'open'; $('metro').setAttribute('aria-hidden', 'false');
+  }
+  function closeMetro() {
+    if (!metroOpen) return;
+    stopMetro(); metroOpen = false; $('metro').className = ''; $('metro').setAttribute('aria-hidden', 'true');
+  }
+  function loadMetroForPiece() {
+    var id = curId(), m = id ? getMeta(id) : {};
+    if (m.tempo) mt.bpm = m.tempo;
+    if (m.beats) mt.beats = m.beats;
+    $('mtPiece').textContent = id ? queue[pos.q].name + (m.tempo ? ' · gemt tempo' : '') : '';
+    renderMetro();
+  }
+  function renderMetro() {
+    $('mtBpm').textContent = mt.bpm;
+    Array.prototype.forEach.call($('mtBeats').querySelectorAll('button'), function (b) { b.className = +b.getAttribute('data-b') === mt.beats ? 'on' : ''; });
+    $('mtSound').className = mt.sound ? 'on' : ''; $('mtSound').textContent = mt.sound ? '🔊' : '🔇';
+    var h = ''; for (var i = 0; i < mt.beats; i++) h += '<i class="' + (i === 0 ? 'first' : '') + '"></i>';
+    if ($('mtDots').children.length !== mt.beats) $('mtDots').innerHTML = h;
+    $('mtStart').textContent = metroRunning ? '■ Stop' : '▶ Start';
+    $('mtStart').className = 'mgo' + (metroRunning ? ' run' : '');
+  }
+  function setBpm(v) { mt.bpm = Math.max(20, Math.min(300, Math.round(v))); settings.lastBpm = mt.bpm; saveSettings(); renderMetro(); }
+  function mtClick(time, accent) {
+    if (!mt.sound) return;
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = accent ? 1760 : 1180;
+    g.gain.setValueAtTime(0.0001, time);
+    g.gain.exponentialRampToValueAtTime(accent ? 0.9 : 0.5, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+    o.connect(g); g.connect(master); o.start(time); o.stop(time + 0.06);
+  }
+  function mtSchedule() {   // planlægger slagene lidt frem i tiden → præcis takt
+    while (mtNext < actx.currentTime + 0.12) {
+      mtClick(mtNext, mtBeat === 0);
+      mtVis.push({ t: mtNext, b: mtBeat });
+      mtNext += 60 / mt.bpm;
+      mtBeat = (mtBeat + 1) % mt.beats;
+    }
+  }
+  function startMetro() {
+    audioUnlock(); if (!actx) return;
+    metroRunning = true; mtBeat = 0; mtVis = []; mtNext = actx.currentTime + 0.08;
+    mtSchedule(); mtTimer = setInterval(mtSchedule, 25);
+    renderMetro(); requestAnimationFrame(mtDraw);
+  }
+  function stopMetro() {
+    metroRunning = false; clearInterval(mtTimer); mtVis = [];
+    Array.prototype.forEach.call($('mtDots').children, function (d) { d.className = d.className.replace(/\s*on/g, ''); });
+    renderMetro();
+  }
+  function mtDraw() {
+    if (!metroRunning) return;
+    var now = actx.currentTime, cur = null;
+    while (mtVis.length && mtVis[0].t <= now) cur = mtVis.shift();
+    if (cur) {
+      Array.prototype.forEach.call($('mtDots').children, function (d, i) {
+        d.className = (i === 0 ? 'first' : '') + (i === cur.b ? ' on' : '');
+      });
+      var bp = $('mtBpm').parentNode; bp.className = 'bpm flash';
+      setTimeout(function () { bp.className = 'bpm'; }, 90);
+    }
+    requestAnimationFrame(mtDraw);
+  }
+  tapDelegate($('mtBody'), function (b) {
+    if (b.getAttribute('data-d')) setBpm(mt.bpm + +b.getAttribute('data-d'));
+    else if (b.getAttribute('data-b')) { mt.beats = +b.getAttribute('data-b'); mtBeat = 0; renderMetro(); }
+    else if (b.id === 'mtSound') { mt.sound = !mt.sound; settings.metroSound = mt.sound; saveSettings(); renderMetro(); }
+    else if (b.id === 'mtStart') { if (metroRunning) stopMetro(); else startMetro(); }
+    else if (b.id === 'mtTap') {
+      var now = Date.now();
+      if (mtTaps.length && now - mtTaps[mtTaps.length - 1] > 2000) mtTaps = [];
+      mtTaps.push(now); if (mtTaps.length > 5) mtTaps.shift();
+      if (mtTaps.length >= 2) setBpm(60000 / ((mtTaps[mtTaps.length - 1] - mtTaps[0]) / (mtTaps.length - 1)));
+    }
+  });
+  fastBtn($('mtSaveTempo'), function () {
+    var id = curId(); if (!id) return;
+    setMeta(id, { tempo: mt.bpm, beats: mt.beats });
+    $('mtPiece').textContent = queue[pos.q].name + ' · gemt tempo';
+    toast('Tempo ' + mt.bpm + ' gemt til stykket ✓', 1600);
+  });
+  fastBtn($('mtClose'), closeMetro);
+  fastBtn($('btnMetro'), function () { if (metroOpen) closeMetro(); else openMetro(); });
+  swipeDownToClose($('mtHead'), closeMetro);
+
+  // =============== TONESPORING (mikrofon) ===============
+  // Viser tonen man synger på klaveret, med navn, Hz og hvor mange cent man ligger over/under.
+  var micOn = false, micStream = null, micSrc = null, micAn = null, micBuf = null, micRAF = null;
+  var pitchHist = [], silentFrames = 0, outFrames = 0, singEl = null, frameSkip = 0;
+  function micStart() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('Mikrofonen kan ikke bruges her', 2500); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    micOn = true;   // så audioUnlock ikke skifter lydtilstand tilbage
+    audioUnlock();
+    $('pNote').className = ''; $('pNote').textContent = '🎤 Starter mikrofon …';
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (s) {
+      if (!micOn) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      micStream = s; micSrc = actx.createMediaStreamSource(s);
+      micAn = actx.createAnalyser(); micAn.fftSize = 2048; micSrc.connect(micAn);
+      micBuf = new Float32Array(micAn.fftSize); pitchHist = [];
+      $('pMic').className = 'on';
+      $('pNote').textContent = '🎤 Syng en tone …';
+      micLoop();
+    }, function () {
+      micOn = false;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      $('pNote').textContent = 'Tryk på en tangent';
+      toast('Ingen adgang til mikrofonen. Tillad den i iPad-indstillingerne for Safari.', 4000);
+    });
+  }
+  function micStop() {
+    micOn = false; cancelAnimationFrame(micRAF);
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    if (micSrc) try { micSrc.disconnect(); } catch (e) {}
+    micStream = null; micSrc = null;
+    $('pMic').className = toneEdit ? 'hidden' : ''; $('pCents').className = 'hidden';
+    setSing(null);
+    if (!toneEdit) { $('pNote').className = ''; $('pNote').textContent = 'Tryk på en tangent'; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  // Autokorrelation: find periodens længde i lydbølgen → frekvens
+  function detectPitch(buf, sr) {
+    var n = buf.length, i, rms = 0;
+    for (i = 0; i < n; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / n);
+    if (rms < 0.006) return -1;                                   // for stille
+    var minLag = Math.floor(sr / 1500), maxLag = Math.min(Math.floor(sr / 55), (n >> 1) - 2);
+    var len = n - maxLag - 2, c = new Float32Array(maxLag + 2), lag, s;
+    for (lag = 0; lag <= maxLag + 1; lag++) { s = 0; for (i = 0; i < len; i++) s += buf[i] * buf[i + lag]; c[lag] = s; }
+    var d = 0; while (d < maxLag && c[d] > c[d + 1]) d++;           // forbi første dal
+    if (d < minLag) d = minLag;
+    var best = -Infinity; for (i = d; i <= maxLag; i++) if (c[i] > best) best = c[i];
+    if (best < c[0] * 0.35) return -1;                            // ikke en klar tone (støj)
+    var bi = -1;                                                  // første tydelige top (undgår oktav-fejl)
+    for (i = d + 1; i < maxLag; i++) if (c[i] >= best * 0.86 && c[i] >= c[i - 1] && c[i] >= c[i + 1]) { bi = i; break; }
+    if (bi < 1) return -1;
+    var x1 = c[bi - 1], x2 = c[bi], x3 = c[bi + 1], a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+    return sr / (a ? bi - b / (2 * a) : bi);
+  }
+  function setSing(m) {
+    if (singEl) singEl.className = singEl.className.replace(/\s*sing/g, '');
+    singEl = null;
+    if (m === null) return;
+    var el = $('pKeys').querySelector('[data-m="' + m + '"]');
+    if (el) { el.className += ' sing'; singEl = el; }
+  }
+  function micLoop() {
+    if (!micOn) return;
+    micRAF = requestAnimationFrame(micLoop);
+    if ((frameSkip = (frameSkip + 1) % 2)) return;               // ca. 30 målinger i sekundet
+    micAn.getFloatTimeDomainData(micBuf);
+    var f = detectPitch(micBuf, actx.sampleRate);
+    if (f < 0 || f < 55 || f > 1500) {
+      if (++silentFrames > 12) { setSing(null); pitchHist = []; $('pNote').className = ''; $('pNote').textContent = '🎤 Syng en tone …'; $('pCents').className = 'hidden'; }
+      return;
+    }
+    silentFrames = 0;
+    pitchHist.push(f); if (pitchHist.length > 5) pitchHist.shift();
+    var fm = pitchHist.slice().sort(function (a, b) { return a - b; })[pitchHist.length >> 1];   // median = rolig visning
+    var mf = 69 + 12 * Math.log(fm / 440) / Math.LN2, m = Math.round(mf), cents = Math.round((mf - m) * 100);
+    var cls = Math.abs(cents) <= 10 ? 'good' : Math.abs(cents) <= 25 ? 'ok' : 'off';
+    $('pNote').className = cls;
+    $('pNote').textContent = '🎤 ' + noteName(m) + ' · ' + fm.toFixed(1).replace('.', ',') + ' Hz · ' + (cents > 0 ? '+' : cents < 0 ? '−' : '±') + Math.abs(cents) + ' ¢';
+    $('pCents').className = '';
+    var dot = $('pCents').querySelector('b');
+    dot.style.left = (50 + Math.max(-50, Math.min(50, cents))) + '%';
+    dot.style.background = cls === 'good' ? '#7ee0a0' : cls === 'ok' ? '#f1d98a' : '#ff8a80';
+    // Flyt klaveret, hvis tonen ligger uden for de viste oktaver
+    var start = 48 + pianoOct * 12;
+    if (m < start || m > start + 24) {
+      if (++outFrames > 5) { pianoOct = Math.max(-2, Math.min(2, Math.round((m - 60) / 12))); buildKeys(); outFrames = 0; }
+    } else outFrames = 0;
+    setSing(m);
+  }
+  fastBtn($('pMic'), function () { if (micOn) micStop(); else micStart(); });
+
+  // =============== TEGN PÅ NODERNE ===============
+  // Tegninger gemmes pr. side som streger med koordinater i forhold til siden (0–1), så de passer i alle størrelser.
+  var drawing = false, tool = { t: 'pen', c: '#d32f2f' }, penSeen = false, curStroke = null, undoStack = [], annCache = {}, redrawRAF = null;
+  function annLoad(key) {
+    if (annCache[key]) return Promise.resolve(annCache[key]);
+    return annGet(key).then(function (s) { if (!annCache[key]) annCache[key] = s || []; return annCache[key]; },
+      function () { if (!annCache[key]) annCache[key] = []; return annCache[key]; });
+  }
+  function drawStroke(ctx, s, W, H) {
+    var p = s.p; if (!p || p.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = s.c; ctx.globalAlpha = s.t === 'hl' ? 0.35 : 1; ctx.lineWidth = s.w * W;
+    ctx.beginPath(); ctx.moveTo(p[0] * W, p[1] * H);
+    if (p.length === 2) ctx.lineTo(p[0] * W + 0.5, p[1] * H);
+    for (var i = 2; i < p.length; i += 2) ctx.lineTo(p[i] * W, p[i + 1] * H);
+    ctx.stroke(); ctx.restore();
+  }
+  function renderStrokes(o, strokes) {
+    var ctx = o.getContext('2d'); ctx.clearRect(0, 0, o.width, o.height);
+    if (settings.showAnn === false && !drawing) return;
+    strokes.forEach(function (s) { drawStroke(ctx, s, o.width, o.height); });
+  }
+  function paintAnn(wrap) {
+    var key = wrap.getAttribute('data-key'), o = wrap.querySelector('canvas.ann');
+    annLoad(key).then(function (strokes) { if (o.width) renderStrokes(o, strokes); });
+  }
+  function repaintKey(key) {
+    var w = $('stage').querySelector('.pg[data-key="' + key + '"]');
+    if (w) paintAnn(w);
+  }
+  function repaintAll() { Array.prototype.forEach.call($('stage').querySelectorAll('.pg'), paintAnn); }
+  function setDrawing(v) {
+    drawing = v;
+    $('drawBar').className = v ? 'ctl' : 'ctl hidden';
+    if (v) { if (pianoOpen) closePiano(); closeMetro(); hideNote(); closeMenu(); toast('Tegn med fingeren eller Apple Pencil', 1800); }
+    applySettings(); repaintAll();
+  }
+  function pgAt(x, y) {
+    var ws = $('stage').querySelectorAll('.pg');
+    for (var i = 0; i < ws.length; i++) {
+      var r = ws[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return { w: ws[i], r: r };
+    }
+    return null;
+  }
+  var dl = $('drawLayer');
+  dl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'pen') penSeen = true;
+    else if (penSeen && e.pointerType === 'touch') return;        // med Apple Pencil tegner hånden ikke
+    var hit = pgAt(e.clientX, e.clientY); if (!hit) return;
+    e.preventDefault();
+    try { dl.setPointerCapture(e.pointerId); } catch (x) {}
+    var key = hit.w.getAttribute('data-key');
+    annLoad(key);
+    curStroke = { key: key, r: hit.r, id: e.pointerId,
+      s: tool.t === 'erase' ? null : { t: tool.t, c: tool.c, w: (tool.t === 'hl' ? 16 : 2.5) / hit.r.width, p: [] } };
+    addPt(e);
+  });
+  function addPt(e) {
+    var cs = curStroke; if (!cs) return;
+    var nx = (e.clientX - cs.r.left) / cs.r.width, ny = (e.clientY - cs.r.top) / cs.r.height;
+    if (cs.s) {
+      cs.s.p.push(Math.round(nx * 10000) / 10000, Math.round(ny * 10000) / 10000);
+      if (!redrawRAF) redrawRAF = requestAnimationFrame(function () {
+        redrawRAF = null; if (!curStroke || !curStroke.s) return;
+        var w = $('stage').querySelector('.pg[data-key="' + curStroke.key + '"]');
+        if (w) renderStrokes(w.querySelector('canvas.ann'), (annCache[curStroke.key] || []).concat([curStroke.s]));
+      });
+    } else eraseAt(cs.key, nx, ny);
+  }
+  dl.addEventListener('pointermove', function (e) {
+    if (!curStroke || e.pointerId !== curStroke.id) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    (evs && evs.length ? evs : [e]).forEach(addPt);
+  });
+  function endStroke(e) {
+    if (!curStroke || e.pointerId !== curStroke.id) return;
+    var cs = curStroke; curStroke = null;
+    if (cs.s && cs.s.p.length >= 2) {
+      annLoad(cs.key).then(function (arr) {
+        arr.push(cs.s); annPut(cs.key, arr);
+        undoStack.push({ k: cs.key, add: cs.s }); repaintKey(cs.key);
+      });
+    } else repaintKey(cs.key);
+  }
+  dl.addEventListener('pointerup', endStroke);
+  dl.addEventListener('pointercancel', endStroke);
+  function eraseAt(key, nx, ny) {
+    var arr = annCache[key]; if (!arr) return;
+    var R = 0.018, changed = false;
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var p = arr[i].p;
+      for (var j = 0; j < p.length; j += 2) {
+        if (Math.abs(p[j] - nx) < R && Math.abs(p[j + 1] - ny) < R * 0.75) {
+          undoStack.push({ k: key, del: arr[i], idx: i }); arr.splice(i, 1); changed = true; break;
+        }
+      }
+    }
+    if (changed) { annPut(key, arr); repaintKey(key); }
+  }
+  tapDelegate($('drawBar'), function (b) {
+    if (b.getAttribute('data-tool')) {
+      tool = { t: b.getAttribute('data-tool'), c: b.getAttribute('data-color') };
+      Array.prototype.forEach.call($('drawBar').querySelectorAll('[data-tool]'), function (x) { x.className = x.className.replace(/\s*on/g, ''); });
+      b.className += ' on';
+    } else if (b.id === 'dUndo') {
+      var op = undoStack.pop(); if (!op) { toast('Intet at fortryde'); return; }
+      var arr = annCache[op.k] || (annCache[op.k] = []);
+      if (op.add) { var i = arr.indexOf(op.add); if (i >= 0) arr.splice(i, 1); }
+      else if (op.del) arr.splice(Math.min(op.idx, arr.length), 0, op.del);
+      else if (op.clear) { annCache[op.k] = op.clear; arr = op.clear; }
+      annPut(op.k, annCache[op.k]); repaintKey(op.k);
+    } else if (b.id === 'dClear') {
+      var ws = $('stage').querySelectorAll('.pg');
+      if (!confirm(ws.length > 1 ? 'Fjern tegningerne på begge viste sider?' : 'Fjern tegningerne på denne side?')) return;
+      Array.prototype.forEach.call(ws, function (w) {
+        var k = w.getAttribute('data-key'), old = annCache[k] || [];
+        if (old.length) undoStack.push({ k: k, clear: old.slice() });
+        annCache[k] = []; annPut(k, null); repaintKey(k);
+      });
+    } else if (b.id === 'dDone') setDrawing(false);
+  });
+  $('mDraw').addEventListener('click', function () { setDrawing(true); });
+
+  // =============== HOLD SKÆRMEN TÆNDT ===============
+  // Wake Lock-API'et (iPadOS 18.4+ i hjemmeskærms-apps) + reserve: en lydløs mini-video i løkke (NoSleep.js-metoden).
+  var NOSLEEP_MP4 = 'data:video/mp4;base64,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';
+  var wakeLock = null, wakeVideo = null;
+  function updateWake() {
+    var want = playing && settings.wake && document.visibilityState !== 'hidden';
+    if (want) wakeOn(); else wakeOff();
+  }
+  function wakeOn() {
+    if ('wakeLock' in navigator && !wakeLock) {
+      try {
+        navigator.wakeLock.request('screen').then(function (l) {
+          wakeLock = l; l.addEventListener('release', function () { wakeLock = null; });
+        }, function () {});
+      } catch (e) {}
+    }
+    if (!wakeVideo && NOSLEEP_MP4.indexOf('data:') === 0) {
+      wakeVideo = document.createElement('video');
+      wakeVideo.setAttribute('playsinline', ''); wakeVideo.setAttribute('muted', ''); wakeVideo.setAttribute('title', 'Holder skærmen tændt');
+      wakeVideo.muted = true; wakeVideo.loop = true; wakeVideo.src = NOSLEEP_MP4;
+      wakeVideo.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;z-index:-1';
+      document.body.appendChild(wakeVideo);
+    }
+    if (wakeVideo && wakeVideo.paused) { var pr = wakeVideo.play(); if (pr && pr['catch']) pr['catch'](function () {}); }
+  }
+  function wakeOff() {
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+    if (wakeVideo && !wakeVideo.paused) wakeVideo.pause();
+  }
+  document.addEventListener('visibilitychange', updateWake, false);
+  // iOS starter kun video efter en berøring – prøv igen ved første tryk
+  document.addEventListener('touchend', function () { if (playing && settings.wake && wakeVideo && wakeVideo.paused) wakeOn(); }, false);
+
   // ---- Tastatur / Bluetooth-pedal ----
   document.addEventListener('keydown', function (e) {
     if (!playing) return;
     var k = e.keyCode;
     if (k === 39 || k === 40 || k === 34 || k === 32 || k === 13) { e.preventDefault(); goNext(); }
     else if (k === 37 || k === 38 || k === 33) { e.preventDefault(); goPrev(); }
-    else if (k === 27) { if (pianoOpen) closePiano(); else if ($('menu').className === 'hidden') openMenu(); else closeMenu(); }
+    else if (k === 27) {
+      if (drawing) setDrawing(false); else if (pianoOpen) closePiano(); else if (metroOpen) closeMetro();
+      else if (!$('pieceDlg').className.match(/hidden/)) $('pieceDlg').className = 'hidden';
+      else if ($('menu').className === 'hidden') openMenu(); else closeMenu();
+    }
     else if (k === 80 && settings.piano) { if (pianoOpen) closePiano(); else openPiano(); }   // P
   }, false);
 
@@ -1386,6 +2137,16 @@
   bindOpt('optPiano', 'piano');
   if (settings.twoUp === undefined) { settings.twoUp = true; saveSettings(); }
   bindOpt('optTwoUp', 'twoUp');
+  // Standardværdier for nye indstillinger (eksisterende brugere får dem også)
+  var DEFAULTS = { wake: true, tone: true, metro: false, notes: true, showAnn: true, dark: false };
+  Object.keys(DEFAULTS).forEach(function (k) { if (settings[k] === undefined) settings[k] = DEFAULTS[k]; });
+  saveSettings();
+  bindOpt('optWake', 'wake');
+  bindOpt('optTone', 'tone');
+  bindOpt('optMetro', 'metro');
+  bindOpt('optNotes', 'notes');
+  bindOpt('optShowAnn', 'showAnn');
+  bindOpt('optDark', 'dark');
 
   dbOpen().then(function () {
     if (!db) setStatus('Bemærk: Noderne kan ikke gemmes i denne browser (privat tilstand?). De forsvinder når siden lukkes.', true);
