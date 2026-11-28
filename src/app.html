@@ -66,6 +66,38 @@
   .driverow .big { margin: 0 0 0 8px; padding: 12px 20px; }
   .keyrow { padding: 12px 0; font-size: 15px; }
   .keyrow input { display: block; width: 100%; margin-top: 6px; font-size: 15px; padding: 10px; border: 1px solid #ccc5b5; border-radius: 8px; font-family: monospace; -webkit-user-select: text; user-select: text; }
+  /* Valgvindue */
+  #imp { position: fixed; z-index: 50; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.5); }
+  .imppanel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 94%; max-width: 640px; max-height: 92%; background: #fff; border-radius: 14px; padding: 16px 16px 12px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .imppanel h2 { margin: 0 0 2px; font-size: 21px; color: #17372C; }
+  .impsum { color: #6b665c; font-size: 14px; margin-bottom: 10px; }
+  .impopt { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; font-size: 15px; padding: 8px 4px; line-height: 1.35; }
+  .impopt input { width: 24px; height: 24px; margin: 0 12px 0 0; -webkit-flex: none; flex: none; }
+  .impbar { margin: 6px 0 6px; }
+  .impbar button { border: 0; background: none; color: #17372C; text-decoration: underline; font-size: 14px; padding: 6px 10px 6px 4px; }
+  #impTree { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border: 1px solid #ece8df; border-radius: 10px; min-height: 120px; }
+  .impgrp { border-bottom: 1px solid #ece8df; }
+  .impgrp:last-child { border-bottom: 0; }
+  .imphead { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 8px 8px; background: #f7f4ee; }
+  .imphead .gchk { width: 24px; height: 24px; margin: 0 6px 0 0; -webkit-flex: none; flex: none; }
+  .imptog { border: 0; background: none; font-size: 18px; width: 32px; height: 36px; color: #555; -webkit-flex: none; flex: none; }
+  .impgrp.closed .imptog { -webkit-transform: rotate(-90deg); transform: rotate(-90deg); }
+  .impgrp.closed .impfiles { display: none; }
+  .gname { -webkit-flex: 1; flex: 1; min-width: 0; font-size: 16px; font-weight: 600; border: 1px solid transparent; background: transparent; padding: 6px; border-radius: 6px; color: #17372C; -webkit-user-select: text; user-select: text; pointer-events: none; }
+  #impTree.withnames .gname { border-color: #ccc5b5; background: #fff; pointer-events: auto; }
+  .gcount { color: #8c8677; font-size: 13px; margin-left: 8px; -webkit-flex: none; flex: none; }
+  .impfile { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 9px 10px 9px 52px; font-size: 15px; border-top: 1px solid #f3f0e9; }
+  .impfile input { width: 22px; height: 22px; margin: 0 10px 0 0; -webkit-flex: none; flex: none; }
+  .impbtns { display: -webkit-flex; display: flex; -webkit-justify-content: flex-end; justify-content: flex-end; margin-top: 10px; }
+  .impbtns .big { margin: 0 0 0 10px; padding: 14px 22px; }
+  .impbtns .big[disabled] { opacity: .4; }
+  /* Mapper i biblioteket */
+  .setrow .sname .ico { margin-right: 6px; }
+  .setrow button.sadd { background: #fff; color: #17372C; border: 2px solid #17372C; }
+  .setitems { padding: 0 0 8px 34px; }
+  .setitem { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 4px 0; font-size: 15px; border-top: 1px solid #f3f0e9; }
+  .setitem span { -webkit-flex: 1; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .setitem button { -webkit-flex: none; flex: none; height: 40px; border: 0; border-radius: 8px; padding: 0 14px; margin-left: 6px; background: #f1ede4; color: #17372C; font-size: 15px; }
   .sect { font-size: 20px; margin: 28px 0 10px; color: #17372C; }
   .sets { background: #fff; border-radius: 12px; padding: 6px 10px 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .big.save { background: #fff; color: #17372C; border: 2px solid #17372C; margin: 6px 0 4px; padding: 12px 18px; font-size: 16px; }
@@ -145,7 +177,7 @@
 
   <div class="actions">
     <label class="big add">+ Tilføj PDF'er
-      <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple>
+      <input id="fileInput" type="file" accept="application/pdf,.pdf,application/zip,.zip" multiple>
     </label>
     <button id="btnDrive" class="big add hidden">🔗 Fra Google Drev-link</button>
     <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
@@ -160,6 +192,7 @@
       <li>Tryk på <b>⋯</b> ved filen eller mappen → <b>Organiser</b> → <b>Tilføj genvej</b> (eller „Tilføj genvej til Drev") → vælg <b>Min Drev</b>.</li>
       <li>Tilbage her: tryk <b>+ Tilføj PDF'er</b> → <b>Google Drive</b> → nu ligger den i Min Drev.</li>
     </ol>
+    <p><b>En hel delt mappe?</b> Lav genvejen til mappen som ovenfor, gå så til den i Filer-appen → hold fingeren på mappen → <b>Komprimer</b>, og vælg zip-filen her. Så kommer alle undermapper med.</p>
     <p><b>Virker det ikke?</b> Åbn PDF'en i Drev-appen → <b>⋯</b> → <b>Send en kopi</b> → <b>Gem i Filer</b> → „På min iPad". Vælg den så via <b>+ Tilføj PDF'er</b>.</p>
   </div>
 
@@ -174,7 +207,7 @@
   <div id="status"></div>
   <div id="list"></div>
 
-  <h2 class="sect">Gemte sætlister</h2>
+  <h2 class="sect">Mapper og sætlister</h2>
   <div class="sets">
     <button class="big save" id="btnSaveSet">💾 Gem køen som sætliste</button>
     <div id="setList"></div>
@@ -193,6 +226,10 @@
 
   <div class="help">
     <p><b>Hent fra Google Drev:</b> Tryk „Tilføj PDF'er" → vælg „Gennemse" / „Browse" → „Google Drive". (Kræver at Google Drev-appen er installeret og slået til under Placeringer i Filer.) Du kan vælge flere filer på én gang.</p>
+    <p><b>Hele mapper fra Google Drev:</b> iPad'en kan ikke vælge en mappe direkte, men den kan vælge en <b>zip-fil</b> af mappen – så kommer mappestrukturen med, og du vælger selv hvad der hentes, og om det skal opdeles i mapper.<br>
+      • <b>I Filer-appen:</b> Gå til mappen under Google Drive → hold fingeren på den → <b>Komprimer</b>. Vælg så den nye .zip via „+ Tilføj PDF'er".<br>
+      • <b>Eller i Safari:</b> drive.google.com → ⋮ ved mappen → <b>Download</b>. Google laver en .zip, som havner under Overførsler i Filer.<br>
+      Hent mappen igen senere, hvis der er kommet nye noder – mappen i appen bliver så opdateret.</p>
     <p><b>Filer andre har delt med dig:</b> Åbn Google Drev-appen → Delt med mig → ⋯ ved filen/mappen → „Tilføj genvej til Drev" → Min Drev. Så kan du vælge den via „Tilføj PDF'er" → Google Drive.</p>
     <p><b>Under koncerten:</b> Tryk hvor som helst på noden = næste side. Stryg til højre = forrige side. Efter sidste side i et stykke springer den automatisk videre til næste stykke i køen. Knappen ☰ øverst åbner menuen, hvor du kan hoppe til et andet stykke.</p>
     <p><b>Bluetooth-pedal:</b> Pedaler der sender piletaster / Page Up / Page Down virker også.</p>
@@ -201,6 +238,22 @@
     <p class="offline" id="offlineInfo"></p>
     <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
     <button class="linkbtn" id="btnClear">Fjern alle noder fra køen</button>
+  </div>
+</div>
+
+<!-- ================= VALGVINDUE VED IMPORT ================= -->
+<div id="imp" class="hidden">
+  <div class="imppanel">
+    <h2>Hvad skal hentes?</h2>
+    <div id="impSummary" class="impsum"></div>
+    <label class="impopt"><input type="checkbox" id="impFolders"> <span><b>Opdel i mapper</b> – én mappe i appen for hver mappe (navnene kan rettes nedenfor)</span></label>
+    <label class="impopt"><input type="checkbox" id="impQueue"> <span><b>Læg i køen</b> – klar til at spille med det samme</span></label>
+    <div class="impbar"><button id="impAll">Vælg alle</button><button id="impNone">Fravælg alle</button></div>
+    <div id="impTree"></div>
+    <div class="impbtns">
+      <button class="big add" id="impCancel">Annullér</button>
+      <button class="big play" id="impGo">Hent</button>
+    </div>
   </div>
 </div>
 
@@ -231,6 +284,9 @@
 
 <script>
 /*@@PDFJS@@*/
+</script>
+<script>
+/*@@FFLATE@@*/
 </script>
 <script type="text/plain" id="pdfworker">
 /*@@PDFWORKER@@*/
@@ -354,15 +410,16 @@
   }
 
   // Fælles import: items = [{name, load: function () -> Promise<ArrayBuffer>, src?}]
-  function importItems(items, onDone) {
+  // toQueue === false: gem kun filerne (bruges når de skal i en mappe) – onDone får de nye poster
+  function importItems(items, onDone, toQueue) {
     requestPersist();
-    var done = 0, failed = [];
+    var done = 0, failed = [], entries = [];
     function nextItem() {
       if (!items.length) {
         renderList();
         if (failed.length) setStatus((done ? done + ' tilføjet. ' : '') + 'Kunne ikke hente: ' + failed.join(', '), true);
         else setStatus(done + (done === 1 ? ' node tilføjet ✓' : ' noder tilføjet ✓'));
-        if (onDone) onDone(done, failed);
+        if (onDone) onDone(done, failed, entries);
         return;
       }
       var it = items.shift();
@@ -377,8 +434,8 @@
         return filePut(id, buf).then(function () {
           var entry = { id: id, name: it.name.replace(/\.pdf$/i, ''), pages: pages };
           if (it.src) entry.src = it.src;
-          queue.push(entry);
-          saveQueue(); done++; renderList();
+          entries.push(entry); done++;
+          if (toQueue !== false) { queue.push(JSON.parse(JSON.stringify(entry))); saveQueue(); renderList(); }
         });
       }).then(nextItem, function (err) {
         failed.push(it.name + (err && err.userMsg ? ' (' + err.userMsg + ')' : '')); nextItem();
@@ -388,12 +445,193 @@
   }
 
   $('fileInput').addEventListener('change', function () {
-    var items = [], fl = this.files;
-    for (var i = 0; i < fl.length; i++) (function (f) {
-      items.push({ name: f.name, load: function () { return readFile(f); } });
-    })(fl[i]);
+    var files = [], fl = this.files;
+    for (var i = 0; i < fl.length; i++) files.push(fl[i]);
     this.value = '';
-    if (items.length) importItems(items);
+    if (!files.length) return;
+    var zips = files.filter(isZip), pdfs = files.filter(function (f) { return !isZip(f); });
+    // Én enkelt PDF: direkte i køen som før – intet valgvindue
+    if (!zips.length && pdfs.length === 1) {
+      importItems([{ name: pdfs[0].name, load: function () { return readFile(pdfs[0]); } }]);
+      return;
+    }
+    buildGroups(zips, pdfs).then(function (groups) {
+      if (!groups.length) { setStatus('Der var ingen PDF\'er i det valgte.', true); return; }
+      openImportDialog(groups, zips.length > 0);
+    })['catch'](function (e) {
+      setStatus('Kunne ikke læse zip-filen: ' + (e && e.message ? e.message : e), true);
+    });
+  });
+
+  // ---------------- Zip-filer og mapper ----------------
+  // Google Drev giver en .zip når man downloader en mappe. Den pakkes ud her med mappestrukturen bevaret.
+  function isZip(f) { return /\.zip$/i.test(f.name) || /zip/.test(f.type || ''); }
+  function baseName(p) { return p.replace(/\/+$/, '').split('/').pop(); }
+  function cleanZipName(n) {
+    // „Julekoncert-20261128T101112Z-001.zip" → „Julekoncert"
+    return n.replace(/\.zip$/i, '').replace(/-\d{8}T\d{6}Z(-\d+)?$/, '').replace(/-\d{3}$/, '');
+  }
+  function toArrayBuffer(u8) { return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength); }
+
+  // Lister PDF'er i en zip uden at pakke dem ud (hurtigt), og giver hver fil en load()-funktion
+  function listZip(file) {
+    return readFile(file).then(function (buf) {
+      var u8 = new Uint8Array(buf), found = [];
+      fflate.unzipSync(u8, {
+        filter: function (f) {
+          var n = f.name;
+          if (/\.pdf$/i.test(n) && !/(^|\/)__MACOSX\//.test(n) && !/(^|\/)\._/.test(n)) found.push({ path: n, size: f.originalSize });
+          return false;
+        }
+      });
+      return found.map(function (x) {
+        return {
+          path: x.path, name: baseName(x.path), size: x.size, zip: cleanZipName(file.name),
+          load: function () {
+            return new Promise(function (resolve, reject) {
+              try {
+                var out = fflate.unzipSync(u8, { filter: function (f) { return f.name === x.path; } });
+                if (!out[x.path]) throw new Error('mangler i zip');
+                resolve(toArrayBuffer(out[x.path]));
+              } catch (e) { reject(e); }
+            });
+          }
+        };
+      });
+    });
+  }
+
+  // Grupperer filer efter mappe: [{name, files:[{name, load, size}]}]
+  function buildGroups(zips, pdfs) {
+    return Promise.all(zips.map(listZip)).then(function (lists) {
+      var all = [].concat.apply([], lists), byDir = {}, order = [];
+      all.forEach(function (f) {
+        var dir = f.path.indexOf('/') >= 0 ? f.path.slice(0, f.path.lastIndexOf('/')) : '';
+        var key = dir || ('\u0000' + f.zip);   // filer i roden af zip'en → zip'ens navn
+        if (!byDir[key]) { byDir[key] = { dir: dir, zip: f.zip, files: [] }; order.push(key); }
+        byDir[key].files.push(f);
+      });
+      var groups = order.map(function (k) { return byDir[k]; });
+      // Fjern fælles topmappe fra navnene („Julekoncert/Sopran" + „Julekoncert/Alt" → „Sopran", „Alt")
+      var dirs = groups.filter(function (g) { return g.dir; }).map(function (g) { return g.dir.split('/'); });
+      var common = 0;
+      if (groups.length > 1 && dirs.length === groups.length) {
+        while (dirs.every(function (d) { return d.length > common && d[common] === dirs[0][common]; })) common++;
+      }
+      groups.forEach(function (g) {
+        // Mappen der ER den fælles topmappe, beholder sit eget navn
+        var parts = g.dir ? g.dir.split('/') : [];
+        g.name = g.dir ? (parts.slice(common).join(' / ') || parts[parts.length - 1]) : g.zip;
+        g.files.sort(function (a, b) { return a.name.localeCompare(b.name, 'da', { numeric: true }); });
+      });
+      if (pdfs.length) {
+        groups.push({
+          name: 'Valgte filer', loose: true,
+          files: pdfs.map(function (f) { return { name: f.name, size: f.size, load: function () { return readFile(f); } }; })
+        });
+      }
+      return groups;
+    });
+  }
+
+  // ---- Valgvinduet: hvad skal hentes, og skal det opdeles i mapper? ----
+  var impGroups = [];
+  function openImportDialog(groups, hasZip) {
+    impGroups = groups;
+    var nFiles = groups.reduce(function (s, g) { return s + g.files.length; }, 0);
+    $('impSummary').textContent = groups.length + (groups.length === 1 ? ' mappe' : ' mapper') + ' · ' + nFiles + ' PDF\'er';
+    $('impFolders').checked = hasZip;          // zip = mapper som standard; løse filer = køen
+    $('impQueue').checked = !hasZip;
+    var big = nFiles > 25, h = '';
+    groups.forEach(function (g, gi) {
+      h += '<div class="impgrp' + (big && groups.length > 1 ? ' closed' : '') + '" data-g="' + gi + '">' +
+        '<div class="imphead"><input type="checkbox" class="gchk" checked>' +
+        '<button class="imptog" data-tog="1">▾</button>' +
+        '<input type="text" class="gname" value="' + esc(g.name) + '" autocomplete="off" autocorrect="off" spellcheck="false">' +
+        '<span class="gcount">' + g.files.length + '</span></div><div class="impfiles">';
+      g.files.forEach(function (f, fi) {
+        h += '<label class="impfile"><input type="checkbox" class="fchk" data-f="' + fi + '" checked> ' + esc(f.name.replace(/\.pdf$/i, '')) + '</label>';
+      });
+      h += '</div></div>';
+    });
+    $('impTree').innerHTML = h;
+    updateImp();
+    $('imp').className = '';
+  }
+  function impSelected() {
+    var sel = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#impTree .impgrp'), function (el) {
+      var g = impGroups[+el.getAttribute('data-g')], files = [];
+      Array.prototype.forEach.call(el.querySelectorAll('.fchk'), function (c) { if (c.checked) files.push(g.files[+c.getAttribute('data-f')]); });
+      var name = el.querySelector('.gname').value.replace(/^\s+|\s+$/g, '') || g.name;
+      if (files.length) sel.push({ name: name, files: files });
+    });
+    return sel;
+  }
+  function updateImp() {
+    Array.prototype.forEach.call(document.querySelectorAll('#impTree .impgrp'), function (el) {
+      var f = el.querySelectorAll('.fchk'), n = 0;
+      for (var i = 0; i < f.length; i++) if (f[i].checked) n++;
+      var g = el.querySelector('.gchk'); g.checked = n > 0; g.indeterminate = n > 0 && n < f.length;
+      el.querySelector('.gcount').textContent = n + '/' + f.length;
+    });
+    var sel = impSelected(), n = sel.reduce(function (s, g) { return s + g.files.length; }, 0);
+    var fo = $('impFolders').checked, qu = $('impQueue').checked;
+    $('impTree').className = fo ? 'withnames' : '';
+    $('impGo').disabled = !n || (!fo && !qu);
+    $('impGo').textContent = !n ? 'Vælg noget' : (!fo && !qu ? 'Vælg mapper og/eller kø' : 'Hent ' + n + (n === 1 ? ' node' : ' noder'));
+  }
+  $('impTree').addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.className === 'gchk') {
+      Array.prototype.forEach.call(t.parentNode.parentNode.querySelectorAll('.fchk'), function (c) { c.checked = t.checked; });
+    }
+    updateImp();
+  });
+  $('impTree').addEventListener('click', function (e) {
+    if (e.target.getAttribute('data-tog')) {
+      var grp = e.target.parentNode.parentNode;
+      grp.className = grp.className.indexOf('closed') >= 0 ? 'impgrp' : 'impgrp closed';
+    }
+  });
+  $('impTree').addEventListener('input', function () { /* navne gemmes ved Hent */ });
+  $('impFolders').addEventListener('change', updateImp);
+  $('impQueue').addEventListener('change', updateImp);
+  $('impAll').addEventListener('click', function () { setAllImp(true); });
+  $('impNone').addEventListener('click', function () { setAllImp(false); });
+  function setAllImp(v) { Array.prototype.forEach.call(document.querySelectorAll('#impTree .fchk'), function (c) { c.checked = v; }); updateImp(); }
+  $('impCancel').addEventListener('click', function () { $('imp').className = 'hidden'; impGroups = []; });
+
+  $('impGo').addEventListener('click', function () {
+    var sel = impSelected(), toFolders = $('impFolders').checked, toQueue = $('impQueue').checked;
+    if (!sel.length || (!toFolders && !toQueue)) return;
+    $('imp').className = 'hidden'; impGroups = [];
+    var made = 0, total = 0, failedAll = [];
+    function nextGroup() {
+      if (!sel.length) {
+        saveSets(); renderList();
+        var msg = total + (total === 1 ? ' node hentet' : ' noder hentet');
+        if (toFolders) msg += ' · ' + made + (made === 1 ? ' mappe' : ' mapper') + ' oprettet';
+        if (toQueue) msg += ' · lagt i køen';
+        setStatus(failedAll.length ? msg + '. Kunne ikke hente: ' + failedAll.join(', ') : msg + ' ✓', !!failedAll.length);
+        if (toFolders && !toQueue) $('setList').scrollIntoView();
+        return;
+      }
+      var g = sel.shift();
+      importItems(g.files.slice(), function (done, failed, entries) {
+        total += done; failedAll = failedAll.concat(failed);
+        if (toFolders && entries.length) {
+          var folder = { kind: 'folder', name: g.name, items: entries, saved: Date.now() };
+          var ex = -1;
+          for (var i = 0; i < setlists.length; i++) if (setlists[i].kind === 'folder' && setlists[i].name.toLowerCase() === g.name.toLowerCase()) ex = i;
+          if (ex >= 0) setlists.splice(ex, 1);       // samme mappe hentet igen → erstat (fx efter ændringer i Drev)
+          setlists.unshift(folder); made++;
+          saveSets(); renderSets(); cleanupFiles();
+        }
+        nextGroup();
+      }, toQueue);
+    }
+    nextGroup();
   });
 
   // ---------------- Google Drev-links ----------------
@@ -545,17 +783,35 @@
 
   function fmtDate(t) { var d = new Date(t); return d.getDate() + '/' + (d.getMonth() + 1) + ' ' + d.getFullYear(); }
 
+  var openSets = {};   // hvilke mapper/sætlister er foldet ud (efter navn)
+  function setKey(s) { return (s.kind || 'set') + ':' + s.name; }
   function renderSets() {
     $('btnSaveSet').disabled = !queue.length;
     var el = $('setList');
-    if (!setlists.length) { el.innerHTML = '<div class="setempty">Ingen gemte sætlister endnu. Byg en kø og tryk „Gem køen som sætliste" – så kan du hente den frem til en senere koncert.</div>'; return; }
+    if (!setlists.length) { el.innerHTML = '<div class="setempty">Ingen mapper eller sætlister endnu. Hent en zip-fil med mapper fra Google Drev, eller byg en kø og tryk „Gem køen som sætliste".</div>'; return; }
+    // Mapper først (alfabetisk), derefter sætlister (nyeste først)
+    var idx = setlists.map(function (s, i) { return i; });
+    idx.sort(function (a, b) {
+      var A = setlists[a], B = setlists[b], fa = A.kind === 'folder', fb = B.kind === 'folder';
+      if (fa !== fb) return fa ? -1 : 1;
+      return fa ? A.name.localeCompare(B.name, 'da', { numeric: true }) : (B.saved - A.saved);
+    });
     var h = '';
-    for (var i = 0; i < setlists.length; i++) {
-      var s = setlists[i], names = s.items.map(function (x) { return x.name; }).join(', ');
-      h += '<div class="setrow" data-s="' + i + '"><span class="sname">' + esc(s.name) +
-        '<small>' + s.items.length + ' stykker · gemt ' + fmtDate(s.saved) + ' · ' + esc(names) + '</small></span>' +
-        '<button data-sact="open">Åbn</button><button class="sdel" data-sact="del">✕</button></div>';
-    }
+    idx.forEach(function (i) {
+      var s = setlists[i], folder = s.kind === 'folder', open = !!openSets[setKey(s)];
+      var names = s.items.map(function (x) { return x.name; }).join(', ');
+      h += '<div class="setrow" data-s="' + i + '"><span class="sname" data-sact="toggle"><span class="ico">' + (folder ? '📁' : '🎵') + (open ? '▾' : '▸') + '</span>' + esc(s.name) +
+        '<small>' + s.items.length + (s.items.length === 1 ? ' stykke' : ' stykker') + ' · ' + (folder ? 'hentet ' : 'gemt ') + fmtDate(s.saved) + (open ? '' : ' · ' + esc(names)) + '</small></span>' +
+        '<button data-sact="open">Åbn</button><button class="sadd" data-sact="add">+ Kø</button><button class="sdel" data-sact="del">✕</button></div>';
+      if (open) {
+        h += '<div class="setitems" data-s="' + i + '">';
+        s.items.forEach(function (it, j) {
+          h += '<div class="setitem"><span>' + (j + 1) + '. ' + esc(it.name) + ' <small style="color:#8c8677">(' + it.pages + ' s.)</small></span>' +
+            '<button data-sact="additem" data-j="' + j + '">+ Kø</button></div>';
+        });
+        h += '</div>';
+      }
+    });
     el.innerHTML = h;
   }
 
@@ -566,7 +822,7 @@
     name = name.replace(/^\s+|\s+$/g, '') || ('Sætliste ' + fmtDate(Date.now()));
     var items = JSON.parse(JSON.stringify(queue));
     for (var i = 0; i < setlists.length; i++) {
-      if (setlists[i].name.toLowerCase() === name.toLowerCase()) {
+      if (setlists[i].kind !== 'folder' && setlists[i].name.toLowerCase() === name.toLowerCase()) {
         if (!confirm('Der findes allerede en sætliste der hedder „' + setlists[i].name + '". Overskriv den?')) return;
         setlists[i] = { name: name, items: items, saved: Date.now() }; saveSets(); cleanupFiles(); renderSets();
         setStatus('Sætlisten „' + name + '" er opdateret ✓'); return;
@@ -580,14 +836,25 @@
     var t = e.target; while (t && t !== this && !t.getAttribute('data-sact')) t = t.parentNode;
     if (!t || t === this) return;
     var row = t; while (row && !row.getAttribute('data-s')) row = row.parentNode;
-    var i = parseInt(row.getAttribute('data-s'), 10), s = setlists[i];
-    if (t.getAttribute('data-sact') === 'open') {
-      if (queue.length && !confirm('Åbn „' + s.name + '"? Den nuværende kø bliver erstattet (gem den først, hvis du vil beholde den).')) return;
-      queue = JSON.parse(JSON.stringify(s.items)); pos = null; saveQueue(); savePos(); cleanupFiles(); renderList();
+    var i = parseInt(row.getAttribute('data-s'), 10), s = setlists[i], act = t.getAttribute('data-sact');
+    var what = s.kind === 'folder' ? 'mappen' : 'sætlisten';
+    function copy(x) { return JSON.parse(JSON.stringify(x)); }
+    if (act === 'toggle') {
+      openSets[setKey(s)] = !openSets[setKey(s)]; renderSets();
+    } else if (act === 'open') {
+      if (queue.length && !confirm('Åbn ' + what + ' „' + s.name + '"? Den nuværende kø bliver erstattet (gem den først, hvis du vil beholde den).')) return;
+      queue = copy(s.items); pos = null; saveQueue(); savePos(); cleanupFiles(); renderList();
       setStatus('„' + s.name + '" er åbnet – tryk Start');
       window.scrollTo(0, 0);
+    } else if (act === 'add') {
+      queue = queue.concat(copy(s.items)); saveQueue(); renderList();
+      setStatus(s.items.length + (s.items.length === 1 ? ' stykke' : ' stykker') + ' fra „' + s.name + '" lagt sidst i køen ✓');
+    } else if (act === 'additem') {
+      var it = s.items[+t.getAttribute('data-j')];
+      queue.push(copy(it)); saveQueue(); renderList();
+      setStatus('„' + it.name + '" lagt sidst i køen (nr. ' + queue.length + ') ✓');
     } else {
-      if (!confirm('Slet sætlisten „' + s.name + '"? (Noder der stadig er i køen bliver ikke slettet.)')) return;
+      if (!confirm('Slet ' + what + ' „' + s.name + '"? (Noder der stadig er i køen eller andre mapper bliver ikke slettet.)')) return;
       setlists.splice(i, 1); saveSets(); cleanupFiles(); renderSets();
     }
   });
