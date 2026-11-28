@@ -66,6 +66,30 @@
   .driverow .big { margin: 0 0 0 8px; padding: 12px 20px; }
   .keyrow { padding: 12px 0; font-size: 15px; }
   .keyrow input { display: block; width: 100%; margin-top: 6px; font-size: 15px; padding: 10px; border: 1px solid #ccc5b5; border-radius: 8px; font-family: monospace; -webkit-user-select: text; user-select: text; }
+  /* Velkomstguide */
+  .guidebtn { margin-left: auto; border: 2px solid #17372C; background: #fff; color: #17372C; border-radius: 22px; padding: 8px 16px; font-size: 16px; font-weight: 600; }
+  #guide { position: fixed; z-index: 60; left: 0; top: 0; right: 0; bottom: 0; background: rgba(10,25,20,.72); }
+  .gpanel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 92%; max-width: 600px; max-height: 94%;
+    background: #fbf8f1; border-radius: 20px; padding: 26px 26px 18px; overflow-y: auto; -webkit-overflow-scrolling: touch; box-shadow: 0 10px 40px rgba(0,0,0,.4); touch-action: pan-y; }
+  .gskip { position: absolute; top: 12px; right: 14px; border: 0; background: none; color: #6b665c; font-size: 15px; text-decoration: underline; padding: 8px; }
+  .gico { width: 84px; height: 84px; border-radius: 50%; background: #17372C; color: #B29A5E; font-size: 42px; line-height: 84px; text-align: center; margin: 4px auto 14px; }
+  .gico svg { width: 84px; height: 84px; display: block; }
+  #gSlide h2 { text-align: center; color: #17372C; font-size: 24px; margin: 0 0 12px; }
+  #gSlide ul { margin: 0; padding: 0 0 0 4px; list-style: none; }
+  #gSlide li { position: relative; padding: 7px 0 7px 30px; font-size: 17px; line-height: 1.45; color: #333; border-top: 1px solid #ece8df; }
+  #gSlide li:first-child { border-top: 0; }
+  #gSlide li::before { content: '•'; position: absolute; left: 10px; top: 6px; color: #B29A5E; font-weight: 700; font-size: 20px; }
+  #gSlide .gtip { margin-top: 12px; background: #f1ead6; border-radius: 10px; padding: 10px 14px; font-size: 15px; color: #4a4434; line-height: 1.45; }
+  #gDots { text-align: center; margin: 16px 0 6px; }
+  #gDots button { width: 12px; height: 12px; border-radius: 50%; border: 0; background: #d7d0bf; margin: 0 5px; padding: 0; }
+  #gDots button.on { background: #17372C; -webkit-transform: scale(1.25); transform: scale(1.25); }
+  .gbtns { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; }
+  .gbtns .big { margin: 6px 0 0; padding: 14px 22px; }
+  .gbtns .big[disabled] { visibility: hidden; }
+  #gSlide.anim { -webkit-animation: gin .25s ease-out; animation: gin .25s ease-out; }
+  @-webkit-keyframes gin { from { opacity: 0; -webkit-transform: translateX(16px); } to { opacity: 1; -webkit-transform: none; } }
+  @keyframes gin { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
   /* Valgvindue */
   #imp { position: fixed; z-index: 50; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.5); }
   .imppanel { position: absolute; left: 50%; top: 50%; -webkit-transform: translate(-50%,-50%); transform: translate(-50%,-50%); width: 94%; max-width: 640px; max-height: 92%; background: #fff; border-radius: 14px; padding: 16px 16px 12px; display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
@@ -91,6 +115,19 @@
   .impbtns { display: -webkit-flex; display: flex; -webkit-justify-content: flex-end; justify-content: flex-end; margin-top: 10px; }
   .impbtns .big { margin: 0 0 0 10px; padding: 14px 22px; }
   .impbtns .big[disabled] { opacity: .4; }
+  #impRecs { max-height: 40%; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
+  #impRecs:empty { display: none; }
+  #impRecs h3 { font-size: 16px; margin: 0 0 4px; color: #17372C; }
+  #impRecs .rhint { font-size: 13px; color: #6b665c; margin: 0 0 6px; }
+  .imprec { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 7px 6px; border-top: 1px solid #ece8df; font-size: 15px; }
+  .imprec input[type=checkbox] { width: 22px; height: 22px; margin: 0 8px 0 0; -webkit-flex: none; flex: none; }
+  .imprec .rname { -webkit-flex: 1 1 160px; flex: 1 1 160px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .imprec select { -webkit-flex: 1 1 200px; flex: 1 1 200px; max-width: 100%; font-size: 15px; padding: 6px; border-radius: 8px; border: 1px solid #ccc5b5; background: #fff; margin-left: 6px; }
+  .imprec .badge { -webkit-flex: none; flex: none; font-size: 12px; font-weight: 700; border-radius: 10px; padding: 3px 8px; margin-left: 6px; }
+  .badge.sure { background: #dff3e6; color: #1f6f4a; }
+  .badge.guess { background: #fff1c9; color: #8a6d1f; }
+  .badge.none { background: #f7e3e3; color: #a12a2a; }
+
   /* Mapper i biblioteket */
   .setrow .sname .ico { margin-right: 6px; }
   .setrow button.sadd { background: #fff; color: #17372C; border: 2px solid #17372C; }
@@ -223,6 +260,47 @@
   #mtDots i.on { background: #7ee0a0; }
   #mtDots i.first.on { background: #B29A5E; }
 
+  /* Optagelser */
+  #btnAudio { bottom: 152px; left: 20px; width: 52px; height: 52px; font-size: 24px; padding: 0; opacity: .7; }
+  #btnAudio.run { background: #B29A5E !important; opacity: .95; -webkit-animation: aupulse 1.6s ease-in-out infinite; animation: aupulse 1.6s ease-in-out infinite; }
+  @-webkit-keyframes aupulse { 50% { -webkit-transform: scale(1.08); } }
+  @keyframes aupulse { 50% { transform: scale(1.08); } }
+  #aud { position: absolute; z-index: 8; left: 0; right: 0; bottom: 0; height: 30%; min-height: 236px; background: #17372C; box-shadow: 0 -6px 24px rgba(0,0,0,.45);
+    -webkit-transform: translateY(105%); transform: translateY(105%); -webkit-transition: -webkit-transform .22s ease-out; transition: transform .22s ease-out;
+    display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; touch-action: none; color: #e9dfc4; }
+  #aud.open { -webkit-transform: translateY(0); transform: translateY(0); }
+  #auPiece { -webkit-flex: 1; flex: 1; font-size: 14px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .aufile { position: relative; overflow: hidden; display: inline-block; line-height: 38px; height: 38px; padding: 0 16px; border-radius: 10px; background: #B29A5E; color: #17372C; font-weight: 700; margin-left: 6px; font-size: 15px; }
+  .aufile input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; font-size: 100px; }
+  #auTracks { display: -webkit-flex; display: flex; -webkit-flex-wrap: nowrap; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 4px 10px; -webkit-flex: none; flex: none; min-height: 50px; -webkit-align-items: center; align-items: center; touch-action: pan-x; }
+  .auchip { display: -webkit-inline-flex; display: inline-flex; -webkit-flex: none; flex: none; margin-right: 8px; border-radius: 22px; background: rgba(255,255,255,.12); }
+  .auchip button { border: 0; background: none; color: #e9dfc4; height: 40px; padding: 0 14px; font-size: 15px; white-space: nowrap; }
+  .auchip button.audel { padding: 0 12px 0 4px; opacity: .6; font-size: 14px; }
+  .auchip.on { background: #B29A5E; } .auchip.on button { color: #17372C; font-weight: 700; }
+  .auempty, .aunow { font-size: 14px; opacity: .85; padding: 4px 4px; white-space: normal; }
+  .aunow { color: #B29A5E; margin-right: 12px; -webkit-flex: none; flex: none; }
+  .aurow { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 2px 10px; -webkit-flex: none; flex: none; }
+  .aurow button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; min-width: 50px; height: 44px; border-radius: 10px; font-size: 16px; margin: 3px; padding: 0 12px; -webkit-flex: none; flex: none; }
+  .aurow button.mgo { background: #B29A5E; color: #17372C; font-weight: 700; min-width: 70px; font-size: 20px; }
+  .aurow button.on { background: #B29A5E; color: #17372C; font-weight: 700; }
+  .aurow button[disabled] { opacity: .35; }
+  .autime { font-size: 14px; min-width: 44px; text-align: center; -webkit-flex: none; flex: none; font-variant-numeric: tabular-nums; }
+  #auSeek { -webkit-flex: 1; flex: 1; min-width: 60px; margin: 0 6px; height: 36px; accent-color: #B29A5E; }
+  .aurate { font-size: 15px; min-width: 110px; text-align: center; -webkit-flex: none; flex: none; }
+  .ausep { -webkit-flex: 1; flex: 1; }
+  #aud.midi { height: 46%; min-height: 330px; }
+  #auVoices { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; padding: 0 8px; -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; -webkit-align-content: flex-start; align-content: flex-start; touch-action: pan-y; }
+  #auVoices:empty { display: none; }
+  .vcard { -webkit-flex: 1 1 230px; flex: 1 1 230px; margin: 3px; background: rgba(255,255,255,.07); border-radius: 12px; padding: 6px 8px; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .vcard .vname { border: 0; background: none; color: #f3ead2; font-size: 16px; font-weight: 700; -webkit-flex: 1; flex: 1; text-align: left; padding: 6px 4px; min-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vcard .vname::after { content: ' ★'; color: #B29A5E; opacity: 0; }
+  .vcard.mine .vname::after { opacity: 1; }
+  .vseg { display: -webkit-inline-flex; display: inline-flex; -webkit-flex: none; flex: none; }
+  .vseg button { border: 0; background: rgba(255,255,255,.12); color: #e9dfc4; height: 36px; min-width: 46px; padding: 0 7px; font-size: 13px; margin-left: 2px; border-radius: 8px; }
+  .vseg button.on { background: #B29A5E; color: #17372C; font-weight: 700; }
+  .vseg button[data-l="off"].on { background: #6b665c; color: #fff; }
+  .vhint { width: 100%; font-size: 12px; opacity: .7; padding: 2px 4px 0; }
+
   /* Sider + tegnelag */
   #stage .pg { position: relative; -webkit-flex: none; flex: none; pointer-events: none; }
   #stage .pg canvas { display: block; }
@@ -284,12 +362,12 @@
 
 <!-- ================= BIBLIOTEK ================= -->
 <div id="lib">
-  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1></div>
+  <div class="brand"><svg class="logo"><use href="#nabla" xlink:href="#nabla"/></svg><h1>Nodeviser</h1><button id="btnGuide" class="guidebtn">❓ Guide</button></div>
   <p class="sub">Læg dine PDF-noder i kø, og tryk Start. Tryk på skærmen for at bladre.</p>
 
   <div class="actions">
     <label class="big add">+ Tilføj PDF'er
-      <input id="fileInput" type="file" accept="application/pdf,.pdf,application/zip,.zip" multiple>
+      <input id="fileInput" type="file" accept="application/pdf,.pdf,application/zip,.zip,.mid,.midi,audio/midi,audio/x-midi" multiple>
     </label>
     <button id="btnDrive" class="big add hidden">🔗 Fra Google Drev-link</button>
     <button id="btnStart" class="big play">▶ Start fra begyndelsen</button>
@@ -367,6 +445,19 @@
   </div>
 </div>
 
+<!-- ================= VELKOMSTGUIDE ================= -->
+<div id="guide" class="hidden" role="dialog" aria-label="Guide">
+  <div class="gpanel" id="gPanel">
+    <button id="gSkip" class="gskip">Spring over</button>
+    <div id="gSlide"></div>
+    <div id="gDots"></div>
+    <div class="gbtns">
+      <button id="gPrev" class="big add">← Tilbage</button>
+      <button id="gNext" class="big play">Næste →</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= VALGVINDUE VED IMPORT ================= -->
 <div id="imp" class="hidden">
   <div class="imppanel">
@@ -376,6 +467,7 @@
     <label class="impopt"><input type="checkbox" id="impQueue"> <span><b>Læg i køen</b> – klar til at spille med det samme</span></label>
     <div class="impbar"><button id="impAll">Vælg alle</button><button id="impNone">Fravælg alle</button></div>
     <div id="impTree"></div>
+    <div id="impRecs"></div>
     <div class="impbtns">
       <button class="big add" id="impCancel">Annullér</button>
       <button class="big play" id="impGo">Hent</button>
@@ -392,6 +484,8 @@
   <button id="btnTone" class="ctl" aria-label="Starttone"><span class="ti">♪</span><span id="toneLabel"></span></button>
   <div id="noteCard" class="ctl hidden"></div>
   <button id="btnMetro" class="ctl" aria-label="Metronom">♩</button>
+  <button id="btnAudio" class="ctl hidden" aria-label="Optagelser">🎧</button>
+  <audio id="audEl" preload="auto" playsinline></audio>
 
   <!-- Tegneværktøjer -->
   <div id="drawBar" class="ctl hidden">
@@ -449,6 +543,33 @@
     </div>
     <div id="mtDots"></div>
   </div>
+
+  <!-- Optagelser (øvefiler): glider op som klaveret -->
+  <div id="aud" aria-hidden="true">
+    <div class="phead" id="auHead">
+      <div class="pgrip"></div>
+      <span class="mtitle">🎧 Optagelser</span>
+      <span id="auPiece"></span>
+      <label class="psave aufile">+ Tilføj<input id="auInput" type="file" accept=".mid,.midi,.kar,audio/midi,audio/x-midi,audio/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.caf" multiple></label>
+      <button id="auClose" aria-label="Luk">✕</button>
+    </div>
+    <div id="auTracks"></div>
+    <div id="auVoices"></div>
+    <div class="aurow" id="auRow1">
+      <button id="auBack" aria-label="5 sekunder tilbage">−5 s</button>
+      <button id="auPlay" class="mgo" aria-label="Afspil">▶</button>
+      <button id="auFwd" aria-label="5 sekunder frem">+5 s</button>
+      <span id="auTime" class="autime">0:00</span>
+      <input id="auSeek" type="range" min="0" max="1000" value="0" aria-label="Position">
+      <span id="auDur" class="autime">0:00</span>
+    </div>
+    <div class="aurow" id="auRow2">
+      <button id="auSlower" aria-label="Langsommere">−</button><span id="auRate" class="aurate">Tempo 100 %</span><button id="auFaster" aria-label="Hurtigere">+</button>
+      <span class="ausep"></span>
+      <button id="auA">A</button><button id="auB">B</button>
+      <button id="auLoop">🔁 Gentag</button>
+    </div>
+  </div>
   <div id="toast"></div>
 
   <div id="menu" class="hidden">
@@ -460,9 +581,11 @@
       <div id="mList"></div>
       <div class="sep"></div>
       <button class="mbtn" id="mPiece">⚙ Starttone, note og tempo for dette stykke</button>
+      <button class="mbtn" id="mAudio">🎧 Optagelser til dette stykke (øv med koret)</button>
       <button class="mbtn" id="mDraw">✏️ Tegn på noden</button>
       <button class="mbtn" id="mDark">🌙 Mørk scenetilstand</button>
       <button class="mbtn" id="mFirstPage">Til første side af dette stykke</button>
+      <button class="mbtn" id="mGuide">❓ Guide – sådan virker appen</button>
       <button class="mbtn" id="mExit">← Tilbage til listen</button>
     </div>
   </div>
@@ -527,12 +650,13 @@
     return new Promise(function (resolve) {
       if (!window.indexedDB) { resolve(null); return; }
       try {
-        // v2: 'ann' = tegninger på noderne (nøgle „filId:side")
-        var r = indexedDB.open('nodeviser', 2);
+        // v2: 'ann' = tegninger på noderne (nøgle „filId:side"). v3: 'audio' = korets optagelser
+        var r = indexedDB.open('nodeviser', 3);
         r.onupgradeneeded = function () {
           var d = r.result;
           if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
           if (!d.objectStoreNames.contains('ann')) d.createObjectStore('ann');
+          if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio');
         };
         r.onsuccess = function () { db = r.result; resolve(db); };
         r.onerror = function () { resolve(null); };
@@ -560,6 +684,12 @@
     if (!db) { if (empty) delete memAnn[key]; else memAnn[key] = strokes; return Promise.resolve(); }
     return dbReq('readwrite', function (s) { return empty ? s['delete'](key) : s.put(strokes, key); }, 'ann');
   }
+  // Lydfiler (optagelser) – nøgle = optagelsens id
+  var memAudio = {};
+  function audPut(key, buf) { if (!db) { memAudio[key] = buf; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s.put(buf, key); }, 'audio'); }
+  function audGet(key) { if (!db) return Promise.resolve(memAudio[key]); return dbReq('readonly', function (s) { return s.get(key); }, 'audio'); }
+  function audDel(key) { if (!db) { delete memAudio[key]; return Promise.resolve(); } return dbReq('readwrite', function (s) { return s['delete'](key); }, 'audio'); }
+  function audKeys() { if (!db) return Promise.resolve(Object.keys(memAudio)); return dbReq('readonly', function (s) { return s.getAllKeys(); }, 'audio'); }
   function annKeys() { if (!db) return Promise.resolve(Object.keys(memAnn)); return dbReq('readonly', function (s) { return s.getAllKeys(); }, 'ann'); }
 
   // Data pr. stykke (nøgle = fil-id): starttone, note, tempo
@@ -677,6 +807,7 @@
         return filePut(id, buf).then(function () {
           var entry = { id: id, name: it.name.replace(/\.pdf$/i, ''), pages: pages };
           if (it.src) entry.src = it.src;
+          if (it.key) impKeyMap[it.key] = id;   // bruges til at sætte optagelser på den nye node
           inheritPieceData(entry);
           entries.push(entry); done++;
           if (toQueue !== false) { queue.push(JSON.parse(JSON.stringify(entry))); saveQueue(); renderList(); }
@@ -693,15 +824,17 @@
     for (var i = 0; i < fl.length; i++) files.push(fl[i]);
     this.value = '';
     if (!files.length) return;
-    var zips = files.filter(isZip), pdfs = files.filter(function (f) { return !isZip(f); });
+    var zips = files.filter(isZip);
+    var recs = files.filter(function (f) { return !isZip(f) && (isRecFile(f.name) || /midi|audio/.test(f.type || '')); });
+    var pdfs = files.filter(function (f) { return !isZip(f) && recs.indexOf(f) < 0; });
     // Én enkelt PDF: direkte i køen som før – intet valgvindue
-    if (!zips.length && pdfs.length === 1) {
+    if (!zips.length && !recs.length && pdfs.length === 1) {
       importItems([{ name: pdfs[0].name, load: function () { return readFile(pdfs[0]); } }]);
       return;
     }
-    buildGroups(zips, pdfs).then(function (groups) {
-      if (!groups.length) { setStatus('Der var ingen PDF\'er i det valgte.', true); return; }
-      openImportDialog(groups, zips.length > 0);
+    buildGroups(zips, pdfs, recs).then(function (res) {
+      if (!res.groups.length && !res.recs.length) { setStatus('Der var ingen PDF\'er eller MIDI-filer i det valgte.', true); return; }
+      openImportDialog(res.groups, zips.length > 0, res.recs);
     })['catch'](function (e) {
       setStatus('Kunne ikke læse zip-filen: ' + (e && e.message ? e.message : e), true);
     });
@@ -717,20 +850,21 @@
   }
   function toArrayBuffer(u8) { return u8.buffer.slice(u8.byteOffset, u8.byteOffset + u8.byteLength); }
 
-  // Lister PDF'er i en zip uden at pakke dem ud (hurtigt), og giver hver fil en load()-funktion
+  // Lister PDF'er og optagelser (MIDI/lyd) i en zip uden at pakke dem ud (hurtigt), med en load()-funktion pr. fil
   function listZip(file) {
     return readFile(file).then(function (buf) {
       var u8 = new Uint8Array(buf), found = [];
       fflate.unzipSync(u8, {
         filter: function (f) {
           var n = f.name;
-          if (/\.pdf$/i.test(n) && !/(^|\/)__MACOSX\//.test(n) && !/(^|\/)\._/.test(n)) found.push({ path: n, size: f.originalSize });
+          if ((/\.pdf$/i.test(n) || isRecFile(n)) && !/(^|\/)__MACOSX\//.test(n) && !/(^|\/)\._/.test(n)) found.push({ path: n, size: f.originalSize });
           return false;
         }
       });
       return found.map(function (x) {
         return {
-          path: x.path, name: baseName(x.path), size: x.size, zip: cleanZipName(file.name),
+          path: x.path, name: baseName(x.path), size: x.size, zip: cleanZipName(file.name), isRec: isRecFile(x.path),
+          dir: x.path.indexOf('/') >= 0 ? x.path.slice(0, x.path.lastIndexOf('/')) : '\u0000' + cleanZipName(file.name),
           load: function () {
             return new Promise(function (resolve, reject) {
               try {
@@ -745,10 +879,12 @@
     });
   }
 
-  // Grupperer filer efter mappe: [{name, files:[{name, load, size}]}]
-  function buildGroups(zips, pdfs) {
+  // Grupperer PDF'er efter mappe: {groups:[{name, files:[{name, load, size, key, dir}]}], recs:[{name, load, dir}]}
+  function buildGroups(zips, pdfs, looseRecs) {
     return Promise.all(zips.map(listZip)).then(function (lists) {
-      var all = [].concat.apply([], lists), byDir = {}, order = [];
+      var everything = [].concat.apply([], lists), byDir = {}, order = [];
+      var all = everything.filter(function (f) { return !f.isRec; });
+      var recs = everything.filter(function (f) { return f.isRec; });
       all.forEach(function (f) {
         var dir = f.path.indexOf('/') >= 0 ? f.path.slice(0, f.path.lastIndexOf('/')) : '';
         var key = dir || ('\u0000' + f.zip);   // filer i roden af zip'en → zip'ens navn
@@ -771,21 +907,72 @@
       if (pdfs.length) {
         groups.push({
           name: 'Valgte filer', loose: true,
-          files: pdfs.map(function (f) { return { name: f.name, size: f.size, load: function () { return readFile(f); } }; })
+          files: pdfs.map(function (f) { return { name: f.name, size: f.size, dir: '\u0001løse', load: function () { return readFile(f); } }; })
         });
       }
-      return groups;
+      // Nøgle pr. ny node (så optagelser kan sættes på den, når den er hentet)
+      groups.forEach(function (g, gi) { g.files.forEach(function (f, fi) { f.key = 'n:' + gi + ':' + fi; if (f.dir === undefined) f.dir = g.dir || ('\u0000' + g.zip); }); });
+      (looseRecs || []).forEach(function (f) { recs.push({ name: f.name, size: f.size, dir: '\u0001løse', load: function () { return readFile(f); } }); });
+      recs.sort(function (a, b) { return a.name.localeCompare(b.name, 'da', { numeric: true }); });
+      return { groups: groups, recs: recs };
     });
   }
 
+  // ---- Parring af optagelser og noder efter navn ----
+  var MATCH_STOP = {};
+  ('sopran soprano sop s1 s2 alt alto mezzo tenor ten bas bass baryton baritone bari satb ssa ssaa ttbb tb sa saatb ' +
+   'midi mid kar mp3 m4a wav pdf node noder score partitur full fuld tutti alle stemme stemmer voice voices part parts ' +
+   'choir kor koret instr instrumental akk klaver piano accomp accompaniment med uden og and the version v og').split(' ')
+    .forEach(function (w) { MATCH_STOP[w] = 1; });
+  function normName(s) {
+    s = String(s).toLowerCase().replace(/\.[a-z0-9]{2,5}$/, '').replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa');
+    try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {}
+    return s.split(/[^a-z0-9]+/).filter(function (w) { return w && !MATCH_STOP[w] && !/^\d$/.test(w); });
+  }
+  function nameScore(a, b) {
+    var A = normName(a), B = normName(b);
+    if (!A.length || !B.length) return 0;
+    if (A.join(' ') === B.join(' ')) return 1;
+    var inter = A.filter(function (w) { return B.indexOf(w) >= 0; }).length;
+    return inter / Math.max(A.length, B.length) * 0.6 + inter / Math.min(A.length, B.length) * 0.35;
+  }
+  // Finder den node en optagelse hører til. sure=false → vis som forslag (⚠), som brugeren skal tjekke.
+  function matchRec(rec, cands) {
+    var dirCount = {};
+    cands.forEach(function (c) { if (c.dir) dirCount[c.dir] = (dirCount[c.dir] || 0) + 1; });
+    var scored = cands.map(function (c) {
+      var s = nameScore(rec.name, c.name);
+      if (rec.dir && c.dir === rec.dir) s += dirCount[c.dir] === 1 ? 0.5 : 0.15;   // samme mappe tæller med
+      return { c: c, s: s };
+    }).sort(function (x, y) { return y.s - x.s; });
+    if (!scored.length || scored[0].s < 0.3) return { key: '', sure: false };
+    var top = scored[0], second = scored[1] ? scored[1].s : 0;
+    return { key: top.c.key, sure: top.s >= 1 && top.s - second >= 0.1 };
+  }
+  // Noder der allerede er i appen (samme navn + sidetal = samme node)
+  function libraryPieces() {
+    var seen = {}, out = [];
+    allEntries().forEach(function (e) {
+      var k = e.name + '|' + e.pages;
+      if (!seen[k]) { seen[k] = { key: 'o:' + k, name: e.name, ids: [] }; out.push(seen[k]); }
+      if (seen[k].ids.indexOf(e.id) < 0) seen[k].ids.push(e.id);
+    });
+    return out;
+  }
+  var impKeyMap = {};
+
   // ---- Valgvinduet: hvad skal hentes, og skal det opdeles i mapper? ----
-  var impGroups = [];
-  function openImportDialog(groups, hasZip) {
-    impGroups = groups;
+  var impGroups = [], impRecs = [], impLib = [];
+  function openImportDialog(groups, hasZip, recs) {
+    impGroups = groups; impRecs = recs || []; impKeyMap = {};
     var nFiles = groups.reduce(function (s, g) { return s + g.files.length; }, 0);
-    $('impSummary').textContent = groups.length + (groups.length === 1 ? ' mappe' : ' mapper') + ' · ' + nFiles + ' PDF\'er';
+    $('impSummary').textContent = (groups.length ? groups.length + (groups.length === 1 ? ' mappe' : ' mapper') + ' · ' + nFiles + ' PDF\'er' : 'Ingen nye PDF\'er') +
+      (impRecs.length ? ' · ' + impRecs.length + (impRecs.length === 1 ? ' optagelse' : ' optagelser') : '');
     $('impFolders').checked = hasZip;          // zip = mapper som standard; løse filer = køen
     $('impQueue').checked = !hasZip;
+    // Uden nye PDF'er: kun optagelser → skjul mappe/kø-valg
+    Array.prototype.forEach.call(document.querySelectorAll('#imp .impopt, #imp .impbar, #impTree'), function (el) { el.style.display = groups.length ? '' : 'none'; });
+    renderImpRecs();
     var big = nFiles > 25, h = '';
     groups.forEach(function (g, gi) {
       h += '<div class="impgrp' + (big && groups.length > 1 ? ' closed' : '') + '" data-g="' + gi + '">' +
@@ -802,6 +989,44 @@
     updateImp();
     $('imp').className = '';
   }
+  // Optagelser i valgvinduet: hver får en „hører til"-liste med appens forslag
+  function renderImpRecs() {
+    var el = $('impRecs');
+    if (!impRecs.length) { el.innerHTML = ''; return; }
+    impLib = libraryPieces();
+    var cands = [];
+    impGroups.forEach(function (g) { g.files.forEach(function (f) { cands.push({ key: f.key, name: f.name.replace(/\.pdf$/i, ''), dir: f.dir, label: f.name.replace(/\.pdf$/i, '') + (impGroups.length > 1 ? '  (' + g.name + ')' : '') + ' – ny' }); }); });
+    impLib.forEach(function (c) { cands.push({ key: c.key, name: c.name, label: c.name + ' – i appen' }); });
+    var h = '<h3>🎼 Optagelser – parret med noder efter navn</h3><div class="rhint">✓ = sikkert match · ⚠ = forslag, tjek det · Ret med listen, eller fjern fluebenet.</div>';
+    impRecs.forEach(function (r, ri) {
+      var m = matchRec(r, cands);
+      r.target = m.key; r.sure = m.sure;
+      var opts = '<option value="">— Vælg node —</option>';
+      cands.forEach(function (c) { opts += '<option value="' + esc(c.key) + '"' + (c.key === m.key ? ' selected' : '') + '>' + esc(c.label) + '</option>'; });
+      h += '<div class="imprec" data-r="' + ri + '"><input type="checkbox" class="rchk"' + (m.key ? ' checked' : '') + '>' +
+        '<span class="rname">' + (MIDI_RE.test(r.name) ? '🎼 ' : '🎵 ') + esc(r.name) + '</span>' +
+        '<select class="rsel">' + opts + '</select>' +
+        '<span class="badge ' + (!m.key ? 'none">Ingen match' : m.sure ? 'sure">✓ Match' : 'guess">⚠ Forslag') + '</span></div>';
+    });
+    el.innerHTML = h;
+  }
+  function impRecSel() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('#impRecs .imprec'), function (row) {
+      var r = impRecs[+row.getAttribute('data-r')], t = row.querySelector('.rsel').value;
+      if (row.querySelector('.rchk').checked && t) out.push({ rec: r, target: t });
+    });
+    return out;
+  }
+  $('impRecs').addEventListener('change', function (e) {
+    var row = e.target; while (row && row.className !== 'imprec') row = row.parentNode;
+    if (row && e.target.className === 'rsel') {
+      var b = row.querySelector('.badge');
+      row.querySelector('.rchk').checked = !!e.target.value;
+      b.className = 'badge ' + (e.target.value ? 'sure' : 'none'); b.textContent = e.target.value ? '✓ Valgt' : 'Ingen match';
+    }
+    updateImp();
+  });
   function impSelected() {
     var sel = [];
     Array.prototype.forEach.call(document.querySelectorAll('#impTree .impgrp'), function (el) {
@@ -819,11 +1044,15 @@
       var g = el.querySelector('.gchk'); g.checked = n > 0; g.indeterminate = n > 0 && n < f.length;
       el.querySelector('.gcount').textContent = n + '/' + f.length;
     });
-    var sel = impSelected(), n = sel.reduce(function (s, g) { return s + g.files.length; }, 0);
+    var sel = impSelected(), n = sel.reduce(function (s, g) { return s + g.files.length; }, 0), nr = impRecSel().length;
     var fo = $('impFolders').checked, qu = $('impQueue').checked;
     $('impTree').className = fo ? 'withnames' : '';
-    $('impGo').disabled = !n || (!fo && !qu);
-    $('impGo').textContent = !n ? 'Vælg noget' : (!fo && !qu ? 'Vælg mapper og/eller kø' : 'Hent ' + n + (n === 1 ? ' node' : ' noder'));
+    var noDest = n && !fo && !qu;
+    $('impGo').disabled = (!n && !nr) || noDest;
+    var parts = [];
+    if (n) parts.push(n + (n === 1 ? ' node' : ' noder'));
+    if (nr) parts.push(nr + (nr === 1 ? ' optagelse' : ' optagelser'));
+    $('impGo').textContent = !parts.length ? 'Vælg noget' : (noDest ? 'Vælg mapper og/eller kø' : 'Hent ' + parts.join(' + '));
   }
   $('impTree').addEventListener('change', function (e) {
     var t = e.target;
@@ -844,23 +1073,51 @@
   $('impAll').addEventListener('click', function () { setAllImp(true); });
   $('impNone').addEventListener('click', function () { setAllImp(false); });
   function setAllImp(v) { Array.prototype.forEach.call(document.querySelectorAll('#impTree .fchk'), function (c) { c.checked = v; }); updateImp(); }
-  $('impCancel').addEventListener('click', function () { $('imp').className = 'hidden'; impGroups = []; });
+  $('impCancel').addEventListener('click', function () { $('imp').className = 'hidden'; impGroups = []; impRecs = []; });
 
   $('impGo').addEventListener('click', function () {
-    var sel = impSelected(), toFolders = $('impFolders').checked, toQueue = $('impQueue').checked;
-    if (!sel.length || (!toFolders && !toQueue)) return;
-    $('imp').className = 'hidden'; impGroups = [];
-    var made = 0, total = 0, failedAll = [];
+    var sel = impSelected(), recSel = impRecSel(), toFolders = $('impFolders').checked, toQueue = $('impQueue').checked;
+    if (!sel.length && !recSel.length) return;
+    if (sel.length && !toFolders && !toQueue) return;
+    $('imp').className = 'hidden'; impGroups = []; impRecs = [];
+    var made = 0, total = 0, failedAll = [], recDone = 0;
+    // Til sidst: sæt optagelserne på de nodes, de hører til
+    function doRecs() {
+      var chain = Promise.resolve();
+      recSel.forEach(function (x) {
+        chain = chain.then(function () {
+          var ids = x.target.indexOf('n:') === 0 ? (impKeyMap[x.target] ? [impKeyMap[x.target]] : [])
+            : ((impLib.filter(function (c) { return c.key === x.target; })[0] || {}).ids || []);
+          if (!ids.length) { failedAll.push(x.rec.name + ' (noden blev ikke hentet)'); return; }
+          setStatus('Henter optagelse ' + x.rec.name + ' …');
+          return addRecordings(ids[0], [x.rec]).then(function (n) {
+            recDone += n;
+            // Samme node flere steder (kø, mapper) → del optagelsen
+            var recs = recsOf(ids[0]);
+            ids.slice(1).forEach(function (other) {
+              var mine = recsOf(other).filter(function (r) { return !recs.some(function (q) { return q.name === r.name; }); });
+              setMeta(other, { rec: mine.concat(recs) });
+            });
+          });
+        });
+      });
+      return chain;
+    }
+    function finish() {
+      doRecs().then(function () {
+        cleanupFiles(); saveSets(); renderList();
+        var parts = [];
+        if (total) parts.push(total + (total === 1 ? ' node hentet' : ' noder hentet'));
+        if (toFolders && made) parts.push(made + (made === 1 ? ' mappe' : ' mapper') + ' oprettet');
+        if (toQueue && total) parts.push('lagt i køen');
+        if (recDone) parts.push(recDone + (recDone === 1 ? ' optagelse sat på noden' : ' optagelser sat på noderne'));
+        var msg = parts.join(' · ') || 'Intet hentet';
+        setStatus(failedAll.length ? msg + '. Kunne ikke: ' + failedAll.join(', ') : msg + ' ✓', !!failedAll.length);
+        if (toFolders && !toQueue && made) $('setList').scrollIntoView();
+      });
+    }
     function nextGroup() {
-      if (!sel.length) {
-        saveSets(); renderList();
-        var msg = total + (total === 1 ? ' node hentet' : ' noder hentet');
-        if (toFolders) msg += ' · ' + made + (made === 1 ? ' mappe' : ' mapper') + ' oprettet';
-        if (toQueue) msg += ' · lagt i køen';
-        setStatus(failedAll.length ? msg + '. Kunne ikke hente: ' + failedAll.join(', ') : msg + ' ✓', !!failedAll.length);
-        if (toFolders && !toQueue) $('setList').scrollIntoView();
-        return;
-      }
+      if (!sel.length) { finish(); return; }
       var g = sel.shift();
       importItems(g.files.slice(), function (done, failed, entries) {
         total += done; failedAll = failedAll.concat(failed);
@@ -1025,6 +1282,12 @@
     if (metaChanged) lsSet(LS_META, metaAll);
     annKeys().then(function (keys) {
       (keys || []).forEach(function (k) { if (!used[String(k).split(':')[0]]) annPut(k, null); });
+    }, function () {});
+    // Optagelser som intet stykke henviser til længere
+    var usedRec = {};
+    Object.keys(metaAll).forEach(function (k) { (metaAll[k].rec || []).forEach(function (r) { usedRec[r.id] = 1; }); });
+    audKeys().then(function (keys) {
+      (keys || []).forEach(function (k) { if (!usedRec[k]) audDel(k); });
     }, function () {});
     if (!db) { Object.keys(memStore).forEach(function (k) { if (!used[k]) delete memStore[k]; }); return; }
     dbReq('readonly', function (s) { return s.getAllKeys ? s.getAllKeys() : null; }).then(function (keys) {
@@ -1320,7 +1583,8 @@
   function exitPlayer() {
     playing = false; lsSet(LS_PLAY, false);
     if (pianoOpen) closePiano();
-    closeMetro(true);   // når man forlader noderne, stopper metronomen
+    closeMetro(true);   // når man forlader noderne, stopper metronomen …
+    closeAudio(true);   // … og optagelsen
     if (drawing) setDrawing(false);
     hideNote(); $('pieceDlg').className = 'hidden';
     $('menu').className = 'hidden';
@@ -1337,7 +1601,7 @@
   function isCtl(el) {
     // NB: menuen har tom className når den er åben – derfor tjekkes id'et for sig (det var fejlen, der låste menuen på iPad)
     while (el && el !== document) {
-      if (el.id === 'menu' || el.id === 'piano' || el.id === 'metro' || el.id === 'pieceDlg' || el.id === 'drawLayer') return true;
+      if (el.id === 'menu' || el.id === 'piano' || el.id === 'metro' || el.id === 'aud' || el.id === 'pieceDlg' || el.id === 'drawLayer') return true;
       var c = typeof el.className === 'string' ? el.className : '';
       if (/\bctl\b/.test(c)) return true;
       el = el.parentNode;
@@ -1495,6 +1759,7 @@
   function openPiano(force) {
     if (!settings.piano && !force) return;
     if (metroOpen) closeMetro();
+    if (ap.open) closeAudio();
     audioUnlock();
     if (!$('pKeys').firstChild) buildKeys();
     pianoOpen = true; $('piano').className = 'open'; $('piano').setAttribute('aria-hidden', 'false');
@@ -1699,6 +1964,9 @@
     updateToneBtn();
     if (q === lastPieceQ) return;
     lastPieceQ = q;
+    // Optagelser: knappen vises når stykket har optagelser; åbent panel skifter til det nye stykke
+    if (ap.open && !ap.playing) { var rs = recsOf(queue[q].id); if (rs.length) apLoad(queue[q].id, rs[0], false); }
+    if (ap.open) apRenderPanel(); else apBtnUI();
     var n = (getMeta(queue[q].id).note || '').replace(/^\s+|\s+$/g, '');
     clearTimeout(noteTimer);
     if (n && settings.notes && !drawing) {
@@ -1753,6 +2021,7 @@
   var mt = { bpm: settings.lastBpm || 100, beats: 4, sound: settings.metroSound !== false };
   function openMetro() {
     if (pianoOpen) closePiano();
+    if (ap.open) closeAudio();
     audioUnlock(); loadMetroForPiece();
     metroOpen = true; $('metro').className = 'open'; $('metro').setAttribute('aria-hidden', 'false');
   }
@@ -2002,7 +2271,7 @@
   function setDrawing(v) {
     drawing = v;
     $('drawBar').className = v ? 'ctl' : 'ctl hidden';
-    if (v) { if (pianoOpen) closePiano(); closeMetro(); hideNote(); closeMenu(); toast('Tegn med fingeren eller Apple Pencil', 1800); }
+    if (v) { if (pianoOpen) closePiano(); closeMetro(); closeAudio(); hideNote(); closeMenu(); toast('Tegn med fingeren eller Apple Pencil', 1800); }
     applySettings(); repaintAll();
   }
   function pgAt(x, y) {
@@ -2127,12 +2396,18 @@
 
   // ---- Tastatur / Bluetooth-pedal ----
   document.addEventListener('keydown', function (e) {
+    if (guideOpen()) {   // i guiden: pile bladrer i guiden, Esc lukker
+      if (e.keyCode === 39) { e.preventDefault(); guideGo(guideIdx + 1); }
+      else if (e.keyCode === 37) { e.preventDefault(); guideGo(guideIdx - 1); }
+      else if (e.keyCode === 27) closeGuide();
+      return;
+    }
     if (!playing) return;
     var k = e.keyCode;
     if (k === 39 || k === 40 || k === 34 || k === 32 || k === 13) { e.preventDefault(); goNext(); }
     else if (k === 37 || k === 38 || k === 33) { e.preventDefault(); goPrev(); }
     else if (k === 27) {
-      if (drawing) setDrawing(false); else if (pianoOpen) closePiano(); else if (metroOpen) closeMetro();
+      if (drawing) setDrawing(false); else if (pianoOpen) closePiano(); else if (metroOpen) closeMetro(); else if (ap.open) closeAudio();
       else if (!$('pieceDlg').className.match(/hidden/)) $('pieceDlg').className = 'hidden';
       else if ($('menu').className === 'hidden') openMenu(); else closeMenu();
     }
@@ -2144,6 +2419,489 @@
   function onResize() { clearTimeout(rsTimer); rsTimer = setTimeout(function () { if (playing) show(); }, 250); }
   window.addEventListener('resize', onResize, false);
   window.addEventListener('orientationchange', onResize, false);
+
+  // =============== ØVEFILER: MIDI (+ almindelig lyd) ===============
+  // MIDI-filer afspilles med en lille synthesizer i Web Audio. Hver stemme (spor) får sin egen
+  // lydstyrke, så man kan sætte sin egen stemme højt og de andre lavt. Tempo ændres uden at tonen ændres.
+  var REC_RE = /\.(mid|midi|kar|mp3|m4a|aac|wav|aif|aiff|caf|ogg|oga|opus|flac)$/i, MIDI_RE = /\.(mid|midi|kar)$/i;
+  function isRecFile(n) { return REC_RE.test(n); }
+  function recMime(n) {
+    var e = ((n.match(REC_RE) || [])[1] || '').toLowerCase();
+    return { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', aif: 'audio/aiff', aiff: 'audio/aiff', caf: 'audio/x-caf', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', mid: 'audio/midi', midi: 'audio/midi', kar: 'audio/midi' }[e] || 'audio/mpeg';
+  }
+  function recsOf(id) { return (id && getMeta(id).rec) || []; }
+
+  // ---- MIDI-læser (Standard MIDI File, format 0 og 1) ----
+  function voiceLabel(raw, i) {
+    var s = (raw || '').replace(/^\s+|\s+$/g, ''), l = s.toLowerCase();
+    if (/sopr/.test(l)) return 'Sopran' + (/\b(1|i)\b/.test(l) ? ' 1' : /\b(2|ii)\b/.test(l) ? ' 2' : '');
+    if (/mezzo/.test(l)) return 'Mezzo';
+    if (/\balt|alto/.test(l)) return 'Alt' + (/\b(1|i)\b/.test(l) ? ' 1' : /\b(2|ii)\b/.test(l) ? ' 2' : '');
+    if (/ten/.test(l)) return 'Tenor' + (/\b(1|i)\b/.test(l) ? ' 1' : /\b(2|ii)\b/.test(l) ? ' 2' : '');
+    if (/bari/.test(l)) return 'Baryton';
+    if (/\bbas|bass/.test(l)) return 'Bas' + (/\b(1|i)\b/.test(l) ? ' 1' : /\b(2|ii)\b/.test(l) ? ' 2' : '');
+    if (/piano|klaver|pno|acc|kla/.test(l)) return 'Klaver';
+    return s || ('Stemme ' + (i + 1));
+  }
+  function parseMidi(buf) {
+    var d = new DataView(buf), p = 0, n = d.byteLength;
+    function str(k) { var s = ''; for (var i = 0; i < k; i++) s += String.fromCharCode(d.getUint8(p + i)); return s; }
+    function vlq() { var v = 0, b; do { b = d.getUint8(p++); v = (v << 7) | (b & 0x7f); } while (b & 0x80 && p < n); return v; }
+    function text(at, len) {
+      var s = ''; for (var i = 0; i < len; i++) s += String.fromCharCode(d.getUint8(at + i));
+      try { return decodeURIComponent(escape(s)); } catch (e) { return s; }   // UTF-8 hvis muligt, ellers Latin-1
+    }
+    // RIFF-indpakket MIDI (.rmi)
+    if (str(4) === 'RIFF') { p = 12; while (p < n - 8 && str(4) !== 'data') p += 8 + d.getUint32(p + 4, true); p += 8; }
+    var base = p;
+    if (str(4) !== 'MThd') throw new Error('ikke en MIDI-fil');
+    var hlen = d.getUint32(p + 4), fmt = d.getUint16(p + 8), ntr = d.getUint16(p + 10), div = d.getUint16(p + 12);
+    if (div & 0x8000) throw new Error('SMPTE-tid understøttes ikke');
+    p = base + 8 + hlen;
+    var tempos = [], tracks = [];
+    for (var ti = 0; ti < ntr && p + 8 <= n; ti++) {
+      var id = str(4), len = d.getUint32(p + 4); p += 8;
+      var end = Math.min(p + len, n);
+      if (id !== 'MTrk') { p = end; ti--; continue; }
+      var tick = 0, rs = 0, name = '', inst = '', ev = [];
+      while (p < end) {
+        tick += vlq();
+        var st = d.getUint8(p);
+        if (st & 0x80) { p++; if (st < 0xF0) rs = st; } else st = rs;
+        if (st === 0xFF) {
+          var type = d.getUint8(p++), l = vlq();
+          if (type === 0x51 && l === 3) tempos.push({ tick: tick, us: (d.getUint8(p) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p + 2) });
+          else if (type === 0x03 && !name) name = text(p, l);
+          else if (type === 0x04 && !inst) inst = text(p, l);
+          p += l;
+        } else if (st === 0xF0 || st === 0xF7) { p += vlq(); }
+        else {
+          var hi = st & 0xF0, ch = st & 0x0F, a = d.getUint8(p++), b = (hi === 0xC0 || hi === 0xD0) ? 0 : d.getUint8(p++);
+          if (hi === 0x90 && b > 0) ev.push({ k: tick, on: 1, m: a, v: b, ch: ch });
+          else if (hi === 0x80 || (hi === 0x90 && b === 0)) ev.push({ k: tick, on: 0, m: a, ch: ch });
+        }
+      }
+      p = end;
+      tracks.push({ name: name || inst, ev: ev });
+    }
+    // Tempo-kort: tick → sekunder
+    tempos.sort(function (x, y) { return x.tick - y.tick; });
+    var seg = [{ tick: 0, sec: 0, us: 500000 }];
+    tempos.forEach(function (t) {
+      var L = seg[seg.length - 1], sec = L.sec + (t.tick - L.tick) * L.us / div / 1e6;
+      if (t.tick === L.tick) L.us = t.us; else seg.push({ tick: t.tick, sec: sec, us: t.us });
+    });
+    function sec(tk) {
+      var i = seg.length - 1; while (i > 0 && seg[i].tick > tk) i--;
+      return seg[i].sec + (tk - seg[i].tick) * seg[i].us / div / 1e6;
+    }
+    // Stemmer: ét spor pr. stemme (format 1) – eller én kanal pr. stemme (format 0)
+    var withNotes = tracks.filter(function (t) { return t.ev.some(function (e) { return e.on && e.ch !== 9; }); });
+    var groups = [];
+    if (fmt !== 0 && withNotes.length > 1) {
+      withNotes.forEach(function (t) { groups.push({ raw: t.name, ev: t.ev.filter(function (e) { return e.ch !== 9; }) }); });
+    } else {
+      var all = [].concat.apply([], tracks.map(function (t) { return t.ev; })), byCh = {};
+      var tn = (withNotes[0] || {}).name;
+      all.forEach(function (e) { if (e.ch === 9) return; (byCh[e.ch] = byCh[e.ch] || []).push(e); });
+      Object.keys(byCh).forEach(function (c) { groups.push({ raw: Object.keys(byCh).length === 1 ? tn : '', ev: byCh[c] }); });
+    }
+    var notes = [], voices = [], dur = 0;
+    groups.forEach(function (g, vi) {
+      g.ev.sort(function (x, y) { return x.k - y.k || x.on - y.on; });
+      var open = {};
+      g.ev.forEach(function (e) {
+        var key = e.ch * 128 + e.m;
+        if (e.on) { (open[key] = open[key] || []).push(e); }
+        else if (open[key] && open[key].length) {
+          var s = open[key].shift(), t = sec(s.k), t2 = sec(e.k);
+          notes.push({ t: t, d: Math.max(0.03, t2 - t), m: s.m, v: s.v, vi: vi }); if (t2 > dur) dur = t2;
+        }
+      });
+      voices.push({ name: voiceLabel(g.raw, vi) });
+    });
+    if (!notes.length) throw new Error('ingen noder i MIDI-filen');
+    // Ens navne → nummerér (fx to „Stemme"-spor)
+    var seen = {}; voices.forEach(function (v) { seen[v.name] = (seen[v.name] || 0) + 1; });
+    var cnt = {}; voices.forEach(function (v) { if (seen[v.name] > 1) { cnt[v.name] = (cnt[v.name] || 0) + 1; v.name += ' ' + cnt[v.name]; } });
+    notes.sort(function (x, y) { return x.t - y.t; });
+    return { notes: notes, voices: voices, duration: dur + 0.3 };
+  }
+
+  // ---- Synthesizer: blød, holdt tone (orgel-agtig) – god til at høre stemmer tydeligt ----
+  function midiNote(m, t0, dur, vel, dest) {
+    var f = freq(m), end = t0 + Math.max(0.05, dur), a = 0.06 + 0.24 * (vel / 127);
+    var g = actx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(a, t0 + 0.025);
+    g.gain.setTargetAtTime(a * 0.75, t0 + 0.03, 0.25);
+    g.gain.setTargetAtTime(0.0001, end, 0.06);
+    var o1 = actx.createOscillator(), o2 = actx.createOscillator(), g2 = actx.createGain();
+    o1.type = 'triangle'; o1.frequency.value = f;
+    o2.type = 'sine'; o2.frequency.value = f * 2; g2.gain.value = 0.22;
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(dest);
+    o1.start(t0); o2.start(t0); o1.stop(end + 0.5); o2.stop(end + 0.5);
+    return { o: [o1, o2], g: g, end: end };
+  }
+
+  var LEVELS = { hi: 1, mid: 0.45, lo: 0.12, off: 0 };
+  var LEVEL_LABEL = [['hi', 'Høj'], ['mid', 'Normal'], ['lo', 'Lav'], ['off', 'Fra']];
+  var ap = { open: false, piece: null, rec: null, kind: null, name: '', midi: null, playing: false, pos: 0, rate: 1, A: null, B: null, loop: false };
+  var apAudio = $('audEl'), apUrls = {}, apMidiCache = {}, apGains = [], apNodes = [], apNotes = [], apIdx = 0, apSched = null, apStartCtx = 0, apStartPos = 0, apRAF = null, apSeeking = false;
+  try { apAudio.preservesPitch = true; apAudio.webkitPreservesPitch = true; } catch (e) {}
+
+  function fmtTime(s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function apDuration() { return ap.kind === 'midi' ? (ap.midi ? ap.midi.duration : 0) : (isFinite(apAudio.duration) ? apAudio.duration : 0); }
+  function apPos() {
+    if (ap.kind === 'audio') return apAudio.currentTime || 0;
+    if (!ap.playing || !actx) return ap.pos;
+    return Math.max(apStartPos, apStartPos + (actx.currentTime - apStartCtx) * ap.rate);
+  }
+  function apStopNodes() {
+    var now = actx ? actx.currentTime : 0;
+    apNodes.forEach(function (x) {
+      try { x.g.gain.cancelScheduledValues(now); x.g.gain.setValueAtTime(x.g.gain.value, now); x.g.gain.setTargetAtTime(0.0001, now, 0.02); } catch (e) {}
+      x.o.forEach(function (o) { try { o.stop(now + 0.1); } catch (e) {} });
+    });
+    apNodes = [];
+  }
+  function apSchedule() {
+    if (!ap.playing || ap.kind !== 'midi') return;
+    var now = actx.currentTime, songH = apStartPos + (now + 0.3 - apStartCtx) * ap.rate;
+    while (apIdx < apNotes.length && apNotes[apIdx].t <= songH) {
+      var nt = apNotes[apIdx++];
+      if (nt.t < apStartPos - 0.001) continue;
+      var t0 = apStartCtx + (nt.t - apStartPos) / ap.rate;
+      apNodes.push(midiNote(nt.m, Math.max(t0, now), nt.d / ap.rate, nt.v, apGains[nt.vi] || master));
+    }
+    apNodes = apNodes.filter(function (x) { return x.end + 0.6 > now; });
+  }
+  function firstNoteAt(t) { var lo = 0, hi = apNotes.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (apNotes[mid].t < t - 0.001) lo = mid + 1; else hi = mid; } return lo; }
+  function apPlay() {
+    if (!ap.rec) return;
+    if (ap.kind === 'audio') {
+      var pr = apAudio.play(); if (pr && pr['catch']) pr['catch'](function () { ap.playing = false; apUI(); toast('Tryk ▶ igen for at afspille'); });
+      ap.playing = true; apUI(); apTick(); return;
+    }
+    audioUnlock(); if (!actx || !ap.midi) return;
+    if (ap.pos >= ap.midi.duration - 0.05) ap.pos = ap.A !== null ? ap.A : 0;
+    apStartCtx = actx.currentTime + 0.06; apStartPos = ap.pos; apIdx = firstNoteAt(ap.pos);
+    ap.playing = true; apSchedule(); clearInterval(apSched); apSched = setInterval(apSchedule, 40);
+    apUI(); apTick();
+  }
+  function apPause() {
+    if (ap.kind === 'audio') { apAudio.pause(); ap.pos = apAudio.currentTime; }
+    else { ap.pos = apPos(); clearInterval(apSched); apStopNodes(); }
+    ap.playing = false; apUI();
+  }
+  function apSeek(t) {
+    var d = apDuration(); t = Math.max(0, Math.min(d || 0, t));
+    if (ap.kind === 'audio') { try { apAudio.currentTime = t; } catch (e) {} ap.pos = t; apUI(); return; }
+    var was = ap.playing;
+    if (was) { clearInterval(apSched); apStopNodes(); ap.playing = false; }
+    ap.pos = t;
+    if (was) apPlay(); else apUI();
+  }
+  function apSetRate(r) {
+    r = Math.max(0.5, Math.min(1.5, Math.round(r * 20) / 20));
+    if (ap.kind === 'audio') { apAudio.playbackRate = r; ap.rate = r; apUI(); return; }
+    var was = ap.playing; if (was) apPause();
+    ap.rate = r; if (was) apPlay(); else apUI();
+  }
+  function apTick() {
+    cancelAnimationFrame(apRAF);
+    (function tick() {
+      if (!ap.playing) return;
+      var p = apPos(), d = apDuration();
+      if (ap.A !== null && ap.B !== null && p >= ap.B) { apSeek(ap.A); }
+      else if (ap.kind === 'midi' && d && p >= d) {
+        if (ap.loop) apSeek(ap.A !== null ? ap.A : 0);
+        else { apPause(); ap.pos = 0; apUI(); return; }
+      }
+      apTimeUI();
+      apRAF = requestAnimationFrame(tick);
+    })();
+  }
+  apAudio.addEventListener('ended', function () { if (!apAudio.loop) { ap.playing = false; ap.pos = 0; apUI(); } });
+  apAudio.addEventListener('loadedmetadata', function () { apUI(); });
+
+  // ---- Stemmer: lydstyrke pr. stemme (gemmes pr. stykke og optagelse) ----
+  function voiceLevels() {
+    var n = ap.midi ? ap.midi.voices.length : 0, mix = ((getMeta(ap.piece).mix || {})[ap.rec]) || [], a = [];
+    for (var i = 0; i < n; i++) a.push(mix[i] || 'mid');
+    return a;
+  }
+  function buildGains() {
+    apGains.forEach(function (g) { try { g.disconnect(); } catch (e) {} });
+    apGains = [];
+    if (!actx || !ap.midi) return;
+    var lv = voiceLevels();
+    apGains = ap.midi.voices.map(function (v, i) { var g = actx.createGain(); g.gain.value = LEVELS[lv[i]]; g.connect(master); return g; });
+  }
+  function setLevels(arr) {
+    var m = getMeta(ap.piece).mix || {}; m[ap.rec] = arr; setMeta(ap.piece, { mix: m });
+    arr.forEach(function (l, i) { if (apGains[i]) apGains[i].gain.setTargetAtTime(LEVELS[l], actx.currentTime, 0.03); });
+    renderVoices();
+  }
+
+  function apLoad(pieceId, r, autoplay) {
+    if (ap.playing) apPause();
+    audioUnlock();
+    ap.piece = pieceId; ap.rec = r.id; ap.name = r.name; ap.kind = r.kind || (MIDI_RE.test(r.name) ? 'midi' : 'audio');
+    ap.pos = 0; ap.A = ap.B = null; ap.midi = null;
+    if (ap.kind === 'audio') apAudio.loop = ap.loop;
+    if (ap.kind === 'audio' && apUrls[r.id]) {   // lydfil allerede klar → kan startes direkte i trykket (kræves af iOS)
+      apAudio.src = apUrls[r.id]; apAudio.playbackRate = ap.rate;
+      if (autoplay) apPlay();
+      apRenderPanel(); return Promise.resolve();
+    }
+    return audGet(r.id).then(function (buf) {
+      if (ap.rec !== r.id) return;
+      if (!buf) { toast('Optagelsen mangler – tilføj den igen', 2500); return; }
+      if (ap.kind === 'midi') {
+        try { ap.midi = apMidiCache[r.id] || (apMidiCache[r.id] = parseMidi(buf)); }
+        catch (e) { toast('Kunne ikke læse MIDI-filen: ' + e.message, 3000); return; }
+        apNotes = ap.midi.notes; buildGains();
+        if (autoplay) apPlay();
+      } else {
+        apUrls[r.id] = URL.createObjectURL(new Blob([buf], { type: r.type || 'audio/mpeg' }));
+        apAudio.src = apUrls[r.id]; apAudio.playbackRate = ap.rate;
+        if (autoplay) apPlay();
+      }
+      apRenderPanel();
+    });
+  }
+  function apClear() { if (ap.playing) apPause(); ap.rec = null; ap.piece = null; ap.midi = null; ap.kind = null; apAudio.removeAttribute('src'); }
+
+  // Gem optagelser på et stykke. Samme navn = ny version erstatter den gamle.
+  function addRecordings(pieceId, items) {
+    var chain = Promise.resolve(), added = 0;
+    items.forEach(function (it) {
+      chain = chain.then(function () { return it.load(); }).then(function (buf) {
+        if (MIDI_RE.test(it.name)) parseMidi(buf);   // stop her, hvis filen ikke kan læses
+        var rid = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        return audPut(rid, buf).then(function () {
+          var nm = it.name.replace(REC_RE, '').replace(/^.*\//, '');
+          var recs = recsOf(pieceId).filter(function (x) { return x.name !== nm; });
+          recs.push({ id: rid, name: nm, kind: MIDI_RE.test(it.name) ? 'midi' : 'audio', type: recMime(it.name) });
+          setMeta(pieceId, { rec: recs }); added++;
+        });
+      })['catch'](function (e) { toast('Kunne ikke læse „' + it.name + '"' + (e && e.message ? ': ' + e.message : ''), 3500); });
+    });
+    return chain.then(function () { return added; });
+  }
+
+  // ---- Panel ----
+  function setAudClass() { $('aud').className = (ap.open ? 'open' : '') + (ap.kind === 'midi' && ap.midi ? ' midi' : ''); $('aud').setAttribute('aria-hidden', ap.open ? 'false' : 'true'); }
+  function apBtnUI() {
+    var has = recsOf(curId()).length > 0;
+    $('btnAudio').className = 'ctl' + (ap.playing ? ' run' : '') + (has || ap.playing || ap.open ? '' : ' hidden');
+  }
+  function apTimeUI() {
+    var p = apPos(), d = apDuration();
+    $('auTime').textContent = fmtTime(p); $('auDur').textContent = fmtTime(d);
+    if (!apSeeking) $('auSeek').value = d ? Math.round(p / d * 1000) : 0;
+  }
+  function apUI() {
+    var has = !!ap.rec && (ap.kind === 'audio' || !!ap.midi);
+    $('auPlay').textContent = ap.playing ? '⏸' : '▶';
+    ['auPlay', 'auBack', 'auFwd', 'auA', 'auB', 'auLoop', 'auSlower', 'auFaster'].forEach(function (k) { $(k).disabled = !has; });
+    $('auSeek').disabled = !has;
+    $('auRate').textContent = 'Tempo ' + Math.round(ap.rate * 100) + ' %';
+    $('auA').textContent = ap.A !== null ? 'A ' + fmtTime(ap.A) : 'A';
+    $('auB').textContent = ap.B !== null ? 'B ' + fmtTime(ap.B) : 'B';
+    $('auA').className = ap.A !== null ? 'on' : ''; $('auB').className = ap.B !== null ? 'on' : '';
+    $('auLoop').className = ap.loop ? 'on' : '';
+    apTimeUI(); apBtnUI(); setAudClass();
+  }
+  function renderVoices() {
+    var el = $('auVoices');
+    if (ap.kind !== 'midi' || !ap.midi) { el.innerHTML = ''; return; }
+    var lv = voiceLevels(), h = '';
+    var mine = lv.filter(function (l) { return l === 'hi'; }).length === 1 ? lv.indexOf('hi') : -1;
+    ap.midi.voices.forEach(function (v, i) {
+      h += '<div class="vcard' + (i === mine ? ' mine' : '') + '"><button class="vname" data-solo="' + i + '">' + esc(v.name) + '</button><span class="vseg">';
+      LEVEL_LABEL.forEach(function (L) { h += '<button data-v="' + i + '" data-l="' + L[0] + '" class="' + (lv[i] === L[0] ? 'on' : '') + '">' + L[1] + '</button>'; });
+      h += '</span></div>';
+    });
+    h += '<div class="vhint">Tryk på en stemmes navn = din stemme høj, de andre lave (★). Indstillingen huskes til stykket.</div>';
+    el.innerHTML = h;
+  }
+  function apRenderPanel() {
+    var id = curId(), recs = recsOf(id), h = '';
+    $('auPiece').textContent = id ? queue[pos.q].name : '';
+    if (ap.rec && ap.piece !== id) h += '<div class="aunow">Spiller: ' + esc(ap.name) + '</div>';
+    recs.forEach(function (r) {
+      h += '<span class="auchip' + (ap.rec === r.id ? ' on' : '') + '"><button data-rid="' + r.id + '">' + (r.kind === 'midi' ? '🎼 ' : '🎵 ') + esc(r.name) + '</button><button class="audel" data-del="' + r.id + '" aria-label="Fjern">✕</button></span>';
+    });
+    if (!recs.length) h += '<div class="auempty">Ingen optagelser til dette stykke endnu. Tryk <b>+ Tilføj</b> og vælg MIDI- eller lydfiler – eller hent dem sammen med noderne (zip fra Drev).</div>';
+    $('auTracks').innerHTML = h;
+    renderVoices(); apUI();
+    // Gør lydfiler klar på forhånd, så ▶ virker med det samme på iPad
+    recs.forEach(function (r) {
+      if (r.kind !== 'midi' && !apUrls[r.id]) audGet(r.id).then(function (b) { if (b && !apUrls[r.id]) apUrls[r.id] = URL.createObjectURL(new Blob([b], { type: r.type || 'audio/mpeg' })); }, function () {});
+    });
+  }
+  function openAudio() {
+    if (pianoOpen) closePiano();
+    if (metroOpen) closeMetro();
+    closeMenu(); audioUnlock();
+    ap.open = true;
+    var id = curId(), recs = recsOf(id);
+    if (recs.length && (!ap.rec || (!ap.playing && ap.piece !== id))) apLoad(id, recs[0], false);
+    apRenderPanel();
+  }
+  function closeAudio(stop) {
+    if (stop && ap.playing) apPause();
+    if (!ap.open) return;
+    ap.open = false; apUI();
+    if (ap.playing && !stop) toast('Optagelsen spiller videre – tryk 🎧 for at styre den', 2200);
+  }
+  tapDelegate($('auRow1'), function (b) {
+    if (b.id === 'auPlay') { audioUnlock(); if (ap.playing) apPause(); else apPlay(); }
+    else if (b.id === 'auBack') apSeek(apPos() - 5);
+    else if (b.id === 'auFwd') apSeek(apPos() + 5);
+  });
+  tapDelegate($('auRow2'), function (b) {
+    if (b.id === 'auSlower') apSetRate(ap.rate - 0.05);
+    else if (b.id === 'auFaster') apSetRate(ap.rate + 0.05);
+    else if (b.id === 'auA') { if (ap.A === null) ap.A = apPos(); else { ap.A = null; ap.B = null; } apUI(); }
+    else if (b.id === 'auB') {
+      if (ap.B !== null) ap.B = null;
+      else { if (ap.A === null) ap.A = 0; var p = apPos(); if (p > ap.A + 0.5) { ap.B = p; apSeek(ap.A); } else toast('Sæt B efter A'); }
+      apUI();
+    }
+    else if (b.id === 'auLoop') { ap.loop = !ap.loop; apAudio.loop = ap.loop && ap.kind === 'audio'; apUI(); }
+  });
+  tapDelegate($('auTracks'), function (b) {
+    var id = curId();
+    if (b.getAttribute('data-rid')) {
+      var r = recsOf(id).filter(function (x) { return x.id === b.getAttribute('data-rid'); })[0];
+      if (!r) return;
+      if (ap.rec === r.id) { audioUnlock(); if (ap.playing) apPause(); else apPlay(); }
+      else apLoad(id, r, true);
+    } else if (b.getAttribute('data-del')) {
+      var rid = b.getAttribute('data-del'), rr = recsOf(id).filter(function (x) { return x.id === rid; })[0];
+      if (!rr || !confirm('Fjern optagelsen „' + rr.name + '" fra stykket?')) return;
+      if (ap.rec === rid) apClear();
+      setMeta(id, { rec: recsOf(id).filter(function (x) { return x.id !== rid; }) });
+      cleanupFiles(); apRenderPanel();
+    }
+  });
+  tapDelegate($('auVoices'), function (b) {
+    if (!ap.midi) return;
+    var lv = voiceLevels();
+    if (b.getAttribute('data-solo') !== null) {
+      var s = +b.getAttribute('data-solo');
+      setLevels(lv.map(function (l, i) { return i === s ? 'hi' : (l === 'off' ? 'off' : 'lo'); }));
+    } else if (b.getAttribute('data-v') !== null) {
+      lv[+b.getAttribute('data-v')] = b.getAttribute('data-l'); setLevels(lv);
+    }
+  });
+  $('auSeek').addEventListener('input', function () { apSeeking = true; var d = apDuration(); $('auTime').textContent = fmtTime(this.value / 1000 * d); });
+  $('auSeek').addEventListener('change', function () { apSeeking = false; apSeek(this.value / 1000 * apDuration()); });
+  $('auInput').addEventListener('change', function () {
+    var id = curId(), files = [], fl = this.files;
+    for (var i = 0; i < fl.length; i++) files.push(fl[i]);
+    this.value = '';
+    if (!id || !files.length) return;
+    var items = files.filter(function (f) { return isRecFile(f.name) || /audio/.test(f.type); })
+      .map(function (f) { return { name: f.name, load: function () { return readFile(f); } }; });
+    if (!items.length) { toast('Vælg MIDI- eller lydfiler', 2000); return; }
+    toast('Henter ' + items.length + (items.length === 1 ? ' optagelse …' : ' optagelser …'), 1500);
+    addRecordings(id, items).then(function (n) {
+      var recs = recsOf(id);
+      if (n && (!ap.rec || !ap.playing)) apLoad(id, recs[recs.length - 1], false);
+      apRenderPanel();
+      if (n) toast(n + (n === 1 ? ' optagelse tilføjet ✓' : ' optagelser tilføjet ✓'), 1800);
+    });
+  });
+  fastBtn($('auClose'), function () { closeAudio(); });
+  fastBtn($('btnAudio'), function () { if (ap.open) closeAudio(); else openAudio(); });
+  swipeDownToClose($('auHead'), function () { closeAudio(); });
+  $('mAudio').addEventListener('click', openAudio);
+
+  // =============== VELKOMSTGUIDE ===============
+  // Vises automatisk første gang. Kan altid åbnes igen via ❓ Guide (forsiden) eller ☰ → Guide.
+  var GUIDE = [
+    { ico: 'logo', t: 'Velkommen til Nodeviser', li: [
+      'Dine noder i fuld skærm – til koncert og til øvning.',
+      '<b>Tryk på noden</b> for at bladre. Resten tager 1 minut at lære her.',
+      'Bladr i guiden med knapperne eller ved at stryge.'],
+      tip: '<b>Tip:</b> Læg appen på hjemmeskærmen (Del-knappen → „Føj til hjemmeskærm"). Så kører den i fuld skærm og virker uden internet.' },
+    { ico: '📄', t: 'Hent dine noder', li: [
+      '<b>+ Tilføj PDF\'er</b> → „Gennemse" → <b>Google Drive</b>. Vælg gerne flere filer på én gang.',
+      '<b>Hele mapper:</b> vælg mappen som <b>zip-fil</b> – så vælger du selv, hvad der hentes, og om det skal opdeles i mapper.',
+      '<b>Delt med dig?</b> I Drev-appen: ⋯ → „Tilføj genvej til Drev". Så kan den vælges her.'] },
+    { ico: '📋', t: 'Kø, mapper og sætlister', li: [
+      '<b>Køen</b> er rækkefølgen til koncerten – flyt med ↑ ↓, fjern med ✕.',
+      '<b>Mapper og sætlister</b> gemmes: „Åbn" erstatter køen, „+ Kø" lægger til.',
+      '<b>Gem køen som sætliste</b>, så er den klar til næste koncert.'] },
+    { ico: '👆', t: 'Bladr i noderne', li: [
+      '<b>Tryk hvor som helst</b> = næste side. <b>Stryg til højre</b> = tilbage. Små pile nederst.',
+      '<b>Lodret:</b> én side. <b>Vandret:</b> to sider ved siden af hinanden som i en nodebog.',
+      'Efter sidste side kommer <b>næste stykke</b> automatisk. Bluetooth-pedaler virker også.',
+      '<b>Logoet ☰</b> øverst til venstre: hop til et andet stykke og flere funktioner.'] },
+    { ico: '♪', t: 'Starttone', li: [
+      'Knappen <b>♪</b> ved logoet spiller stykkets starttone.',
+      '<b>Hold den nede</b> (den fyldes med guld) for at vælge toner på klaveret.',
+      'Vælg om de spilles <b>én ad gangen</b>, som <b>akkord</b> eller begge dele – og tryk Gem.'] },
+    { ico: '🎹', t: 'Klaver og tonesporing', li: [
+      '<b>Stryg op fra bunden</b> af noden – så kommer et klaver frem. ◀ ▶ skifter oktav.',
+      'Tryk <b>🎤</b> og syng: tonen lyser på klaveret med navn, Hz og hvor mange cent du ligger ved siden af.',
+      '<b>Grøn</b> = ren, <b>gul</b> = lidt ved siden af, <b>rød</b> = ved siden af.'] },
+    { ico: '🎧', t: 'Øv med korets MIDI-filer', li: [
+      'Hent MIDI-filerne <b>sammen med noderne</b> (fx zip fra Drev) – de parres med noden efter navn. Er appen i tvivl, kommer et <b>⚠ forslag</b>, du kan rette.',
+      'Eller: ☰ → „<b>Optagelser til dette stykke</b>" → + Tilføj.',
+      '<b>🎧</b> glider op nederst og spiller, mens du kigger i noderne. Hver stemme: <b>Høj / Normal / Lav / Fra</b> – tryk på stemmens navn for at gøre <b>din stemme</b> høj.',
+      '<b>Langsommere tempo</b> (tonen bliver), ±5 sek., A–B-gentagelse – og den spiller videre, når panelet lukkes.'] },
+    { ico: '♩', t: 'Metronom', li: [
+      'Slå „<b>Vis metronom-knap</b>" til i indstillingerne på forsiden.',
+      'Tempo, <b>Tap</b>, taktart og lyd til/fra. „Gem til stykket" husker tempoet.',
+      'Den <b>spiller videre</b>, når panelet lukkes – stop den med <b>Stop</b>.'] },
+    { ico: '✏️', t: 'Noter og tegning', li: [
+      '☰ → „<b>Starttone, note og tempo</b>": en note (fx „Solo: Maria") vises, når stykket starter.',
+      '☰ → „<b>Tegn på noden</b>": farver, overstregning og viskelæder. ↶ fortryder.',
+      'Med <b>Apple Pencil</b> tegner kun blyanten – hånden må gerne hvile på skærmen.'] },
+    { ico: '🌙', t: 'Klar til scenen', li: [
+      '<b>Mørk scenetilstand</b> (☰) – lys node på sort, blænder mindre.',
+      'Skærmen <b>holdes tændt</b>, mens noderne er åbne.',
+      'Alt gemmes på iPad\'en og virker <b>uden internet</b>.'],
+      tip: 'Du kan altid se guiden igen under <b>❓ Guide</b> på forsiden eller i ☰-menuen.' }
+  ];
+  var guideIdx = 0;
+  function guideOpen() { return $('guide').className !== 'hidden'; }
+  function guideGo(i) {
+    if (i < 0) return;
+    if (i >= GUIDE.length) { closeGuide(); return; }
+    guideIdx = i;
+    var g = GUIDE[i], ico = g.ico === 'logo' ? '<svg><use href="#nabla" xlink:href="#nabla"/></svg>' : g.ico;
+    var h = '<div class="gico">' + ico + '</div><h2>' + g.t + '</h2><ul><li>' + g.li.join('</li><li>') + '</li></ul>' + (g.tip ? '<div class="gtip">' + g.tip + '</div>' : '');
+    var s = $('gSlide'); s.innerHTML = h; s.className = ''; void s.offsetWidth; s.className = 'anim';
+    var d = ''; for (var k = 0; k < GUIDE.length; k++) d += '<button data-gi="' + k + '" class="' + (k === i ? 'on' : '') + '" aria-label="Side ' + (k + 1) + '"></button>';
+    $('gDots').innerHTML = d;
+    $('gPrev').disabled = i === 0;
+    $('gNext').textContent = i === GUIDE.length - 1 ? 'Kom i gang ✓' : 'Næste →';
+    $('gSkip').style.visibility = i === GUIDE.length - 1 ? 'hidden' : '';
+    $('gPanel').scrollTop = 0;
+  }
+  function openGuide() { closeMenu(); $('guide').className = ''; guideGo(0); }
+  function closeGuide() { $('guide').className = 'hidden'; settings.guideSeen = true; saveSettings(); }
+  $('gNext').addEventListener('click', function () { guideGo(guideIdx + 1); });
+  $('gPrev').addEventListener('click', function () { guideGo(guideIdx - 1); });
+  $('gSkip').addEventListener('click', closeGuide);
+  $('gDots').addEventListener('click', function (e) { var gi = e.target.getAttribute('data-gi'); if (gi !== null) guideGo(+gi); });
+  $('btnGuide').addEventListener('click', openGuide);
+  $('mGuide').addEventListener('click', openGuide);
+  (function () {   // stryg i guiden
+    var x0 = null, y0 = null;
+    $('gPanel').addEventListener('touchstart', function (e) { x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY; }, false);
+    $('gPanel').addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) guideGo(guideIdx + (dx < 0 ? 1 : -1));
+    }, false);
+  })();
 
   // ---------------- Opstart ----------------
   bindOpt('optLeftBack', 'leftBack');
@@ -2172,6 +2930,7 @@
     applySettings();
     // Hvis appen blev genstartet midt i en koncert, så fortsæt direkte
     if (lsGet(LS_PLAY, false) && pos && pos.q < queue.length) startAt(pos.q, Math.min(pos.p, queue[pos.q].pages));
+    else if (!settings.guideSeen) openGuide();   // første gang: vis guiden
   });
 
   // ---- Version og offline-status ----

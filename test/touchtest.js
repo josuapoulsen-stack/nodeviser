@@ -1,6 +1,7 @@
 // Touch-test: kør i browserkonsollen på appen (afspilleren skal være åben på side 1 af et stykke med flere sider).
 // Simulerer iPad-berøringer og tjekker om siden skifter.
 (async function () {
+  if (document.getElementById('guide').className !== 'hidden') document.getElementById('gSkip').click();   // luk velkomstguiden
   var $ = function (id) { return document.getElementById(id); };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var info = function () { return $('pageInfo').textContent; };

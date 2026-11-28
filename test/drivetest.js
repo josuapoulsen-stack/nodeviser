@@ -1,5 +1,6 @@
 // Drev-link-test med simuleret Google Drive API. Kør i konsollen på bibliotekssiden (lokal server).
 (async function () {
+  if (document.getElementById('guide').className !== 'hidden') document.getElementById('gSkip').click();   // luk velkomstguiden
   var $ = function (id) { return document.getElementById(id); };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var realFetch = window.fetch, calls = [];

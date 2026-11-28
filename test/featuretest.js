@@ -1,6 +1,7 @@
 // Test af starttone, noter, mørk tilstand, metronom, tonesporing, tegning og skærmlås.
 // Kør i konsollen på bibliotekssiden (lokal server) med mindst ét stykke på 3 sider først i køen.
 (async function () {
+  if (document.getElementById('guide').className !== 'hidden') document.getElementById('gSkip').click();   // luk velkomstguiden
   var $ = function (id) { return document.getElementById(id); };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var res = [];
