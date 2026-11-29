@@ -100,7 +100,8 @@
   // Tryk på noden over klaveret bladrer stadig
   var p1 = info(); await tap(W / 2, H * 0.2);
   res.push((info() !== p1 && pianoOpen() ? 'OK    ' : 'FEJL  ') + 'Tryk på noden over klaveret bladrer (klaver bliver)');
-  // Stryg ned på top-bjælken lukker
+  // Stryg ned på top-bjælken lukker (vent til klaveret er helt gledet op – animationen kan gå langsomt i baggrunden)
+  for (var wi = 0; wi < 30 && $('pHead').getBoundingClientRect().top + 30 > H; wi++) await wait(100);
   var hr = $('pHead').getBoundingClientRect();
   await swipe(W / 2, hr.top + 20, W / 2, hr.top + 140);
   res.push((!pianoOpen() ? 'OK    ' : 'FEJL  ') + 'Stryg ned lukker klaveret');

@@ -473,6 +473,13 @@
   #pageInfo { background: rgba(23,55,44,.75); color: var(--cream); border: 1px solid rgba(178,154,94,.35); }
   #player #btnTone, #player #btnDraw, #player .arrow, #player #btnMetro, #player #btnAudio { opacity: .94; }
   #player #btnMenu { opacity: 1; }
+  /* Forrige/næste sang – ved siden af side-pilene */
+  #btnSongPrev { left: 86px; } #btnSongNext { right: 86px; }
+  .arrow.song { width: 56px; height: 56px; bottom: 18px; line-height: 1; padding: 0; border-radius: 16px !important; }
+  .arrow.song .ic { width: 22px; height: 22px; margin-top: 4px; }
+  .arrow.song small { display: block; font-size: 10px; letter-spacing: .5px; color: var(--cream); margin-top: 1px; }
+  #player #btnSongPrev, #player #btnSongNext { opacity: .94; }
+  #player.idle #btnSongPrev, #player.idle #btnSongNext { opacity: .1 !important; }
   #btnHome { top: 12px; right: 12px; width: 52px; height: 52px; padding: 0; border-radius: 50%; }
   #player #btnHome { opacity: .94; }
   #player.idle #btnHome { opacity: .1 !important; }
@@ -519,6 +526,8 @@
   <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-songprev" viewBox="0 0 24 24"><path d="M6 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M19 5.5v13L9 12z" fill="currentColor"/></symbol>
+  <symbol id="i-songnext" viewBox="0 0 24 24"><path d="M18 5v14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 5.5v13L15 12z" fill="currentColor"/></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11L12 4l8.5 7 M6 9.5V20h4.5v-5.5h3V20H18V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4.9c0 1.9-2.7 2.4-2.7 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></symbol>
 </svg>
@@ -607,6 +616,7 @@
   <div class="settings">
     <label><input type="checkbox" id="optLeftBack"> Tryk i venstre kant af skærmen går en side tilbage</label>
     <label><input type="checkbox" id="optArrows" checked> Vis pile nederst på skærmen</label>
+    <label><input type="checkbox" id="optSongBtns" checked> Vis knapper til forrige/næste sang (⏮ ⏭ ved siden af pilene)</label>
     <label><input type="checkbox" id="optLight"> Hvid baggrund omkring noden (i stedet for mørk)</label>
     <label><input type="checkbox" id="optHint" checked> Vis „Næste stykke" på sidste side</label>
     <label><input type="checkbox" id="optTwoUp" checked> Vis to sider ved siden af hinanden, når iPad'en ligger ned</label>
@@ -717,6 +727,8 @@
   </div>
   <button id="btnPrev" class="ctl arrow" aria-label="Forrige side"><svg class="ic"><use href="#i-left" xlink:href="#i-left"/></svg></button>
   <button id="btnNext" class="ctl arrow" aria-label="Næste side"><svg class="ic"><use href="#i-right" xlink:href="#i-right"/></svg></button>
+  <button id="btnSongPrev" class="ctl arrow song" aria-label="Forrige sang"><svg class="ic"><use href="#i-songprev" xlink:href="#i-songprev"/></svg><small>Sang</small></button>
+  <button id="btnSongNext" class="ctl arrow song" aria-label="Næste sang"><svg class="ic"><use href="#i-songnext" xlink:href="#i-songnext"/></svg><small>Sang</small></button>
   <div id="pageInfo"></div>
   <div id="nextHint" class="hidden"></div>
   <button id="btnPiano" class="ctl" aria-label="Klaver"><span></span></button>
@@ -1714,6 +1726,8 @@
   function applySettings() {
     $('btnPrev').style.display = settings.arrows ? '' : 'none';
     $('btnNext').style.display = settings.arrows ? '' : 'none';
+    $('btnSongPrev').style.display = settings.songBtns !== false ? '' : 'none';
+    $('btnSongNext').style.display = settings.songBtns !== false ? '' : 'none';
     $('btnPiano').style.display = settings.piano ? '' : 'none';
     $('btnMetro').style.display = settings.metro ? '' : 'none';
     $('btnTone').style.display = settings.tone ? '' : 'none';
@@ -1887,6 +1901,15 @@
     if (n.q !== pos.q) toast((n.q + 1) + '. ' + queue[n.q].name, 1500);
     flipDir = 'next'; pos = n; show();
   }
+  // Forrige/næste sang: altid til sangens første side
+  function goSong(d) {
+    if (dlgOpen() || !pos) return;
+    var q = pos.q + d;
+    if (q < 0) { toast('Første sang'); return; }
+    if (q >= queue.length) { toast('Sidste sang i køen'); return; }
+    toast((q + 1) + '. ' + queue[q].name, 1500);
+    flipDir = d > 0 ? 'next' : 'prev'; pos = { q: q, p: 1 }; show();
+  }
   function goPrev() {
     if (dlgOpen()) return;
     var n = prevPos(pos);
@@ -2000,6 +2023,8 @@
   }
   fastBtn($('btnNext'), goNext);
   fastBtn($('btnPrev'), goPrev);
+  fastBtn($('btnSongPrev'), function () { goSong(-1); });
+  fastBtn($('btnSongNext'), function () { goSong(1); });
   fastBtn($('btnMenu'), openMenu);
   fastBtn($('btnHome'), function () { exitPlayer(); });   // hjem = tilbage til forsiden (man kan fortsætte derfra)
 
@@ -3289,7 +3314,7 @@
       '<b>Mapper og sætlister</b> gemmes: „Åbn" erstatter køen, „+ Kø" lægger til.',
       '<b>Gem køen som sætliste</b>, så er den klar til næste koncert.'] },
     { ico: '👆', t: 'Bladr i noderne', li: [
-      '<b>Tryk hvor som helst</b> = næste side. <b>Stryg til højre</b> = tilbage. Små pile nederst.',
+      '<b>Tryk hvor som helst</b> = næste side. <b>Stryg til højre</b> = tilbage. Nederst: <b>‹ ›</b> = forrige/næste side, <b>⏮ ⏭</b> = forrige/næste sang.',
       '<b>Lodret:</b> én side. <b>Vandret:</b> to sider ved siden af hinanden som i en nodebog.',
       'Efter sidste side kommer <b>næste stykke</b> automatisk. Bluetooth-pedaler virker også.',
       '<b>Logoet</b> øverst til venstre: hop til en anden sang. <b>Huset</b> øverst til højre: tilbage til forsiden.'] },
@@ -3445,6 +3470,8 @@
   // ---------------- Opstart ----------------
   bindOpt('optLeftBack', 'leftBack');
   bindOpt('optArrows', 'arrows');
+  if (settings.songBtns === undefined) { settings.songBtns = true; saveSettings(); }
+  bindOpt('optSongBtns', 'songBtns');
   bindOpt('optLight', 'light');
   bindOpt('optHint', 'hint');
   if (settings.piano === undefined) { settings.piano = true; saveSettings(); }
