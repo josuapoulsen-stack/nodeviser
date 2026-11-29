@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="da" data-version="2026.11.29-0747">
+<html lang="da" data-version="2026.11.29-0803">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -665,7 +665,7 @@
   <h3 class="grp">Om appen</h3>
   <div class="settings about">
     <p class="offline" id="offlineInfo"></p>
-    <p class="credits">Lyden „Rigtigt klaver" er <i>Salamander Grand Piano</i> af Alexander Holm (CC BY 3.0). Titelskrift: Cormorant Garamond (SIL OFL). PDF-visning: PDF.js (Mozilla).</p>
+    <p class="credits">Lyden „Rigtigt klaver" er <i>Salamander Grand Piano</i> af Alexander Holm (CC BY 3.0). Kor „aah", Kor „ooh" og Kirkeorgel er fra <i>Musyng Kite SoundFont</i> (CC BY-SA 3.0, via midi-js-soundfonts af Benjamin Gleitzman). Titelskrift: Cormorant Garamond (SIL OFL). PDF-visning: PDF.js (Mozilla).</p>
     <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
   </div>
   <details class="help">
@@ -953,12 +953,14 @@ var SALAMANDER = {"C2":"SUQzAwAAAAAASlRTU0UAAAAwAAAATEFNRSAzMmJpdHMgdmVyc2lvbiAz
       if (!window.indexedDB) { resolve(null); return; }
       try {
         // v2: 'ann' = tegninger på noderne (nøgle „filId:side"). v3: 'audio' = korets optagelser
-        var r = indexedDB.open('nodeviser', 3);
+        // v4: 'snd' = hentede lydpakker (Musyng Kite) – så de virker offline efter første hentning
+        var r = indexedDB.open('nodeviser', 4);
         r.onupgradeneeded = function () {
           var d = r.result;
           if (!d.objectStoreNames.contains('files')) d.createObjectStore('files');
           if (!d.objectStoreNames.contains('ann')) d.createObjectStore('ann');
           if (!d.objectStoreNames.contains('audio')) d.createObjectStore('audio');
+          if (!d.objectStoreNames.contains('snd')) d.createObjectStore('snd');
         };
         r.onsuccess = function () { db = r.result; resolve(db); };
         r.onerror = function () { resolve(null); };
@@ -2183,6 +2185,7 @@ var SALAMANDER = {"C2":"SUQzAwAAAAAASlRTU0UAAAAwAAAATEFNRSAzMmJpdHMgdmVyc2lvbiAz
       }
       if (actx.state !== 'running') actx.resume();
       if (settings.sound === 'real' || settings.midiSound === 'real') loadSamples();   // pak klaveret ud i forvejen
+      [settings.sound, settings.midiSound].forEach(function (k) { if (SOUNDS[k] && SOUNDS[k].pack) loadPack(SOUNDS[k].pack, true); });   // hent/pak lydpakken i forvejen
     } catch (e) {}
   }
 
@@ -2235,8 +2238,79 @@ var SALAMANDER = {"C2":"SUQzAwAAAAAASlRTU0UAAAAwAAAATEFNRSAzMmJpdHMgdmVyc2lvbiAz
     return voice;
   }
 
+  // ---- Lydpakker fra Musyng Kite SoundFont (CC BY-SA 3.0): hentes første gang fra sounds/*.json, gemmes på iPad'en ----
+  SOUNDS.mk_choir = { name: 'Kor „aah" (Musyng Kite)', short: 'Kor aah', pack: 'choir_aahs', fallback: 'choir', rel: 0.3, gain: 2.2 };
+  SOUNDS.mk_ooh = { name: 'Kor „ooh" (Musyng Kite)', short: 'Kor ooh', pack: 'voice_oohs', fallback: 'choir', rel: 0.3, gain: 2.2 };
+  SOUNDS.mk_organ = { name: 'Kirkeorgel (Musyng Kite)', short: 'Kirkeorgel', pack: 'church_organ', fallback: 'organ', rel: 0.15, gain: 1.6 };
+  SOUND_ORDER.splice(1, 0, 'mk_choir', 'mk_ooh', 'mk_organ');
+  var PACK_NOTES = { C: 0, Eb: 3, Gb: 6, A: 9 }, packs = {}, packState = {};
+  function sndGet(k) { if (!db) return Promise.resolve(null); return dbReq('readonly', function (s) { return s.get(k); }, 'snd'); }
+  function sndPut(k, v) { if (!db) return Promise.resolve(); return dbReq('readwrite', function (s) { return s.put(v, k); }, 'snd'); }
+  function loadPack(name, quiet) {
+    if (packs[name] || packState[name] === 'loading' || !actx) return;
+    packState[name] = 'loading';
+    sndGet(name).then(function (data) {
+      if (data) return data;
+      if (!quiet) toast('Henter lyden første gang … (kræver internet)', 2500);
+      return fetch('sounds/' + name + '.json').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) { sndPut(name, j); return j; });
+    }).then(function (j) {
+      var keys = Object.keys(j).filter(function (k) { return k.charAt(0) !== '_'; }), done = 0, bufs = {};
+      keys.forEach(function (k) {
+        var mm = /^([A-G]b?)(\d)$/.exec(k), midi = (+mm[2] + 1) * 12 + PACK_NOTES[mm[1]];
+        var bin = atob(j[k]), u8 = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        var fin = function () { if (++done === keys.length) { packs[name] = bufs; packState[name] = 'ready'; if (!quiet) toast('Lyden er klar ✓', 1500); } };
+        try {
+          var pr = actx.decodeAudioData(u8.buffer, function (buf) { bufs[midi] = { buf: buf, loop: findLoop(buf, freq(midi)) }; fin(); }, fin);
+          if (pr && pr['catch']) pr['catch'](function () {});
+        } catch (e) { fin(); }
+      });
+    })['catch'](function () {
+      packState[name] = 'fejl';
+      if (!quiet) toast('Lyden kunne ikke hentes (ingen internet?) – bruger en indbygget lyd indtil videre', 3500);
+    });
+  }
+  // Søjlefri gentagelse af lange toner: en stabil midterdel, der starter og slutter ved en opadgående nulgennemgang
+  // og er et helt antal svingninger lang – så skarven ikke klikker.
+  function findLoop(buf, f) {
+    var d = buf.getChannelData(0), sr = buf.sampleRate, per = sr / f, n = d.length;
+    function rising(from, to) { for (var i = Math.max(1, Math.floor(from)); i < Math.min(n - 1, to); i++) if (d[i - 1] < 0 && d[i] >= 0) return i; return -1; }
+    var s = rising(0.42 * sr, 0.42 * sr + per * 2);
+    if (s < 0) return null;
+    var cycles = Math.max(1, Math.floor((Math.min(buf.duration - 0.3, 1.25) - s / sr) * f));
+    var target = s + Math.round(cycles * per), e = rising(target - per / 2, target + per / 2);
+    if (e < 0 || e <= s + per) return null;
+    return { start: s / sr, end: e / sr };
+  }
+  function packVoice(m, t0, vel, dest, S) {
+    var P = packs[S.pack], best = null, bd = 99;
+    Object.keys(P).forEach(function (k) { var dd = Math.abs(m - k); if (dd < bd) { bd = dd; best = +k; } });
+    if (best === null) return null;
+    var smp = P[best], src = actx.createBufferSource(); src.buffer = smp.buf;
+    src.playbackRate.value = Math.pow(2, (m - best) / 12);
+    if (smp.loop) { src.loop = true; src.loopStart = smp.loop.start; src.loopEnd = smp.loop.end; }
+    var rel = actx.createGain(), v = vel === undefined ? 1 : vel;
+    rel.gain.setValueAtTime(0.0001, t0);
+    rel.gain.linearRampToValueAtTime(S.gain * (0.5 + 0.5 * v), t0 + 0.02);
+    src.connect(rel); rel.connect(dest || master); src.start(t0);
+    var voice = {
+      g: rel, o: [src], end: smp.loop ? t0 + 60 : t0 + smp.buf.duration / src.playbackRate.value,
+      stopAt: function (t) { rel.gain.setTargetAtTime(0.0001, t, S.rel * 0.5); try { src.stop(t + S.rel * 5); } catch (e) {} voice.end = Math.min(voice.end, t + S.rel * 5); },
+      off: function () { voice.stopAt(actx.currentTime); }
+    };
+    if (smp.loop) try { src.stop(t0 + 60); } catch (e) {}   // sikkerhed: ingen tone hænger evigt
+    return voice;
+  }
+
   // Fælles synth: starter en tone på tidspunkt t0; returnerer {off(), stopAt(tid), g, o[], end}
   function synth(m, t0, vel, dest, key) {
+    var PS = soundOf(key);
+    if (PS.pack) {
+      loadPack(PS.pack);
+      if (packs[PS.pack]) { var pv = packVoice(m, t0, vel, dest, PS); if (pv) return pv; }
+      key = PS.fallback;   // indtil lydpakken er hentet/pakket ud
+    }
     if (soundOf(key).sampled) {
       loadSamples();
       if (sampleBufs) { var sv = sampleVoice(m, t0, vel, dest); if (sv) return sv; }
@@ -3761,7 +3835,7 @@ var SALAMANDER = {"C2":"SUQzAwAAAAAASlRTU0UAAAAwAAAATEFNRSAzMmJpdHMgdmVyc2lvbiAz
   bindOpt('optTwoUp', 'twoUp');
   // Standardværdier for nye indstillinger (eksisterende brugere får dem også)
   var DEFAULTS = { wake: true, tone: true, metro: false, notes: true, showAnn: true, dark: false,
-    sound: 'real', midiSound: 'organ', reverb: true, flip: true, dim: true, theme: 'auto' };
+    sound: 'real', midiSound: 'mk_choir', reverb: true, flip: true, dim: true, theme: 'auto' };
   Object.keys(DEFAULTS).forEach(function (k) { if (settings[k] === undefined) settings[k] = DEFAULTS[k]; });
   saveSettings();
   bindOpt('optWake', 'wake');
@@ -3779,6 +3853,7 @@ var SALAMANDER = {"C2":"SUQzAwAAAAAASlRTU0UAAAAwAAAATEFNRSAzMmJpdHMgdmVyc2lvbiAz
   bindOpt('optReverb', 'reverb');
   $('optReverb').addEventListener('change', function () { if (revGain && actx) revGain.gain.setTargetAtTime(settings.reverb ? 0.22 : 0, actx.currentTime, 0.05); previewSound(settings.sound); });
   if (!settings.soundV2) { settings.sound = 'real'; settings.soundV2 = true; saveSettings(); }   // ny standard: rigtigt klaver
+  if (!settings.midiV2) { settings.midiSound = 'mk_choir'; settings.midiV2 = true; saveSettings(); }   // ny standard: rigtige korstemmer til MIDI
   if (!SOUNDS[settings.sound]) settings.sound = 'real';
   if (!SOUNDS[settings.midiSound]) settings.midiSound = 'organ';
   fillSoundSelect($('optSound'), 'sound', false);

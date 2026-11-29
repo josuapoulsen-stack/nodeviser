@@ -74,6 +74,8 @@
   ok(getComputedStyle($('btnAudio')).display !== 'none', '🎧-knappen vises på et stykke med optagelser');
   var oscCount = 0, origOsc = AudioContext.prototype.createOscillator;
   AudioContext.prototype.createOscillator = function () { oscCount++; return origOsc.call(this); };
+  var srcCount = 0, origSrc = AudioContext.prototype.createBufferSource;
+  AudioContext.prototype.createBufferSource = function () { srcCount++; return origSrc.call(this); };   // kor-lyden spiller optagelser
   var gains = [], origGain = AudioContext.prototype.createGain;
   AudioContext.prototype.createGain = function () { var g = origGain.call(this); gains.push(g); return g; };
   var g0 = gains.length;   // stemmernes volumen oprettes, når panelet åbner (før der spilles)
@@ -85,7 +87,7 @@
   ok($('auDur').textContent === '0:04', 'Varighed 4 sek. (8 fjerdedele i 120 BPM)', $('auDur').textContent);
   $('auPlay').click(); await wait(1100);
   var t1 = $('auTime').textContent;
-  ok(t1 === '0:01' && oscCount > 4, 'Afspiller: tiden går, og toner spilles', t1 + ', ' + oscCount + ' oscillatorer');
+  ok(t1 === '0:01' && (oscCount > 4 || srcCount > 2), 'Afspiller: tiden går, og toner spilles', t1 + ', ' + oscCount + ' oscillatorer / ' + srcCount + ' optagelser');
   // Skydere: én pr. stemme, standard 70 %
   var sl = document.querySelectorAll('#auVoices input[type=range]');
   ok(sl.length === 4 && sl[0].value === '70', 'Én skyder pr. stemme (standard 70 %)', sl.length + ' skydere, ' + sl[0].value + ' %');
@@ -152,6 +154,6 @@
   $('auClose').click();
   $('mExit').click(); await wait(200);
   ok(!/run/.test($('btnAudio').className), 'Forlader man noderne, stopper afspilningen');
-  AudioContext.prototype.createOscillator = origOsc; AudioContext.prototype.createGain = origGain;
+  AudioContext.prototype.createOscillator = origOsc; AudioContext.prototype.createGain = origGain; AudioContext.prototype.createBufferSource = origSrc;
   return res;
 })();
