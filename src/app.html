@@ -141,6 +141,10 @@
   .rdate { color: #8c8677; font-size: 13px; margin-left: 4px; }
   .vtag { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 8px; padding: 1px 7px; background: #dff3e6; color: #1f6f4a; margin-left: 4px; vertical-align: 1px; }
   .vtag.old { background: #f1ede4; color: #8c8677; }
+  .bkrow { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
+  .bkrow .big { font-size: 16px; padding: 12px 16px; }
+  .bkinfo { font-weight: 600; color: var(--green, #17372C); }
+  body.ui-dark .bkinfo { color: var(--gold); }
   .dirhint { font-size: 13px; color: var(--muted, #6b665c); margin: -6px 2px 12px; line-height: 1.45; }
   .badge.sure { background: #dff3e6; color: #1f6f4a; }
   .badge.guess { background: #fff1c9; color: #8a6d1f; }
@@ -231,6 +235,8 @@
   .phead button.psound { width: auto; padding: 0 12px; font-size: 14px; margin-left: 6px; color: #f1d98a; }
   .phead button.psound::before { content: '♫ '; color: #B29A5E; }
   #pMic.on { background: #c0392b; }
+  #pDrift { margin-left: 6px; }
+  #pDrift.on { background: #B29A5E; }
   #pNote.good { color: #7ee0a0; } #pNote.ok { color: #f1d98a; } #pNote.off { color: #ff8a80; }
   #pCents { position: absolute; left: 25%; right: 25%; bottom: 0; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); }
   #pCents i { position: absolute; left: 50%; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: #e9dfc4; }
@@ -349,6 +355,14 @@
   #drawBar .done { background: #B29A5E; color: #17372C; font-size: 16px; font-weight: 700; padding: 0 16px; }
 
   /* Stykke-indstillinger */
+  #menu .mbtn.mark { margin: -4px 0 8px 22px; width: calc(100% - 22px); padding: 10px 14px; font-size: 15px; background: #f7f4ee; }
+  #menu .mbtn.mark small { color: #8c8677; margin-left: 6px; }
+  #menu .mbtn.mark.add { background: none; border: 1.5px dashed #B29A5E; color: #17372C; }
+  body.ui-dark #menu .mbtn.mark { background: var(--soft); color: var(--ink); }
+  body.ui-dark #menu .mbtn.mark.add { background: none; color: var(--gold); }
+  .pdmarks .pdmark { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 6px 0; border-top: 1px solid #ece8df; font-size: 15px; }
+  .pdmarks .pdmark span { -webkit-flex: 1; flex: 1; }
+  .pdmarks .pdmark button { border: 0; background: #f7e3e3; color: #a12a2a; border-radius: 8px; width: 40px; height: 36px; }
   #menu .mx { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #f1ede4; font-size: 18px; color: #555; }
   #menu .panel { position: absolute; }
   #pieceDlg { position: fixed; z-index: 55; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,.55); }
@@ -638,9 +652,20 @@
     </div>
   </div>
 
+  <h3 class="grp">Backup</h3>
+  <div class="settings about backup">
+    <p>Gemmer <b>alle</b> noder, MIDI-filer, tegninger, starttoner, noter, mapper og indstillinger i én fil. Gem den på dit eget Google Drev eller iCloud – så kan du hente det hele tilbage, fx på en ny iPad.</p>
+    <div class="bkrow">
+      <button class="big add" id="bkMake">💾 Lav backup</button>
+      <button class="big play hidden" id="bkSave">Gem backup …</button>
+      <label class="big add">↩︎ Gendan fra backup<input id="bkRestore" type="file" accept=".zip,application/zip"></label>
+    </div>
+    <p id="bkInfo" class="bkinfo"></p>
+  </div>
   <h3 class="grp">Om appen</h3>
   <div class="settings about">
     <p class="offline" id="offlineInfo"></p>
+    <p class="credits">Lyden „Rigtigt klaver" er <i>Salamander Grand Piano</i> af Alexander Holm (CC BY 3.0). Titelskrift: Cormorant Garamond (SIL OFL). PDF-visning: PDF.js (Mozilla).</p>
     <p id="dlInfo"><b>Offline-fil til computer:</b> <a href="https://github.com/josuapoulsen-stack/nodeviser/releases/latest/download/Nodeviser.html" target="_blank" rel="noopener">Download seneste version</a> (én HTML-fil, dobbeltklik for at åbne).</p>
   </div>
   <details class="help">
@@ -745,6 +770,7 @@
       <button id="pSave" class="hidden psave">Gem</button>
       <button id="pSound" class="psound" aria-label="Skift lyd">Flygel</button>
       <button id="pMic" aria-label="Tonesporing">🎤</button>
+      <button id="pDrift" aria-label="Er koret faldet? (sluttone-tjek)">🎯</button>
       <button id="pClose" aria-label="Luk klaver">✕</button>
       <div id="pCents" class="hidden"><i></i><b></b></div>
     </div>
@@ -825,6 +851,12 @@
       <div class="pdrow"><span id="pdTone" class="pdval">Ingen</span><button id="pdPickTone" class="mbtn">Vælg på klaveret</button><button id="pdClearTone" class="mbtn">Ryd</button></div>
       <div class="pdrow"><span class="pdsub">Spil som</span>
         <select id="pdMode"><option value="seq">Én ad gangen (nederst først)</option><option value="chord">Samlet akkord</option><option value="both">Én ad gangen, så akkord</option></select></div>
+      <label class="pdl">Sluttone (til 🎯 „er vi faldet?")</label>
+      <div class="pdrow"><select id="pdEnd"><option value="">Samme som starttonens nederste tone</option>
+        <option value="0">C</option><option value="1">Cis / Des</option><option value="2">D</option><option value="3">Dis / Es</option><option value="4">E</option><option value="5">F</option>
+        <option value="6">Fis / Ges</option><option value="7">G</option><option value="8">Gis / As</option><option value="9">A</option><option value="10">B</option><option value="11">H</option></select></div>
+      <label class="pdl">Bogmærker <small style="font-weight:400;color:#8c8677">(tilføjes fra menuen inde i noderne)</small></label>
+      <div class="pdmarks" id="pdMarks"></div>
       <label class="pdl">Tempo til metronomen</label>
       <div class="pdrow"><input id="pdTempo" type="number" min="20" max="300" placeholder="—"> <span class="pdsub">BPM</span>
         <select id="pdBeats"><option value="2">2/4</option><option value="3">3/4</option><option value="4" selected>4/4</option><option value="6">6/8</option></select></div>
@@ -837,6 +869,9 @@
 </script>
 <script>
 /*@@FFLATE@@*/
+</script>
+<script>
+/*@@SALAMANDER@@*/
 </script>
 <script type="text/plain" id="pdfworker">
 /*@@PDFWORKER@@*/
@@ -956,6 +991,7 @@
     if (m.note) b.push('📝');
     if (m.rec && m.rec.length) b.push('🎼 ' + m.rec.length);
     if (m.tempo) b.push('♩ ' + m.tempo);
+    if (m.marks && m.marks.length) b.push('🔖 ' + m.marks.length);
     return b.length ? ' · ' + esc(b.join('  ')) : '';
   }
   function renderList() {
@@ -1058,12 +1094,23 @@
   }
 
   // Fælles for „+ Tilføj noder" og „📁 Vælg mappe": zip-filer, filer med mappesti (fra mappevalg) og løse filer
-  function importFileList(fl) {
+  function relPath(f) { return String(f.webkitRelativePath || '').replace(/^\/+/, ''); }
+  function importFileList(fl, fromDir) {
     var files = [];
     for (var i = 0; i < fl.length; i++) files.push(fl[i]);
-    if (!files.length) return;
+    if (!files.length) { if (fromDir) setStatus('Mappen var tom – eller iPad\'en gav ingen filer fra den. Gør mappen „tilgængelig offline" i Google Drev-appen, eller vælg den som zip.', true); return; }
     var zips = files.filter(isZip);
-    var withPath = files.filter(function (f) { return !isZip(f) && f.webkitRelativePath && f.webkitRelativePath.indexOf('/') > 0; });
+    // Fra „Vælg mappe": alle filer (også dem direkte i den valgte mappe) hører til mappen – også hvis iPad'en udelader mappens navn i stien
+    var withPath = fromDir ? files.filter(function (f) { return !isZip(f); })
+      : files.filter(function (f) { return !isZip(f) && relPath(f).indexOf('/') > 0; });
+    if (fromDir) {
+      var nPdf = withPath.filter(function (f) { return /\.pdf$/i.test(f.name); }).length, nRec = withPath.filter(function (f) { return isRecFile(f.name); }).length;
+      var top = (relPath(withPath[0] || {}).split('/')[0]) || 'mappen';
+      var dirs = {}; withPath.forEach(function (f) { var p = relPath(f); dirs[p.indexOf('/') > 0 ? p.slice(0, p.lastIndexOf('/')) : ''] = 1; });
+      setStatus('„' + top + '": fandt ' + nPdf + ' PDF\'er og ' + nRec + ' MIDI/lydfiler i ' + Object.keys(dirs).length + (Object.keys(dirs).length === 1 ? ' mappe' : ' mapper') +
+        (files.length - nPdf - nRec > 0 ? ' (' + (files.length - nPdf - nRec) + ' andre filer sprunget over)' : ''));
+      if (!nPdf && !nRec) { setStatus('Ingen PDF\'er eller MIDI-filer i den valgte mappe. Ligger de i Google Drev, så gør mappen „tilgængelig offline" i Drev-appen først – eller vælg mappen som zip.', true); return; }
+    }
     var flat = files.filter(function (f) { return !isZip(f) && withPath.indexOf(f) < 0; });
     var recs = flat.filter(function (f) { return isRecFile(f.name) || /midi|audio/.test(f.type || ''); });
     var pdfs = flat.filter(function (f) { return recs.indexOf(f) < 0; });
@@ -1081,14 +1128,16 @@
     });
   }
   $('fileInput').addEventListener('change', function () { var fl = this.files; importFileList(fl); this.value = ''; });
-  $('dirInput').addEventListener('change', function () { var fl = this.files; importFileList(fl); this.value = ''; });
+  $('dirInput').addEventListener('change', function () { var fl = this.files; importFileList(fl, true); this.value = ''; });
 
   // Filer fra „Vælg mappe" har en sti (fx „Kor/2025/Julekoncert/Air.pdf") – samme form som filer fra en zip
   function listDir(files) {
     return files.filter(function (f) { return /\.pdf$/i.test(f.name) || isRecFile(f.name); })
-      .filter(function (f) { return !/(^|\/)\._/.test(f.webkitRelativePath); })
+      .filter(function (f) { return !/(^|\/)\._/.test(relPath(f)) && !/^\._/.test(f.name); })
       .map(function (f) {
-        var p = f.webkitRelativePath, top = p.split('/')[0];
+        var p = relPath(f) || f.name;
+        if (p.indexOf('/') < 0) p = 'Valgt mappe/' + p;   // filer direkte i den valgte mappe (uden mappenavn i stien)
+        var top = p.split('/')[0];
         return {
           path: p, name: f.name, size: f.size, zip: top, isRec: isRecFile(f.name), date: f.lastModified || 0,
           dir: p.slice(0, p.lastIndexOf('/')), load: function () { return readFile(f); }
@@ -2029,19 +2078,34 @@
   fastBtn($('btnHome'), function () { exitPlayer(); });   // hjem = tilbage til forsiden (man kan fortsætte derfra)
 
   // ---- Menu ----
+  // Bogmærker pr. sang (fx „B-stykke", „Coda", „Vers 3" – eller flere sange i samme PDF)
+  function marksOf(id) { return ((id && getMeta(id).marks) || []).slice().sort(function (a, b) { return a.p - b.p; }); }
   function openMenu() {
     var h = '';
     for (var i = 0; i < queue.length; i++) {
       h += '<button class="mbtn' + (i === pos.q ? ' cur' : '') + '" data-q="' + i + '">' + (i + 1) + '. ' + esc(queue[i].name) + '</button>';
+      marksOf(queue[i].id).forEach(function (mk) {
+        h += '<button class="mbtn mark" data-q="' + i + '" data-p="' + mk.p + '">🔖 ' + esc(mk.label) + ' <small>side ' + mk.p + '</small></button>';
+      });
+      if (i === pos.q) h += '<button class="mbtn mark add" data-addmark="1">＋ Bogmærke på side ' + pos.p + '</button>';
     }
     $('mList').innerHTML = h;
     $('menu').className = '';
   }
   function closeMenu() { $('menu').className = 'hidden'; }
   $('mList').addEventListener('click', function (e) {
-    var t = e.target; while (t && t !== this && !t.getAttribute('data-q')) t = t.parentNode;
+    var t = e.target; while (t && t !== this && !t.getAttribute('data-q') && !t.getAttribute('data-addmark')) t = t.parentNode;
     if (!t || t === this) return;
-    closeMenu(); pos = { q: parseInt(t.getAttribute('data-q'), 10), p: 1 }; show();
+    if (t.getAttribute('data-addmark')) {
+      var id = curId(), label = prompt('Navn på bogmærket (side ' + pos.p + '):', 'Side ' + pos.p);
+      if (label === null) return;
+      label = label.replace(/^\s+|\s+$/g, '') || ('Side ' + pos.p);
+      var marks = marksOf(id).filter(function (mk) { return mk.p !== pos.p; });
+      marks.push({ p: pos.p, label: label }); setMeta(id, { marks: marks });
+      openMenu(); toast('🔖 ' + label + ' gemt', 1400); return;
+    }
+    var p = parseInt(t.getAttribute('data-p') || '1', 10);
+    closeMenu(); pos = { q: parseInt(t.getAttribute('data-q'), 10), p: p }; show();
   });
   $('mClose').addEventListener('click', closeMenu);
   $('mExit').addEventListener('click', exitPlayer);
@@ -2075,6 +2139,7 @@
         master.connect(comp); comp.connect(actx.destination);
       }
       if (actx.state !== 'running') actx.resume();
+      if (settings.sound === 'real' || settings.midiSound === 'real') loadSamples();   // pak klaveret ud i forvejen
     } catch (e) {}
   }
 
@@ -2090,11 +2155,50 @@
     choir:  { name: 'Kor (aah)',  short: 'Kor',     wave: 'sawtooth', formants: [[800, 1], [1150, 0.6], [2900, 0.15]], decay: false, sus: 0.9, att: 0.12, rel: 0.25, peak: 0.55, vib: 5.2, chorus: 7 },
     sine:   { name: 'Ren tone (stemmegaffel)', short: 'Ren tone', h: [[1, 1]], decay: false, sus: 1, att: 0.02, rel: 0.12, peak: 0.5 }
   };
-  var SOUND_ORDER = ['piano', 'grand', 'epiano', 'organ', 'choir', 'sine'];
+  SOUNDS.real = { name: 'Rigtigt klaver (optaget flygel)', short: 'Rigtigt klaver', sampled: true, rel: 0.25 };
+  var SOUND_ORDER = ['real', 'piano', 'grand', 'epiano', 'organ', 'choir', 'sine'];
   function soundOf(k) { return SOUNDS[k] || SOUNDS.piano; }
+
+  // ---- Optaget klaver: Salamander Grand Piano (Alexander Holm, CC BY 3.0) – én optagelse hver 3. halvtone ----
+  var SAMPLE_NOTES = { C: 0, Ds: 3, Fs: 6, A: 9 }, sampleBufs = null, sampleLoading = false;
+  function loadSamples() {
+    if (sampleBufs || sampleLoading || !actx || typeof SALAMANDER === 'undefined') return;
+    sampleLoading = true;
+    var keys = Object.keys(SALAMANDER), done = 0, bufs = {};
+    keys.forEach(function (k) {
+      var b64 = SALAMANDER[k], bin = atob(b64), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      var m = /^([A-Z][s]?)(\d)$/.exec(k), midi = (+m[2] + 1) * 12 + SAMPLE_NOTES[m[1]];
+      var ok = function (buf) { bufs[midi] = buf; if (++done === keys.length) { sampleBufs = bufs; sampleLoading = false; } };
+      var bad = function () { if (++done === keys.length) { sampleBufs = bufs; sampleLoading = false; } };
+      try { var pr = actx.decodeAudioData(u8.buffer, ok, bad); if (pr && pr['catch']) pr['catch'](function () {}); } catch (e) { bad(); }
+    });
+  }
+  function sampleVoice(m, t0, vel, dest) {
+    var best = null, bd = 99;
+    Object.keys(sampleBufs).forEach(function (k) { var d = Math.abs(m - k); if (d < bd) { bd = d; best = +k; } });
+    if (best === null) return null;
+    var src = actx.createBufferSource(); src.buffer = sampleBufs[best];
+    src.playbackRate.value = Math.pow(2, (m - best) / 12);   // højst ±1–2 halvtoner fra en rigtig optagelse
+    var rel = actx.createGain(), v = vel === undefined ? 1 : vel;
+    rel.gain.setValueAtTime(1.3 + 1.1 * v, t0);   // optagelserne er svagere end synth-lydene – løft dem til samme niveau
+    src.connect(rel); rel.connect(dest || master); src.start(t0);
+    var len = src.buffer.duration / src.playbackRate.value;
+    var voice = {
+      g: rel, o: [src], end: t0 + len,
+      stopAt: function (t) { rel.gain.setTargetAtTime(0.0001, t, 0.12); try { src.stop(t + 0.9); } catch (e) {} voice.end = Math.min(voice.end, t + 0.9); },
+      off: function () { voice.stopAt(actx.currentTime); }
+    };
+    return voice;
+  }
 
   // Fælles synth: starter en tone på tidspunkt t0; returnerer {off(), stopAt(tid), g, o[], end}
   function synth(m, t0, vel, dest, key) {
+    if (soundOf(key).sampled) {
+      loadSamples();
+      if (sampleBufs) { var sv = sampleVoice(m, t0, vel, dest); if (sv) return sv; }
+      key = 'grand';   // indtil optagelserne er pakket ud (første gang, ca. 1 sek.)
+    }
     var S = soundOf(key), f = freq(m), v = vel === undefined ? 1 : vel;
     var rel = actx.createGain(); rel.gain.value = 1; rel.connect(dest || master);
     var env = actx.createGain(), into = env;
@@ -2360,13 +2464,13 @@
     openPiano(true);
     buildKeys();
     $('pMode').className = ''; $('pMode').textContent = MODE_LABEL[toneEdit.mode];
-    $('pSave').className = 'psave'; $('pMic').className = 'hidden'; $('pSound').style.display = 'none';
+    $('pSave').className = 'psave'; $('pMic').className = 'hidden'; $('pSound').style.display = 'none'; $('pDrift').style.display = 'none';
     updateToneEditText();
     if (m.start && m.start.length) toast('Ret starttonen: tryk tangenter til/fra, og tryk Gem', 2200);
   }
   function endToneEdit() {
     toneEdit = null;
-    $('pMode').className = 'hidden'; $('pSave').className = 'hidden psave'; $('pMic').className = ''; $('pSound').style.display = '';
+    $('pMode').className = 'hidden'; $('pSave').className = 'hidden psave'; $('pMic').className = ''; $('pSound').style.display = ''; $('pDrift').style.display = '';
     buildKeys();
     $('pNote').className = ''; $('pNote').textContent = 'Tryk på en tangent';
   }
@@ -2433,6 +2537,8 @@
     $('pdMode').value = m.startMode || 'seq';
     $('pdTempo').value = m.tempo || '';
     $('pdBeats').value = String(m.beats || 4);
+    $('pdEnd').value = m.endPc === undefined || m.endPc === null ? '' : String(m.endPc);
+    renderPdMarks();
     $('pieceDlg').className = '';
   }
   function savePieceDlg() {
@@ -2440,11 +2546,22 @@
     if (!id) return;
     setMeta(id, {
       note: $('pdNote').value.replace(/\s+$/, ''), startMode: $('pdMode').value,
-      tempo: t >= 20 && t <= 300 ? t : null, beats: +$('pdBeats').value
+      tempo: t >= 20 && t <= 300 ? t : null, beats: +$('pdBeats').value,
+      endPc: $('pdEnd').value === '' ? null : +$('pdEnd').value
     });
     $('pieceDlg').className = 'hidden';
     if (playing) updateToneBtn(); else renderList();
   }
+  function renderPdMarks() {
+    var mk = marksOf(pdTarget);
+    $('pdMarks').innerHTML = mk.length ? mk.map(function (x) {
+      return '<div class="pdmark"><span>🔖 ' + esc(x.label) + ' · side ' + x.p + '</span><button data-delmark="' + x.p + '" aria-label="Slet bogmærke">✕</button></div>';
+    }).join('') : '<div class="pdmark"><span style="color:#8c8677">Ingen bogmærker endnu.</span></div>';
+  }
+  $('pdMarks').addEventListener('click', function (e) {
+    var p = e.target.getAttribute('data-delmark'); if (p === null) return;
+    setMeta(pdTarget, { marks: marksOf(pdTarget).filter(function (x) { return x.p !== +p; }) }); renderPdMarks();
+  });
   $('pdCancel').addEventListener('click', function () { $('pieceDlg').className = 'hidden'; });
   $('pdSave').addEventListener('click', function () {
     var hadNote = !!(getMeta(pdTarget).note);
@@ -2594,7 +2711,42 @@
       toast('Ingen adgang til mikrofonen. Tillad den i iPad-indstillinger → Safari → Mikrofon.', 4500);
     });
   }
+  // ---- 🎯 Er koret faldet? Sammenlign den sungne tone med sangens sluttone ----
+  var driftOn = false, driftHist = [];
+  function endTonePc(id) {
+    var m = getMeta(id);
+    if (m.endPc !== undefined && m.endPc !== null) return m.endPc;
+    if (m.start && m.start.length) return Math.min.apply(null, m.start) % 12;
+    return null;
+  }
+  function showDrift(mf, m) {
+    var pc = endTonePc(curId());
+    var d = (mf - pc) % 12; if (d < 0) d += 12; if (d > 6) d -= 12;   // afstand til nærmeste sluttone (i halvtoner)
+    var c = Math.round(d * 100);
+    if (Math.abs(c) > 150) {   // synger ikke sluttonen lige nu
+      $('pNote').className = ''; $('pNote').textContent = '🎯 Syng/hold sluttonen ' + NAMES[pc] + ' (hører ' + noteName(m) + ')';
+      $('pCents').className = 'hidden'; setSing(m); return;
+    }
+    driftHist.push(c); if (driftHist.length > 25) driftHist.shift();
+    var med = driftHist.slice().sort(function (a, b) { return a - b; })[driftHist.length >> 1];
+    var cls = Math.abs(med) <= 10 ? 'good' : Math.abs(med) <= 30 ? 'ok' : 'off';
+    $('pNote').className = cls;
+    $('pNote').textContent = '🎯 ' + NAMES[pc] + ': ' + (Math.abs(med) <= 10 ? 'Ren ✓ (' + (med > 0 ? '+' : med < 0 ? '−' : '±') + Math.abs(med) + ' ¢)' : med < 0 ? 'Faldet ' + Math.abs(med) + ' ¢' : 'Steget ' + med + ' ¢');
+    $('pCents').className = '';
+    var dot = $('pCents').querySelector('b');
+    dot.style.left = (50 + Math.max(-50, Math.min(50, med / 2))) + '%';   // skala ±100 ¢
+    dot.style.background = cls === 'good' ? '#7ee0a0' : cls === 'ok' ? '#f1d98a' : '#ff8a80';
+    setSing(m);
+  }
+  function driftToggle() {
+    if (driftOn) { driftOn = false; $('pDrift').className = ''; if (micOn) { $('pNote').className = ''; $('pNote').textContent = '🎤 Syng en tone …'; } return; }
+    if (endTonePc(curId()) === null) { toast('Sæt starttone eller sluttone for sangen først (hold ♪ eller ⚙ på forsiden)', 3200); return; }
+    driftOn = true; driftHist = []; $('pDrift').className = 'on';
+    $('pNote').className = ''; $('pNote').textContent = '🎯 Syng/hold sluttonen ' + NAMES[endTonePc(curId())] + ' …';
+    if (!micOn) micStart();
+  }
   function micStop() {
+    driftOn = false; if ($('pDrift')) $('pDrift').className = '';
     micOn = false; cancelAnimationFrame(micRAF);
     if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
     if (micSrc) try { micSrc.disconnect(); } catch (e) {}
@@ -2651,7 +2803,7 @@
           if (micCtx.state !== 'running') micCtx.resume();
         } else {
           var bars = Math.max(0, Math.min(5, Math.round((20 * Math.log(rms + 1e-9) / Math.LN10 + 60) / 8)));
-          $('pNote').textContent = '🎤 Syng en tone …  ' + '▮▮▮▮▮'.slice(0, bars) + '▯▯▯▯▯'.slice(0, 5 - bars);
+          $('pNote').textContent = (driftOn ? '🎯 Syng/hold sluttonen ' + NAMES[endTonePc(curId())] + ' …  ' : '🎤 Syng en tone …  ') + '▮▮▮▮▮'.slice(0, bars) + '▯▯▯▯▯'.slice(0, 5 - bars);
         }
       }
       return;
@@ -2660,6 +2812,7 @@
     pitchHist.push(f); if (pitchHist.length > 5) pitchHist.shift();
     var fm = pitchHist.slice().sort(function (a, b) { return a - b; })[pitchHist.length >> 1];   // median = rolig visning
     var mf = 69 + 12 * Math.log(fm / 440) / Math.LN2, m = Math.round(mf), cents = Math.round((mf - m) * 100);
+    if (driftOn) { showDrift(mf, m); return; }
     var cls = Math.abs(cents) <= 10 ? 'good' : Math.abs(cents) <= 25 ? 'ok' : 'off';
     $('pNote').className = cls;
     $('pNote').textContent = '🎤 ' + noteName(m) + ' · ' + fm.toFixed(1).replace('.', ',') + ' Hz · ' + (cents > 0 ? '+' : cents < 0 ? '−' : '±') + Math.abs(cents) + ' ¢';
@@ -2675,6 +2828,7 @@
     setSing(m);
   }
   fastBtn($('pMic'), function () { if (micOn) micStop(); else micStart(); });
+  fastBtn($('pDrift'), driftToggle);
 
   // =============== TEGN PÅ NODERNE ===============
   // Tegninger gemmes pr. side som streger med koordinater i forhold til siden (0–1), så de passer i alle størrelser.
@@ -3342,6 +3496,9 @@
       'Med <b>Apple Pencil</b> tegner kun blyanten – hånden må gerne hvile på skærmen.'] },
     { ico: '🌙', t: 'Klar til scenen', li: [
       '<b>Mørk scenetilstand</b> (indstillingerne på forsiden) – lys node på sort, blænder mindre.',
+      '<b>🔖 Bogmærker</b>: menuen (logoet) → „＋ Bogmærke på side …" – hop direkte til fx Coda.',
+      '<b>🎯 Er vi faldet?</b> Åbn klaveret og tryk 🎯, mens koret holder sluttonen.',
+      '<b>Backup</b> (Indstillinger): gem alt på dit eget Google Drev – og hent det tilbage.',
       'Skærmen <b>holdes tændt</b>, mens noderne er åbne.',
       'Alt gemmes på iPad\'en og virker <b>uden internet</b>.'],
       tip: 'Du kan altid se guiden igen under <b>❓ Guide</b> på forsiden.' }
@@ -3378,6 +3535,87 @@
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) guideGo(guideIdx + (dx < 0 ? 1 : -1));
     }, false);
   })();
+
+  // =============== BACKUP OG GENDANNELSE ===============
+  // Alt samles i én zip: manifest.json (indstillinger, kø, mapper, data pr. stykke) + files/ (PDF) + audio/ (MIDI/lyd) + ann.json (tegninger)
+  function storeAll(store) {
+    if (!db) { var m = store === 'files' ? memStore : store === 'audio' ? memAudio : memAnn; return Promise.resolve(Object.keys(m).map(function (k) { return [k, m[k]]; })); }
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(store, 'readonly'), s = tx.objectStore(store), keys = [], vals = [];
+      s.getAllKeys().onsuccess = function (e) { keys = e.target.result; };
+      s.getAll().onsuccess = function (e) { vals = e.target.result; };
+      tx.oncomplete = function () { res(keys.map(function (k, i) { return [k, vals[i]]; })); };
+      tx.onerror = function () { rej(tx.error); };
+    });
+  }
+  function storeReplace(store, pairs) {
+    if (!db) { var m = store === 'files' ? memStore : store === 'audio' ? memAudio : memAnn; Object.keys(m).forEach(function (k) { delete m[k]; }); pairs.forEach(function (p) { m[p[0]] = p[1]; }); return Promise.resolve(); }
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(store, 'readwrite'), s = tx.objectStore(store);
+      s.clear(); pairs.forEach(function (p) { s.put(p[1], p[0]); });
+      tx.oncomplete = res; tx.onerror = function () { rej(tx.error); };
+    });
+  }
+  function fmtMB(n) { return n > 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(n / 1024)) + ' kB'; }
+  var bkFile = null;
+  $('bkMake').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; $('bkInfo').textContent = 'Pakker alt sammen …'; $('bkSave').className = 'big play hidden';
+    var ls = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('nodeviser.') === 0) ls[k] = localStorage.getItem(k); }
+    Promise.all([storeAll('files'), storeAll('audio'), storeAll('ann')]).then(function (all) {
+      var z = {}, nPdf = all[0].length, nRec = all[1].length;
+      z['manifest.json'] = fflate.strToU8(JSON.stringify({ app: 'FreeScore', format: 1, version: VERSION, created: Date.now(), pdfs: nPdf, recordings: nRec, ls: ls }));
+      all[0].forEach(function (p) { z['files/' + p[0]] = [new Uint8Array(p[1]), { level: 0 }]; });   // PDF'er er allerede pakket
+      all[1].forEach(function (p) { z['audio/' + p[0]] = [new Uint8Array(p[1]), { level: 0 }]; });
+      var ann = {}; all[2].forEach(function (p) { ann[p[0]] = p[1]; });
+      z['ann.json'] = fflate.strToU8(JSON.stringify(ann));
+      var out = fflate.zipSync(z, { level: 6 });
+      var d = new Date(), stamp = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      bkFile = new File([out], 'FreeScore-backup-' + stamp + '.zip', { type: 'application/zip' });
+      $('bkInfo').textContent = 'Backup klar: ' + nPdf + (nPdf === 1 ? ' node' : ' noder') + ', ' + nRec + (nRec === 1 ? ' optagelse' : ' optagelser') + ' · ' + fmtMB(out.length) + '. Tryk „Gem backup …" og vælg fx Google Drev.';
+      $('bkSave').className = 'big play'; btn.disabled = false;
+    })['catch'](function (e) { btn.disabled = false; $('bkInfo').textContent = 'Kunne ikke lave backup: ' + (e && e.message ? e.message : e); });
+  });
+  $('bkSave').addEventListener('click', function () {
+    if (!bkFile) return;
+    // iPad: Del-menuen → „Gem i Filer" → Google Drev / iCloud. Ellers: almindelig download.
+    if (navigator.canShare && navigator.share && navigator.canShare({ files: [bkFile] })) {
+      navigator.share({ files: [bkFile], title: bkFile.name }).then(function () { $('bkInfo').textContent = 'Backup gemt ✓ (' + bkFile.name + ')'; }, function () {});
+    } else {
+      var a = document.createElement('a'), url = URL.createObjectURL(bkFile);
+      a.href = url; a.download = bkFile.name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 4000);
+      $('bkInfo').textContent = 'Backup hentet som ' + bkFile.name + ' (ligger under Overførsler).';
+    }
+  });
+  $('bkRestore').addEventListener('change', function () {
+    var f = this.files[0]; this.value = '';
+    if (!f) return;
+    $('bkInfo').textContent = 'Læser backup …';
+    readFile(f).then(function (buf) {
+      var all = fflate.unzipSync(new Uint8Array(buf));
+      if (!all['manifest.json']) throw new Error('det er ikke en FreeScore-backup');
+      var man = JSON.parse(fflate.strFromU8(all['manifest.json']));
+      if (!man.ls) throw new Error('backuppen mangler indhold');
+      var when = new Date(man.created).toLocaleString('da-DK', { dateStyle: 'medium', timeStyle: 'short' });
+      if (!confirm('Gendan backup fra ' + when + ' (' + man.pdfs + ' noder, ' + man.recordings + ' optagelser)?\n\nDet, der er i appen nu, bliver ERSTATTET.')) { $('bkInfo').textContent = ''; return; }
+      var files = [], audio = [];
+      Object.keys(all).forEach(function (k) {
+        if (k.indexOf('files/') === 0) files.push([k.slice(6), toArrayBuffer(all[k])]);
+        else if (k.indexOf('audio/') === 0) audio.push([k.slice(6), toArrayBuffer(all[k])]);
+      });
+      var ann = all['ann.json'] ? JSON.parse(fflate.strFromU8(all['ann.json'])) : {};
+      var annPairs = Object.keys(ann).map(function (k) { return [k, ann[k]]; });
+      return Promise.all([storeReplace('files', files), storeReplace('audio', audio), storeReplace('ann', annPairs)]).then(function () {
+        var old = []; for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k.indexOf('nodeviser.') === 0) old.push(k); }
+        old.forEach(function (k) { localStorage.removeItem(k); });
+        Object.keys(man.ls).forEach(function (k) { localStorage.setItem(k, man.ls[k]); });
+        localStorage.setItem('nodeviser.playing', 'false');
+        $('bkInfo').textContent = 'Gendannet ✓ – genstarter …';
+        setTimeout(function () { location.reload(); }, 600);
+      });
+    })['catch'](function (e) { $('bkInfo').textContent = 'Kunne ikke gendanne: ' + (e && e.message ? e.message : e); });
+  });
 
   // =============== RETOUCHE ===============
   // ---- Faner på forsiden ----
@@ -3480,7 +3718,7 @@
   bindOpt('optTwoUp', 'twoUp');
   // Standardværdier for nye indstillinger (eksisterende brugere får dem også)
   var DEFAULTS = { wake: true, tone: true, metro: false, notes: true, showAnn: true, dark: false,
-    sound: 'grand', midiSound: 'organ', reverb: true, flip: true, dim: true, theme: 'auto' };
+    sound: 'real', midiSound: 'organ', reverb: true, flip: true, dim: true, theme: 'auto' };
   Object.keys(DEFAULTS).forEach(function (k) { if (settings[k] === undefined) settings[k] = DEFAULTS[k]; });
   saveSettings();
   bindOpt('optWake', 'wake');
@@ -3497,7 +3735,8 @@
   bindOpt('optDim', 'dim');
   bindOpt('optReverb', 'reverb');
   $('optReverb').addEventListener('change', function () { if (revGain && actx) revGain.gain.setTargetAtTime(settings.reverb ? 0.22 : 0, actx.currentTime, 0.05); previewSound(settings.sound); });
-  if (!SOUNDS[settings.sound]) settings.sound = 'grand';
+  if (!settings.soundV2) { settings.sound = 'real'; settings.soundV2 = true; saveSettings(); }   // ny standard: rigtigt klaver
+  if (!SOUNDS[settings.sound]) settings.sound = 'real';
   if (!SOUNDS[settings.midiSound]) settings.midiSound = 'organ';
   fillSoundSelect($('optSound'), 'sound', false);
   fillSoundSelect($('optMidiSound'), 'midiSound', true);

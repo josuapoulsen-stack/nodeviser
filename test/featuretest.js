@@ -56,7 +56,7 @@
   // ---- 2. MENU + NOTE + STYKKE-INDSTILLINGER (⚙ i listen på forsiden) ----
   $('btnMenu').click(); await wait(50);
   var menuBtns = Array.prototype.map.call(document.querySelectorAll('#menu .panel > button.mbtn'), function (b) { return b.textContent; });
-  ok(menuBtns.join('|') === '← Tilbage til start' && $('mList').querySelectorAll('button').length >= 2, 'Menuen har kun sangene + „Tilbage til start"', menuBtns.join(' | '));
+  ok(menuBtns.join('|') === '← Tilbage til start' && $('mList').querySelectorAll('button[data-q]:not(.mark)').length >= 2, 'Menuen har kun sangene + „Tilbage til start"', menuBtns.join(' | '));
   $('mExit').click(); await wait(300);
   ok(/♪ C E G/.test(document.querySelector('#list .row .name small').textContent), 'Listen viser stykkets starttone (♪ C E G)', document.querySelector('#list .row .name small').textContent);
   document.querySelector('#list .row [data-act="piece"]').click(); await wait(100);
@@ -70,8 +70,8 @@
   var pi = $('pageInfo').textContent;
   await touchEl($('noteCard'));
   ok(/hidden/.test($('noteCard').className) && $('pageInfo').textContent === pi, 'Tryk på noten lukker den (og bladrer ikke)');
-  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button')[1].click(); await wait(900);
-  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button')[0].click(); await wait(900);
+  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button[data-q]:not(.mark)')[1].click(); await wait(1500);
+  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button[data-q]:not(.mark)')[0].click(); await wait(1500);
   ok($('noteCard').className === 'ctl', 'Noten vises igen, når man kommer tilbage til stykket');
   $('btnNext').click(); await wait(600);
   ok($('noteCard').className === 'ctl', 'Bladring inden for samme stykke viser ikke noten igen (den bliver stående)');
@@ -86,7 +86,7 @@
   // ---- 4. METRONOM ----
   $('mExit').click(); await wait(200);
   $('optMetro').click(); await wait(50);
-  $('btnMenu').click(); await wait(50); $('mList').querySelector('button').click();
+  $('btnMenu').click(); await wait(50); $('mList').querySelector('button[data-q]:not(.mark)').click();
   $('mExit').click(); await wait(100); $('btnStart').click(); await wait(1200);
   ok(getComputedStyle($('btnMetro')).display !== 'none', 'Metronom-knap vises når den er slået til');
   await touchEl($('btnMetro')); await wait(300);

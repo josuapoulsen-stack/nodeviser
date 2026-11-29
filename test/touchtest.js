@@ -13,7 +13,7 @@
   // Som på iPad: berøringen går til det element der faktisk ligger under fingeren
   function surface() { return document.elementFromPoint(500, 400); }
   // Gå til side 1 af første stykke via menuen
-  async function reset() { $('btnMenu').click(); await wait(50); $('mList').querySelector('button').click(); await wait(700); }
+  async function reset() { $('btnMenu').click(); await wait(50); $('mList').querySelector('button[data-q]:not(.mark)').click(); await wait(700); }
   async function tap(x, y, dx, dy) {
     var el = document.elementFromPoint(x, y), a = T(el, 1, x, y), b = T(el, 1, x + (dx || 0), y + (dy || 0));
     fire(el, 'touchstart', [a], [a]); await wait(80);
@@ -124,7 +124,7 @@
   await reset();
   $('btnMenu').click(); await wait(100);
   await menuTouch('Menu: „Fortsæt spillet"', $('mClose'));
-  await menuTouch('Menu: vælg et stykke', $('mList').querySelector('button'));
+  await menuTouch('Menu: vælg et stykke', $('mList').querySelector('button[data-q]:not(.mark)'));
   await menuTouch('Menu: „Tilbage til listen"', $('mExit'));
   await menuTouch('Menu: tryk på mørk baggrund', $('menu'));
   $('mClose').click(); await wait(100);

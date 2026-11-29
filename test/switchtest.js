@@ -58,7 +58,7 @@
   ok(/Bach/.test(piece()) && !playing() && !/run/.test($('btnAudio').className), 'Sang uden MIDI → afspilningen stopper', piece() + ' · ' + $('toast').textContent);
   ok(/Ingen optagelser/.test($('auTracks').textContent), 'Panelet viser „ingen optagelser" for Bach');
   // Hop tilbage til Grieg via menuen → Griegs MIDI klar (spiller ikke)
-  $('btnMenu').click(); await wait(50); $('mList').querySelector('button').click(); await wait(1000);
+  $('btnMenu').click(); await wait(50); $('mList').querySelector('button[data-q]:not(.mark)').click(); await wait(1000);
   ok(/Grieg/.test(piece()) && voice() === 'GriegStemme' && !playing(), 'Menu → Grieg: Griegs MIDI er klar igen (spiller ikke)', chip() + ' / ' + voice());
   // Husk sidst brugte optagelse: læg en ekstra på Grieg, vælg den, gå væk og tilbage
   var dt2 = new DataTransfer(); dt2.items.add(new File([midi('GriegAlt', [60, 64, 67])], 'Grieg - Alt.mid', { type: 'audio/midi' }));
@@ -66,8 +66,8 @@
   var altChip = Array.prototype.filter.call(document.querySelectorAll('#auTracks .auchip button[data-rid]'), function (b) { return /Alt/.test(b.textContent); })[0];
   altChip.click(); await wait(500); $('auPlay').click(); await wait(200);   // stop igen
   ok(voice() === 'GriegAlt', 'Valgt „Grieg - Alt"', voice());
-  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button')[1].click(); await wait(900);
-  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button')[0].click(); await wait(900);
+  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button[data-q]:not(.mark)')[1].click(); await wait(900);
+  $('btnMenu').click(); await wait(50); $('mList').querySelectorAll('button[data-q]:not(.mark)')[0].click(); await wait(900);
   ok(voice() === 'GriegAlt' && /Alt/.test(chip()), 'Tilbage til Grieg → den sidst brugte optagelse (Alt) huskes', chip());
   $('auClose').click(); $('mExit').click(); await wait(300);
   return res;

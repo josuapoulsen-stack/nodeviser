@@ -14,6 +14,7 @@ SERIF=$(tr -d '\r\n' < vendor/cormorant-600.b64)
 awk -v ver="$VERSION" -v key="$KEY" -v nosleep="$NOSLEEP" -v serif="$SERIF" '
 /\/\*@@PDFJS@@\*\// { while ((getline l < "vendor/pdf.min.js") > 0) print l; next }
 /\/\*@@FFLATE@@\*\// { while ((getline l < "vendor/fflate.min.js") > 0) print l; next }
+/\/\*@@SALAMANDER@@\*\// { while ((getline l < "vendor/salamander.js") > 0) print l; next }
 /\/\*@@PDFWORKER@@\*\// { while ((getline l < "vendor/pdf.worker.min.js") > 0) print l; next }
 { gsub(/@@VERSION@@/, ver); gsub(/@@NOSLEEP_MP4@@/, nosleep); gsub(/@@SERIF_WOFF2@@/, serif); if (key != "") gsub(/@@GOOGLE_API_KEY@@/, key); print }' src/app.html > index.html
 # Ny version => ny cache-nøgle i sw.js, så iPad'en henter opdateringen
